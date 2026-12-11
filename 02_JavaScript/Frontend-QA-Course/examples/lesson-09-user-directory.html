@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Directory | บทที่ 9</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; margin: 16px; color: #1e293b; line-height: 1.5; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    input, select, button { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid #94a3b8; }
+    button { background: #fff; cursor: pointer; }
+    .cols { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .cols { grid-template-columns: 1fr 1.4fr; } }
+    .panel { border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; min-height: 140px; }
+    .panel ul { list-style: none; padding: 0; margin: 0; }
+    .user { width: 100%; text-align: left; margin: 3px 0; }
+    .user[aria-pressed="true"] { background: #1e293b; color: #fff; }
+    .state-msg { color: #475569; }
+    [data-state="error"] .state-msg { color: #b91c1c; }
+    .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #2563eb; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .log { font-family: ui-monospace, monospace; font-size: 12.5px; background: #f1f5f9; padding: 6px 8px; white-space: pre-wrap; max-height: 160px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>User Directory</h1>
+
+  <div class="controls">
+    <label for="network">จำลองเครือข่าย</label>
+    <select id="network" data-testid="network">
+      <option value="normal">ปกติ</option>
+      <option value="slow">ช้า (2 วินาที)</option>
+      <option value="random">ช้าแบบสุ่ม (ทำให้เกิด race)</option>
+      <option value="error">เซิร์ฟเวอร์ error (HTTP 500)</option>
+      <option value="empty">ไม่มีข้อมูล</option>
+      <option value="offline">ออฟไลน์</option>
+    </select>
+    <label><input type="checkbox" id="guard" checked data-testid="race-guard"> ป้องกัน race ด้วย AbortController</label>
+    <button type="button" id="reload" data-testid="reload">โหลดผู้ใช้</button>
+  </div>
+
+  <div class="controls">
+    <label for="search">ค้นหาชื่อ</label>
+    <input id="search" type="search" placeholder="พิมพ์แล้วรอ 300ms" data-testid="search">
+  </div>
+
+  <div class="cols">
+    <section class="panel" id="users-panel" data-testid="users-panel" data-state="idle" aria-busy="false">
+      <h2>ผู้ใช้</h2>
+      <p class="state-msg" data-testid="users-status" role="status"></p>
+      <ul id="users" data-testid="user-list"></ul>
+      <button type="button" class="retry" data-testid="users-retry" hidden>ลองอีกครั้ง</button>
+    </section>
+
+    <section class="panel" id="posts-panel" data-testid="posts-panel" data-state="idle" aria-busy="false">
+      <h2>โพสต์ของ <span data-testid="posts-owner">-</span></h2>
+      <p class="state-msg" data-testid="posts-status" role="status">เลือกผู้ใช้ทางซ้าย</p>
+      <ul id="posts" data-testid="post-list"></ul>
+    </section>
+  </div>
+
+  <h2>Event loop: ทายก่อนกด</h2>
+  <button type="button" id="loop" data-testid="event-loop">รันโค้ดตัวอย่าง</button>
+  <p class="log" id="loop-log" data-testid="loop-log">log('A'); setTimeout(() => log('B'), 0); Promise.resolve().then(() => log('C')); log('D');</p>
+
+  <h2>Network log</h2>
+  <p class="log" id="net-log" data-testid="net-log"></p>
+
+<script>
+  const API = 'https://jsonplaceholder.typicode.com';
+  const $ = (sel) => document.querySelector(sel);
+  const netLog = $('#net-log');
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const logNet = (msg) => { netLog.textContent += new Date().toISOString().slice(17, 23) + '  ' + msg + '\n'; netLog.scrollTop = netLog.scrollHeight; };
+
+  // ---------- ตัวเรียก API (ห่อ fetch + จำลองสภาพเครือข่าย) ----------
+  async function api(path, { signal } = {}) {
+    const mode = $('#network').value;
+    logNet('GET ' + path + '  [' + mode + ']');
+    if (mode === 'slow') await wait(2000);
+    if (mode === 'random') await wait(200 + Math.random() * 1800);
+    if (signal && signal.aborted) throw new DOMException('Aborted', 'AbortError');
+    if (mode === 'offline') throw new TypeError('Failed to fetch');           // แบบเดียวกับ fetch เมื่อเน็ตหลุด
+    if (mode === 'error') throw new Error('HTTP 500');
+    if (mode === 'empty') return [];
+
+    const response = await fetch(API + path, { signal });
+    // fetch ไม่ throw เมื่อได้ 404/500 ต้องตรวจเอง
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const data = await response.json();
+    logNet('200 ' + path + '  (' + data.length + ' รายการ)');
+    return data;
+  }
+
+  // ---------- state เดียว คุมทุกอย่างที่เห็น ----------
+  function setState(panel, state, message) {
+    panel.dataset.state = state;                               // idle | loading | success | empty | error
+    panel.setAttribute('aria-busy', String(state === 'loading'));
+    const msg = panel.querySelector('.state-msg');
+    msg.textContent = '';
+    if (state === 'loading') { const s = document.createElement('span'); s.className = 'spinner'; msg.append(s, ' กำลังโหลด...'); }
+    else msg.append(message || '');
+    const retry = panel.querySelector('.retry');
+    if (retry) retry.hidden = state !== 'error';
+  }
+
+  // ---------- ผู้ใช้ ----------
+  let allUsers = [];
+  const usersPanel = $('#users-panel');
+  async function loadUsers() {
+    setState(usersPanel, 'loading');
+    $('#users').replaceChildren();
+    try {
+      allUsers = await api('/users');
+      renderUsers();
+    } catch (err) {
+      setState(usersPanel, 'error', 'โหลดผู้ใช้ไม่สำเร็จ: ' + err.message);
+    }
+  }
+
+  function renderUsers() {
+    const q = $('#search').value.trim().toLowerCase();
+    const list = allUsers.filter((u) => u.name.toLowerCase().includes(q));
+    $('#users').replaceChildren(...list.map((u) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'user';
+      b.dataset.userId = u.id; b.dataset.testid = 'user';
+      b.setAttribute('aria-pressed', 'false');
+      b.textContent = u.name;
+      li.append(b);
+      return li;
+    }));
+    if (allUsers.length === 0) setState(usersPanel, 'empty', 'ยังไม่มีผู้ใช้ในระบบ');
+    else if (list.length === 0) setState(usersPanel, 'empty', 'ไม่พบผู้ใช้ที่ชื่อมี "' + q + '"');
+    else setState(usersPanel, 'success', 'พบ ' + list.length + ' คน');
+  }
+
+  // debounce: รอให้หยุดพิมพ์ก่อนค่อยทำงาน
+  function debounce(fn, ms) {
+    let timer;
+    return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), ms); };
+  }
+  $('#search').addEventListener('input', debounce(renderUsers, 300));
+
+  // ---------- โพสต์ของผู้ใช้ที่เลือก (ระวัง race) ----------
+  const postsPanel = $('#posts-panel');
+  let controller = null;
+
+  async function loadPosts(user) {
+    if ($('#guard').checked && controller) controller.abort();   // ยกเลิก request เก่าที่ยังไม่เสร็จ
+    controller = new AbortController();
+    const { signal } = controller;
+    $('[data-testid="posts-owner"]').textContent = user.name;
+    setState(postsPanel, 'loading');
+    $('#posts').replaceChildren();
+    try {
+      const posts = await api('/posts?userId=' + user.id, { signal });
+      if (posts.length === 0) { setState(postsPanel, 'empty', 'ผู้ใช้นี้ยังไม่มีโพสต์'); return; }
+      $('#posts').replaceChildren(...posts.slice(0, 5).map((p) => {
+        const li = document.createElement('li');
+        li.dataset.testid = 'post';
+        li.dataset.userId = p.userId;
+        li.textContent = '• ' + p.title;
+        return li;
+      }));
+      setState(postsPanel, 'success', 'แสดง 5 โพสต์ล่าสุดของ user ' + user.id);
+    } catch (err) {
+      if (err.name === 'AbortError') { logNet('ยกเลิก request ของ user ' + user.id); return; }
+      setState(postsPanel, 'error', 'โหลดโพสต์ไม่สำเร็จ: ' + err.message);
+    }
+  }
+
+  $('#users').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-user-id]');
+    if (!btn) return;
+    document.querySelectorAll('.user').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    loadPosts({ id: Number(btn.dataset.userId), name: btn.textContent });
+  });
+
+  $('#reload').addEventListener('click', loadUsers);
+  $('[data-testid="users-retry"]').addEventListener('click', loadUsers);
+
+  // ---------- Event loop ----------
+  $('#loop').addEventListener('click', () => {
+    const out = $('#loop-log');
+    out.textContent = '';
+    const log = (m) => { out.textContent += m + ' '; };
+    log('A');
+    setTimeout(() => log('B'), 0);
+    Promise.resolve().then(() => log('C'));
+    log('D');
+  });
+
+  loadUsers();
+</script>
+</body>
+</html>

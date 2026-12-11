@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 10 · Capstone: Mini Shop + Playwright</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1117; --surface:#161b27; --surface2:#1d2433; --border:#2a3347;
+  --text:#e6e9f0; --muted:#8b95a9;
+  --gold:#e8b84b; --teal:#2dd4aa; --blue:#4b91f7; --red:#f06b6b; --purple:#9b72f7;
+  --font-th:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif;
+  --font-serif:'Fraunces',Georgia,serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-th);font-size:16px;line-height:1.75}
+a{color:var(--blue)}
+code{font-family:var(--font-mono);font-size:.88em;background:var(--surface2);border:1px solid var(--border);padding:1px 6px;border-radius:5px;color:var(--teal)}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:13.5px}
+
+#topbar{position:fixed;top:0;left:0;right:0;height:3px;background:transparent;z-index:50}
+#topbar-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--teal));transition:width .1s}
+
+#sidebar{position:fixed;top:0;left:0;bottom:0;width:272px;background:var(--surface);border-right:1px solid var(--border);padding:22px 16px;overflow:auto;z-index:40}
+#sidebar .brand{font-family:var(--font-serif);font-size:19px;color:var(--gold);line-height:1.3;margin-bottom:4px}
+#sidebar .sub{font-size:12.5px;color:var(--muted);margin-bottom:18px}
+#toc{list-style:none;margin:0;padding:0}
+#toc a{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--muted);padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.45;border:1px solid transparent}
+#toc a:hover{background:var(--surface2);color:var(--text)}
+#toc a.active{background:var(--surface2);color:var(--text);border-color:var(--border)}
+#toc .num{flex:0 0 22px;height:22px;border-radius:50%;border:1.5px solid var(--border);font-size:11.5px;display:grid;place-items:center;font-family:var(--font-mono);margin-top:1px}
+#toc a.active .num{border-color:var(--gold);color:var(--gold)}
+#toc a.done .num{background:var(--teal);border-color:var(--teal);color:#06231b;font-weight:700}
+.side-progress{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted)}
+.bar{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+#menu-btn{display:none;position:fixed;top:12px;right:12px;z-index:60;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+
+main{margin-left:272px;padding:0 40px 80px}
+.wrap{max-width:860px;margin:0 auto}
+.hero{padding:64px 0 24px}
+.eyebrow{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-family:var(--font-serif);font-size:clamp(30px,4.4vw,46px);line-height:1.2;margin:10px 0 14px;font-weight:600}
+.hero p.lead{font-size:18px;color:#c4cad8;max-width:680px;margin:0 0 18px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-size:12.5px;border:1px solid var(--border);background:var(--surface);border-radius:99px;padding:3px 12px;color:var(--muted)}
+.pill b{color:var(--text);font-weight:600}
+
+#stepper{position:sticky;top:0;z-index:30;background:rgba(14,17,23,.92);backdrop-filter:blur(8px);padding:10px 0;margin-bottom:8px;border-bottom:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap}
+#stepper a{font-size:12.5px;text-decoration:none;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:2px 12px;background:var(--surface)}
+#stepper a.active{color:#1a1405;background:var(--gold);border-color:var(--gold);font-weight:600}
+#stepper a.done{color:var(--teal);border-color:var(--teal)}
+
+section.sec{padding:34px 0 8px;border-top:1px solid var(--border);margin-top:26px}
+section.sec:first-of-type{border-top:0;margin-top:0}
+section.sec>h2{font-family:var(--font-serif);font-size:28px;line-height:1.3;margin:0 0 6px;font-weight:600}
+section.sec>h2 .n{font-family:var(--font-mono);font-size:14px;color:var(--gold);margin-right:10px;vertical-align:middle}
+h3{font-size:19px;margin:28px 0 6px;color:#fff}
+p{margin:10px 0}
+ul,ol{padding-left:22px}
+li{margin:4px 0}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin:16px 0}
+.note{border-left:4px solid var(--blue);background:rgba(75,145,247,.08);border-radius:0 12px 12px 0;padding:12px 18px;margin:16px 0}
+.note.qa{border-color:var(--teal);background:rgba(45,212,170,.08)}
+.note.warn{border-color:var(--gold);background:rgba(232,184,75,.08)}
+.note.bad{border-color:var(--red);background:rgba(240,107,107,.08)}
+.note.ex{border-color:var(--purple);background:rgba(155,114,247,.09)}
+.note>b:first-child{display:block;margin-bottom:2px}
+.note.qa>b:first-child{color:var(--teal)} .note.warn>b:first-child{color:var(--gold)} .note.bad>b:first-child{color:var(--red)} .note.ex>b:first-child{color:var(--purple)} .note>b:first-child{color:var(--blue)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface2);color:var(--gold);font-weight:600;white-space:nowrap}
+td{background:var(--surface)}
+td code,th code{white-space:nowrap}
+.tag{display:inline-block;font-size:11.5px;border-radius:99px;padding:0 9px;border:1px solid var(--border);margin-right:4px;font-family:var(--font-mono)}
+.tag.g{color:var(--teal);border-color:var(--teal)} .tag.y{color:var(--gold);border-color:var(--gold)} .tag.r{color:var(--red);border-color:var(--red)} .tag.b{color:var(--blue);border-color:var(--blue)} .tag.p{color:var(--purple);border-color:var(--purple)}
+
+details{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin:12px 0;overflow:hidden}
+details>summary{cursor:pointer;padding:12px 18px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:'▸';color:var(--gold);transition:transform .15s;font-size:13px}
+details[open]>summary::before{transform:rotate(90deg)}
+details>.inner{padding:2px 20px 16px;border-top:1px solid var(--border)}
+details>summary:hover{background:var(--surface2)}
+
+.code{background:#0a0d14;border:1px solid var(--border);border-radius:12px;margin:14px 0;overflow:hidden}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:var(--surface2);border-bottom:1px solid var(--border);font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.copy{font:inherit;font-size:12px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:2px 10px;cursor:pointer}
+.copy:hover{border-color:var(--gold);color:var(--gold)} .copy.ok{border-color:var(--teal);color:var(--teal)}
+.code pre{margin:0;padding:14px 16px;overflow:auto;line-height:1.6;color:#d6dbe6;max-height:560px}
+
+.quiz{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin:16px 0}
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:9px 14px;margin:6px 0;cursor:pointer}
+.quiz .opt:hover:not(:disabled){border-color:var(--blue)}
+.quiz .opt.ok{border-color:var(--teal);background:rgba(45,212,170,.14)}
+.quiz .opt.bad{border-color:var(--red);background:rgba(240,107,107,.14)}
+.quiz .opt:disabled{cursor:default;color:var(--text);opacity:1}
+.quiz .why{display:none;margin-top:8px;font-size:14.5px;color:#c4cad8;padding:8px 12px;border-radius:8px;background:var(--bg)}
+.quiz .why.show{display:block}
+#quiz-score{font-family:var(--font-mono);color:var(--gold);margin:8px 0}
+
+.chk{display:flex;gap:12px;align-items:flex-start;padding:8px 12px;border:1px solid var(--border);background:var(--surface);border-radius:10px;margin:8px 0;cursor:pointer}
+.chk input{margin-top:6px;accent-color:var(--teal);width:16px;height:16px}
+.chk:has(input:checked){border-color:var(--teal);background:rgba(45,212,170,.08)}
+
+.timeline{position:relative;margin:20px 0 6px;padding-left:26px;border-left:2px solid var(--border)}
+.phase{position:relative;margin-bottom:22px}
+.phase::before{content:'';position:absolute;left:-35px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--gold)}
+.phase.p2::before{border-color:var(--teal)} .phase.p3::before{border-color:var(--blue)} .phase.p4::before{border-color:var(--purple)}
+.phase h3{margin:0 0 2px}
+.phase .when{font-family:var(--font-mono);font-size:12.5px;color:var(--muted)}
+
+.foot{display:flex;justify-content:space-between;gap:14px;margin-top:56px;padding-top:22px;border-top:1px solid var(--border)}
+.foot a{flex:1;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px}
+.foot a:hover{border-color:var(--gold)} .foot small{display:block;color:var(--muted);font-size:12px}
+.foot a.next{text-align:right}
+.foot span.ghost{flex:1}
+
+/* locator lab */
+.lab{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin:16px 0}
+.lab textarea{width:100%;height:300px;background:#0a0d14;color:#d6dbe6;border:1px solid var(--border);border-radius:10px;padding:10px;font-family:var(--font-mono);font-size:12.5px;line-height:1.55;resize:vertical}
+.lab iframe{width:100%;height:300px;border:1px solid var(--border);border-radius:10px;background:#fff}
+.lab .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.lab select,.lab input[type=text]{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-family:var(--font-mono);font-size:13px}
+.lab input[type=text]{flex:1;min-width:220px}
+.lab button{font:inherit;font-size:13.5px;background:var(--gold);color:#1a1405;border:0;border-radius:8px;padding:7px 16px;font-weight:600;cursor:pointer}
+.lab button.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-weight:400}
+.lab .res{font-size:14px;margin-top:6px}
+.lab .res pre{margin:6px 0 0;background:#0a0d14;border:1px solid var(--border);border-radius:8px;padding:8px 10px;white-space:pre-wrap;font-size:12px;max-height:150px;overflow:auto;font-family:var(--font-mono);color:#d6dbe6}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{font-family:var(--font-mono);font-size:12px;background:var(--surface2);color:var(--teal);border:1px solid var(--border);border-radius:99px;padding:2px 10px;font-weight:400}
+.chips button:hover{border-color:var(--teal)}
+
+@media(max-width:900px){
+  #sidebar{transform:translateX(-100%);transition:transform .2s}
+  #sidebar.open{transform:none}
+  main{margin-left:0;padding:0 18px 60px}
+  #menu-btn{display:block}
+}
+@media print{#sidebar,#topbar,#stepper,#menu-btn{display:none}main{margin:0}}
+.grid2>*,.grid3>*{min-width:0}
+.wrap{min-width:0}
+main{min-width:0}
+.tag{white-space:nowrap}
+/* lab: run mode (stacked) */
+.lab[data-mode="run"] .lab-area{height:240px}
+.lab .frame-wrap{overflow-x:auto;border-radius:10px}
+.lab[data-mode="run"] .lab-frame{height:460px;width:100%;display:block;margin:0 auto;transition:width .2s}
+.lab .vp{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.lab .vp button{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-weight:400;padding:4px 12px}
+.lab .vp button.on{border-color:var(--gold);color:var(--gold)}
+.lab .lab-title{font-family:var(--font-mono);font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.lab .lab-title b{color:var(--gold);font-weight:500}
+
+</style>
+</head>
+<body data-page="lesson10">
+<div id="topbar"><div id="topbar-fill"></div></div>
+<button id="menu-btn" type="button" aria-label="เปิดเมนูสารบัญ">☰ สารบัญ</button>
+
+<aside id="sidebar" aria-label="สารบัญ">
+  <div class="brand">Lesson 10<br>Capstone: Mini Shop + Playwright</div>
+  <div class="sub">Frontend + QA · HTML / CSS / JS</div>
+  <nav id="toc" aria-label="หัวข้อในหน้านี้"></nav>
+  <div class="side-progress">
+    <div id="side-read">อ่านแล้ว 0/0 ส่วน</div>
+    <div class="bar"><i id="side-read-bar"></i></div>
+  </div>
+</aside>
+
+<main>
+<div class="wrap">
+<header class="hero">
+  <div class="eyebrow">Lesson 10 · Capstone</div>
+  <h1>Capstone: Mini Shop + Playwright</h1>
+  <p class="lead">รวม HTML + CSS + JS สร้างแอป Mini Shop ตาม test-id contract แล้วเขียน Playwright tests ที่เสถียร พร้อมโจทย์ไล่ล่า flaky test</p>
+  <div class="pills"><span class="pill">เวลาแนะนำ <b>2 สัปดาห์</b></span><span class="pill">แบบฝึกหัด <b>Capstone 4 ส่วน</b></span><span class="pill">บทที่ <b>10 / 10</b></span></div>
+</header>
+<nav id="stepper" aria-label="ขั้นตอนบทเรียน"></nav>
+<section class="sec" data-title="ภาพรวม Capstone" data-short="ภาพรวม">
+  <h2>ภาพรวม Capstone: Mini Shop + Playwright</h2>
+  <p>บทสุดท้ายรวมทุกอย่างจากบทที่ 1–9: สร้างร้านค้าออนไลน์เล็ก ๆ ด้วย HTML + CSS + JavaScript ล้วน (ไม่มี framework) แล้วเขียนเทสต์อัตโนมัติให้มันในฐานะ QA ผลงานนี้นำไปใส่ GitHub portfolio ได้ทันที และเล่าในสัมภาษณ์ได้ทั้งมุม Frontend และมุม QA</p>
+  <div class="grid2">
+    <div class="card"><b style="color:var(--gold)">ส่วนที่ 1–2: สร้างแอป</b>
+      <ol style="margin:6px 0 0">
+        <li>Mini Shop 5 หน้า ตามสเปกและ test id contract</li>
+        <li>unit test ของ logic ตะกร้าด้วย <code>node --test</code></li>
+      </ol></div>
+    <div class="card"><b style="color:var(--teal)">ส่วนที่ 3–4: ทดสอบ</b>
+      <ol style="margin:6px 0 0" start="3">
+        <li>Playwright E2E อย่างน้อย 12 เคส + CI</li>
+        <li>โจทย์ไล่ล่า flaky test (แก้เทสต์ 4 ตัวที่ตั้งใจเขียนให้ flaky)</li>
+      </ol></div>
+  </div>
+  <div class="note"><b>ตัวอย่างที่เตรียมไว้ให้ (รันผ่านแล้ว)</b><code>examples/lesson-10-playwright/</code> คือโปรเจกต์ Playwright ที่มีเทสต์ "ที่ดี" 8 เคสสำหรับ <code>QA-Test-Tracker</code> ของพี่นิว (ผ่านทั้ง desktop และ mobile รวม 16 รอบ) และเทสต์ "ที่ flaky" 4 เคสสำหรับ <code>examples/lesson-10-flaky-demo.html</code> ใช้เป็นต้นแบบโครงโปรเจกต์ได้เลย</div>
+</section>
+
+<section class="sec" data-title="สเปก Mini Shop" data-short="สเปก">
+  <h2>สเปก Mini Shop</h2>
+  <h3>ผู้ใช้ทดสอบ (รหัสผ่านทุกคน <code>secret_shop</code>)</h3>
+  <table>
+    <tr><th>username</th><th>พฤติกรรม</th><th>ใช้ทดสอบ</th></tr>
+    <tr><td><code>standard_user</code></td><td>ปกติ</td><td>flow หลักทั้งหมด</td></tr>
+    <tr><td><code>locked_user</code></td><td>login ไม่ได้ แสดง "บัญชีนี้ถูกระงับ"</td><td>เคส negative</td></tr>
+    <tr><td><code>slow_user</code></td><td>ทุกการโหลดข้อมูลหน่วง 1.5 วินาที</td><td>loading state, เทสต์ที่ไม่พึ่งเวลา</td></tr>
+    <tr><td><code>glitch_user</code></td><td>ตั้งใจมีบั๊ก 2 อย่าง: เรียงราคาแบบตัวอักษร (1290 มาก่อน 890) และ badge ตะกร้าไม่ลดเมื่อลบสินค้า</td><td>เทสต์ต้องจับบั๊กได้ (ใช้ <code>test.fail()</code> บันทึกเป็นบั๊กที่รู้แล้ว)</td></tr>
+  </table>
+  <h3>หน้าและกฎ</h3>
+  <table>
+    <tr><th>หน้า</th><th>กฎสำคัญ</th></tr>
+    <tr><td><code>index.html</code> Login</td><td>ช่องว่าง → error เฉพาะช่อง; ผิด → "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง"; สำเร็จ → ไป inventory; เก็บ session ใน <code>sessionStorage</code></td></tr>
+    <tr><td><code>inventory.html</code></td><td>โหลด <code>data/products.json</code> ด้วย fetch (5 state ตามบทที่ 9); เรียง 4 แบบ (ชื่อ A–Z, Z–A, ราคาต่ำ–สูง, สูง–ต่ำ); ปุ่มเพิ่ม/นำออกสลับกันในการ์ด; badge ตะกร้าซ่อนเมื่อเป็น 0</td></tr>
+    <tr><td><code>cart.html</code></td><td>แสดงรายการ, จำนวน, ราคา; นำออกได้; empty state; ตะกร้าอยู่ใน <code>localStorage</code> (รีโหลดไม่หาย)</td></tr>
+    <tr><td><code>checkout.html</code></td><td>ขั้นที่ 1: ชื่อ, นามสกุล, รหัสไปรษณีย์ 5 หลัก (validation ตามบทที่ 8) · ขั้นที่ 2: subtotal, VAT 7% (ปัด 2 ตำแหน่ง), ยอดรวม · ยกเลิกกลับตะกร้าได้</td></tr>
+    <tr><td><code>complete.html</code></td><td>ข้อความสำเร็จ, ตะกร้าถูกล้าง, ปุ่มกลับหน้าสินค้า</td></tr>
+    <tr><td>ทุกหน้าที่ต้อง login</td><td>ยังไม่ login → กลับหน้า Login พร้อมข้อความ "กรุณาเข้าสู่ระบบก่อน"; มีปุ่ม logout ที่ล้าง session</td></tr>
+  </table>
+  <h3>Non-functional</h3>
+  <ul>
+    <li>Semantic HTML + accessible (Lighthouse Accessibility ≥ 90, ใช้คีย์บอร์ดได้ทุก flow)</li>
+    <li>Responsive 360 / 768 / 1280 ไม่มี horizontal scroll, มีเมนูมือถือ</li>
+    <li>ข้อมูลทุกชิ้นใส่ด้วย <code>textContent</code>; ไม่มี inline handler; state อยู่ใน attribute (<code>data-state</code>, <code>aria-busy</code>, <code>disabled</code>)</li>
+  </ul>
+</section>
+
+<section class="sec" data-title="Test ID Contract (ขั้นต่ำ)" data-short="Contract">
+  <h2>Test ID Contract (ขั้นต่ำ)</h2>
+  <p>ถ้าทำแบบฝึกหัด 2 ของบทที่ 3 แล้ว ใช้ contract ของตัวเองได้ แต่ต้องครอบคลุมรายการนี้ (ใส่ตารางไว้ใน README ของ Mini Shop)</p>
+  <table>
+    <tr><th>หน้า</th><th>data-testid</th></tr>
+    <tr><td>Login</td><td><code>username</code> <code>password</code> <code>login-button</code> <code>login-error</code></td></tr>
+    <tr><td>Header (ทุกหน้า)</td><td><code>cart-link</code> <code>cart-badge</code> <code>menu-toggle</code> <code>logout</code></td></tr>
+    <tr><td>Inventory</td><td><code>page-status</code> <code>sort</code> <code>product-list</code> <code>product-card</code> (+ <code>data-product-id</code>) <code>product-name</code> <code>product-price</code> <code>add-to-cart</code> <code>remove-from-cart</code></td></tr>
+    <tr><td>Cart</td><td><code>cart-item</code> (+ <code>data-product-id</code>) <code>cart-item-qty</code> <code>remove-from-cart</code> <code>cart-empty</code> <code>continue-shopping</code> <code>checkout</code></td></tr>
+    <tr><td>Checkout</td><td><code>first-name</code> <code>last-name</code> <code>postal-code</code> <code>first-name-error</code> <code>last-name-error</code> <code>postal-code-error</code> <code>continue</code> <code>cancel</code> <code>summary-subtotal</code> <code>summary-tax</code> <code>summary-total</code> <code>finish</code></td></tr>
+    <tr><td>Complete</td><td><code>complete-header</code> <code>back-home</code></td></tr>
+  </table>
+</section>
+
+<section class="sec" data-title="สถาปัตยกรรมและ Unit test" data-short="โครงสร้าง">
+  <h2>สถาปัตยกรรมและ Unit test</h2>
+  <div class="code"><div class="code-head"><span>โครงไฟล์ที่แนะนำ · text</span><button type="button" class="copy">คัดลอก</button></div><pre><code>02_JavaScript/Projects/Mini-Shop/          &lt;- โครงเดียวกับ QA-Test-Tracker (ตามกติกาใน README ของโฟลเดอร์)
+├── index.html            หน้า Login
+├── inventory.html        รายการสินค้า
+├── cart.html             ตะกร้า
+├── checkout.html         ข้อมูลผู้รับ -&gt; สรุปยอด
+├── complete.html         สั่งซื้อสำเร็จ
+├── README.md             วิธีเปิด, ผู้ใช้ทดสอบ, test id contract
+├── css/                  base.css, layout.css, components.css
+├── js/
+│   ├── auth.js           login/logout/guard (sessionStorage)
+│   ├── cart.js           ฟังก์ชันล้วน: add, remove, count, subtotal, tax, total  &lt;- unit test ได้
+│   ├── products.js       fetch data/products.json + sort
+│   ├── ui.js             ทุกอย่างที่แตะ DOM
+│   └── pages/            สคริปต์เฉพาะหน้า (inventory.js, cart.js, checkout.js)
+├── data/products.json    สินค้า 6 ชิ้น
+└── tests/
+    └── cart.test.js      unit test ด้วย node:test (แบบเดียวกับ OOP/OOP.test.js)
+
+02_JavaScript/Frontend-QA-Course/capstone-tests/   &lt;- Playwright (คัดลอกโครงจาก examples/lesson-10-playwright)</code></pre></div>
+  <p>หลักเดียวกับ QA-Test-Tracker: แยก "ข้อมูล/logic" (ไม่แตะ DOM) ออกจาก "หน้าจอ" ทำให้ logic สำคัญอย่างการคำนวณราคา ทดสอบด้วย unit test ได้เร็ว โดยไม่ต้องเปิดเบราว์เซอร์</p>
+  <div class="code"><div class="code-head"><span>tests/cart.test.js (ตัวอย่าง unit test ที่ cart.js ต้องทำให้ผ่าน) · js</span><button type="button" class="copy">คัดลอก</button></div><pre><code>// Projects/Mini-Shop/tests/cart.test.js  — รันด้วย:  node --test
+// cart.js เป็น "ฟังก์ชันล้วน" (ไม่แตะ DOM/localStorage) จึงทดสอบได้เร็วโดยไม่ต้องเปิดเบราว์เซอร์
+// (Mini-Shop ใช้ ES modules: ตั้งไฟล์เป็น .mjs หรือมี package.json ที่ "type": "module")
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { addItem, removeItem, countItems, subtotal, tax, total } from '../js/cart.js';
+
+const PRODUCTS = [
+  { id: 1, name: 'Aero Run', price: 2490 },
+  { id: 2, name: 'Kids Sprint', price: 890 },
+];
+
+describe('cart', () =&gt; {
+  test('เพิ่มสินค้าเดิมซ้ำ = เพิ่มจำนวน ไม่สร้างรายการใหม่', () =&gt; {
+    const cart = addItem(addItem([], 1), 1);
+    assert.deepEqual(cart, [{ id: 1, qty: 2 }]);
+  });
+
+  test('ไม่แก้ array เดิม (immutable)', () =&gt; {
+    const before = [{ id: 1, qty: 1 }];
+    addItem(before, 2);
+    assert.deepEqual(before, [{ id: 1, qty: 1 }]);
+  });
+
+  test('ราคา: subtotal, VAT 7% ปัดทศนิยม 2 ตำแหน่ง และยอดรวม', () =&gt; {
+    const cart = [{ id: 1, qty: 1 }, { id: 2, qty: 2 }];
+    assert.equal(subtotal(cart, PRODUCTS), 4270);
+    assert.equal(tax(cart, PRODUCTS), 298.9);
+    assert.equal(total(cart, PRODUCTS), 4568.9);
+  });
+
+  test('ลบสินค้าที่ไม่มีในตะกร้า ไม่ error และตะกร้าเหมือนเดิม', () =&gt; {
+    assert.deepEqual(removeItem([{ id: 1, qty: 1 }], 99), [{ id: 1, qty: 1 }]);
+    assert.equal(countItems([]), 0);
+  });
+});</code></pre></div>
+  <div class="note qa"><b>Test pyramid ของ Capstone</b>ราคา/VAT/การรวมจำนวนตรวจด้วย unit test หลายเคสได้เร็ว ส่วน E2E ตรวจแค่ว่าตัวเลขที่ "แสดงบนหน้า" ถูกต้องในไม่กี่เคส ไม่ต้องไล่ทุกชุดตัวเลขผ่านเบราว์เซอร์</div>
+</section>
+
+<section class="sec" data-title="Playwright: โครงโปรเจกต์และเทสต์ต้นแบบ" data-short="Playwright">
+  <h2>Playwright: โครงโปรเจกต์และเทสต์ต้นแบบ</h2>
+  <p>เปิดโฟลเดอร์ <code>examples/lesson-10-playwright/</code> แล้วรันตาม README ในโฟลเดอร์นั้น (<code>npm install</code> → <code>npx playwright install chromium</code> → <code>npm run test:tracker</code>) config จะเปิด <code>python -m http.server 5500</code> ที่ <code>02_JavaScript</code> ให้เอง</p>
+  <div class="code"><div class="code-head"><span>playwright.config.js · js</span><button type="button" class="copy">คัดลอก</button></div><pre><code>// @ts-check
+const { defineConfig, devices } = require('@playwright/test');
+
+// เซิร์ฟเวอร์ local ที่เสิร์ฟโฟลเดอร์ 02_JavaScript ทั้งก้อน
+// (ES modules และ fetch ใช้กับ file:// ไม่ได้ จึงต้องเปิดผ่าน http)
+// ถ้าเครื่องเรียก Python ด้วยคำสั่งอื่น ตั้งตัวแปร SERVE_CMD เช่น  set SERVE_CMD=py -m http.server 5500
+const SERVE_CMD = process.env.SERVE_CMD || 'python -m http.server 5500';
+
+module.exports = defineConfig({
+  testDir: './tests',
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: 0,                       // ตั้งใจไม่ retry: อยากเห็น flaky test ให้ชัด
+  reporter: [['list'], ['html', { open: 'never' }]],
+  use: {
+    baseURL: 'http://localhost:5500',
+    trace: 'retain-on-failure',
+  },
+  webServer: {
+    command: SERVE_CMD,
+    cwd: '../../..',                // lesson-10-playwright -&gt; examples -&gt; Frontend-QA-Course -&gt; 02_JavaScript
+    url: 'http://localhost:5500/README.md',
+    reuseExistingServer: true,
+  },
+  projects: [
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /tracker\.spec\.js/ },
+  ],
+});</code></pre></div>
+  <div class="code"><div class="code-head"><span>tests/tracker.spec.js (รันผ่านทั้ง desktop และ mobile) · js</span><button type="button" class="copy">คัดลอก</button></div><pre><code>// ตัวอย่างเทสต์ "ที่ดี" สำหรับ QA-Test-Tracker ของพี่นิว (ใช้เป็นต้นแบบตอนเขียนเทสต์ให้ Mini Shop)
+// หลักที่ใช้: locator จาก data-testid/role, web-first assertion, แต่ละเทสต์เริ่มจากสถานะสะอาด (context ใหม่ทุกเทสต์)
+const { test, expect } = require('@playwright/test');
+
+const TRACKER = '/Projects/QA-Test-Tracker/';
+
+test.describe('QA Test Tracker', () =&gt; {
+  test.beforeEach(async ({ page }) =&gt; {
+    await page.goto(TRACKER);
+  });
+
+  test('โหลดข้อมูลตัวอย่างได้ 8 เคส และสถิติตรงกับข้อมูล', async ({ page }) =&gt; {
+    await page.getByTestId('load-sample').click();
+
+    await expect(page.getByTestId('case-row')).toHaveCount(8);
+    await expect(page.getByTestId('stat-total')).toHaveText('8');
+    await expect(page.getByTestId('stat-pass')).toHaveText('3');
+    await expect(page.getByTestId('stat-fail')).toHaveText('1');
+    await expect(page.getByTestId('stat-blocked')).toHaveText('1');
+    await expect(page.getByTestId('stat-not-run')).toHaveText('3');
+  });
+
+  test('เพิ่มเคสใหม่ผ่านฟอร์มแล้วแสดงในตาราง', async ({ page }) =&gt; {
+    await page.getByTestId('input-title').fill('Checkout ด้วยบัตรที่หมดอายุ');
+    await page.getByTestId('select-module').selectOption('Checkout');
+    // radio ถูกซ่อนเป็น "chip" (opacity:0 + pointer-events:none ใน components.css) ผู้ใช้คลิกที่ label
+    // ถ้าสั่ง check() ที่ input ตรง ๆ จะได้ error "&lt;label&gt; intercepts pointer events" (บทที่ 5)
+    await page.locator('label', { has: page.getByTestId('priority-high') }).click();
+    await expect(page.getByTestId('priority-high')).toBeChecked();
+    await page.getByTestId('input-steps').fill('1. เพิ่มสินค้า\n2. กรอกบัตรที่หมดอายุ\n3. กดชำระเงิน');
+    await page.getByTestId('input-expected').fill('แสดงข้อความบัตรหมดอายุ และไม่ตัดเงิน');
+    await page.getByTestId('submit-case').click();
+
+    const row = page.getByTestId('case-row').filter({ hasText: 'Checkout ด้วยบัตรที่หมดอายุ' });
+    await expect(row).toHaveCount(1);
+    await expect(row).toHaveAttribute('data-status', 'not-run');
+    await expect(page.getByTestId('stat-total')).toHaveText('1');
+  });
+
+  test('ชื่อเคสสั้นกว่า 5 ตัวอักษรต้องไม่ถูกบันทึก', async ({ page }) =&gt; {
+    await page.getByTestId('input-title').fill('abc');
+    await page.getByTestId('select-module').selectOption('Login');
+    await page.getByTestId('input-steps').fill('ขั้นตอน');
+    await page.getByTestId('input-expected').fill('ผลลัพธ์');
+    await page.getByTestId('submit-case').click();
+
+    await expect(page.locator('[data-error-for="title"]')).not.toBeEmpty();
+    await expect(page.getByTestId('input-title')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByTestId('case-row')).toHaveCount(0);
+  });
+
+  test('ลบเคสต้องยืนยันผ่าน dialog และยกเลิกได้', async ({ page }) =&gt; {
+    await page.getByTestId('load-sample').click();
+    await expect(page.getByTestId('case-row')).toHaveCount(8);
+
+    const firstRow = page.getByTestId('case-row').first();
+    await firstRow.getByTestId('row-delete').click();
+    await expect(page.getByTestId('confirm-dialog')).toBeVisible();
+    await page.getByTestId('confirm-cancel').click();
+    await expect(page.getByTestId('case-row')).toHaveCount(8);
+
+    await firstRow.getByTestId('row-delete').click();
+    await page.getByTestId('confirm-ok').click();
+    await expect(page.getByTestId('case-row')).toHaveCount(7);
+  });
+
+  test('กรองตามสถานะ fail เหลือเฉพาะเคสที่ไม่ผ่าน', async ({ page }) =&gt; {
+    await page.getByTestId('load-sample').click();
+    await page.getByTestId('filter-status').selectOption('fail');
+
+    await expect(page.getByTestId('case-row')).toHaveCount(1);
+    await expect(page.getByTestId('case-row')).toHaveAttribute('data-status', 'fail');
+  });
+
+  test('ค้นหาด้วยคำ (ผ่าน debounce) แล้วเจอเคสที่ตรง', async ({ page }) =&gt; {
+    await page.getByTestId('load-sample').click();
+    await page.getByTestId('search-input').fill('locked_out_user');
+
+    // ไม่ต้องรอ 250ms เอง: assertion รอจนผลตรง
+    await expect(page.getByTestId('case-row')).toHaveCount(1);
+  });
+
+  test('เปลี่ยนสถานะในแถวแล้วสถิติอัปเดตทันที', async ({ page }) =&gt; {
+    await page.getByTestId('load-sample').click();
+    const row = page.getByTestId('case-row').filter({ hasText: 'Login โดยไม่กรอก password' });
+    await row.getByTestId('row-status').selectOption('pass');
+
+    await expect(page.getByTestId('stat-fail')).toHaveText('0');
+    await expect(page.getByTestId('stat-pass')).toHaveText('4');
+  });
+
+  test('ข้อมูลยังอยู่หลังรีโหลด (localStorage)', async ({ page }) =&gt; {
+    await page.getByTestId('load-sample').click();
+    await expect(page.getByTestId('case-row')).toHaveCount(8);
+    await page.reload();
+    await expect(page.getByTestId('case-row')).toHaveCount(8);
+  });
+});</code></pre></div>
+  <div class="note"><b>เจอจริงระหว่างเขียนเทสต์ให้ QA-Test-Tracker</b>ตัวเลือกความสำคัญ (สูง/กลาง/ต่ำ) เป็น radio ที่ถูกซ่อนเป็นปุ่ม chip ด้วย <code>opacity: 0</code> + <code>pointer-events: none</code> ผู้ใช้คลิกที่ label สั่ง <code>check()</code> ที่ input ตรง ๆ จะได้ <i>"&lt;label&gt; intercepts pointer events"</i> จน timeout (ความรู้จากบทที่ 5) วิธีที่ถูกคือคลิก label แบบผู้ใช้ แล้ว assert <code>toBeChecked()</code> ที่ input</div>
+  <h3>แผนเทสต์ขั้นต่ำของ Mini Shop (≥ 12 เคส)</h3>
+  <ol>
+    <li>Login สำเร็จ / locked_user / ช่องว่าง / รหัสผิด</li>
+    <li>เข้า inventory ตรง ๆ โดยไม่ login ต้องถูกส่งกลับ</li>
+    <li>เรียงสินค้าทั้ง 4 แบบ (ตรวจลำดับจากข้อมูล ไม่ hard-code ทีละชื่อ)</li>
+    <li>เพิ่ม/นำออก แล้ว badge ถูกต้อง, ตะกร้าคงอยู่หลังรีโหลด</li>
+    <li>checkout validation 3 ช่อง และยอด subtotal/VAT/total ถูกต้อง</li>
+    <li>สั่งซื้อสำเร็จแล้วตะกร้าว่าง, logout แล้วกลับเข้าไม่ได้</li>
+    <li>slow_user: เห็น loading แล้วได้ข้อมูล โดยไม่มี waitForTimeout</li>
+    <li>glitch_user: 2 เคสที่จับบั๊กได้ ใช้ <code>test.fail()</code> พร้อมคอมเมนต์ลิงก์ bug report</li>
+    <li>mobile project: เมนูมือถือ + flow เพิ่มสินค้าลงตะกร้า</li>
+  </ol>
+  <div class="code"><div class="code-head"><span>GitHub Actions (ทางเลือก แต่แนะนำสำหรับ portfolio) · yaml</span><button type="button" class="copy">คัดลอก</button></div><pre><code># .github/workflows/mini-shop.yml  (วางที่ root ของ repo QA_Projects)
+name: Mini Shop tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 02_JavaScript/Frontend-QA-Course/capstone-tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5          # ใช้ python -m http.server ใน webServer
+        with: { python-version: '3.12' }
+      - run: node --test                                  # unit tests ก่อน (เร็ว)
+        working-directory: 02_JavaScript/Projects/Mini-Shop
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright-report, path: 02_JavaScript/Frontend-QA-Course/capstone-tests/playwright-report }</code></pre></div>
+</section>
+
+<section class="sec" data-title="โจทย์ไล่ล่า Flaky Test" data-short="Flaky hunt">
+  <h2>โจทย์ไล่ล่า Flaky Test</h2>
+  <p>หน้า <code>examples/lesson-10-flaky-demo.html</code> ทำงานถูกต้อง แต่มีความไม่แน่นอนแบบระบบจริง: API ตอบเร็ว-ช้าไม่เท่ากัน, ลำดับข้อมูลไม่คงที่, ยอดรวมคำนวณตามมาทีหลัง และโปรโมชันขึ้นกับวันในสัปดาห์ ไฟล์ <code>tests/flaky.spec.js</code> มีเทสต์ 4 ตัวที่เขียนแบบผิด</p>
+  <div class="code"><div class="code-head"><span>tests/flaky.spec.js (ตั้งใจเขียนให้ flaky) · js</span><button type="button" class="copy">คัดลอก</button></div><pre><code>// ⚠ ไฟล์นี้ "ตั้งใจเขียนให้ flaky" สำหรับแบบฝึกหัดบทที่ 10
+// หน้าเว็บ (lesson-10-flaky-demo.html) ทำงานถูกต้อง ปัญหาอยู่ที่วิธีเขียนเทสต์
+// รันด้วย:  npm run test:flaky   (รันซ้ำ 20 รอบ แล้วดูว่าเคสไหนผ่านบ้างพังบ้าง)
+// โจทย์: แก้ทั้ง 4 เทสต์ให้ผ่าน 20/20 รอบ โดย "ห้ามแก้หน้าเว็บ" และห้ามใช้ waitForTimeout / retries
+const { test, expect } = require('@playwright/test');
+
+const PAGE = '/Frontend-QA-Course/examples/lesson-10-flaky-demo.html';
+
+test('T1: โหลดแล้วได้ 5 คำสั่งซื้อ', async ({ page }) =&gt; {
+  await page.goto(PAGE);
+  await page.getByTestId('load-orders').click();
+  await page.waitForTimeout(800);
+  expect(await page.getByTestId('order-row').count()).toBe(5);
+});
+
+test('T2: ยอดรวมถูกต้อง', async ({ page }) =&gt; {
+  await page.goto(PAGE);
+  await page.getByTestId('load-orders').click();
+  await page.getByTestId('order-row').first().waitFor();
+  expect(await page.getByTestId('total').innerText()).toBe('฿7,110');
+});
+
+test('T3: คำสั่งซื้อ ORD-1001 เป็นของ Aom', async ({ page }) =&gt; {
+  await page.goto(PAGE);
+  await page.getByTestId('load-orders').click();
+  await expect(page.getByTestId('order-row').first()).toContainText('ORD-1001');
+  await expect(page.getByTestId('order-row').first()).toContainText('Aom');
+});
+
+test('T4: แสดงโปรโมชันสมาชิก', async ({ page }) =&gt; {
+  await page.goto(PAGE);
+  await expect(page.getByTestId('promo')).toHaveText('สมัครสมาชิกรับส่วนลด 5%');
+});</code></pre></div>
+  <div class="note bad"><b>ผลจากการรันจริง 20 รอบ (ก่อนแก้)</b>T1 ผ่านบ้างพังบ้าง, T2 ผ่านราว ๆ 1 ใน 4, T3 ผ่านราว ๆ 1 ใน 5 และ T4 พังทุกวันศุกร์ (วันอื่นผ่าน) ตัวสุดท้ายเป็นแบบที่หลอกที่สุด เพราะรันทั้งสัปดาห์ก็ไม่เจอ</div>
+  <p>วิธีรันซ้ำ: <code>npm run test:flaky</code> (เท่ากับ <code>--repeat-each=20</code>) ดูรายละเอียดของรอบที่พังด้วย <code>npm run report</code> และ trace</p>
+</section>
+
+<section class="sec" data-title="แผน 2 สัปดาห์" data-short="แผนงาน">
+  <h2>แผน 2 สัปดาห์ (สัปดาห์ที่ 7–8 ของ Roadmap)</h2>
+  <table>
+    <tr><th>ช่วง</th><th>งาน</th><th>ผลที่ต้องได้</th></tr>
+    <tr><td>สัปดาห์ 7 · วันที่ 1</td><td>สร้างโฟลเดอร์, products.json, หน้า Login + auth.js</td><td>login ได้ 4 user ตามสเปก</td></tr>
+    <tr><td>วันที่ 2</td><td>inventory: fetch + 5 state + sort</td><td>เรียงถูก 4 แบบ (glitch_user ผิดตามที่ตั้งใจ)</td></tr>
+    <tr><td>วันที่ 3</td><td>cart.js (ฟังก์ชันล้วน) + unit test + หน้า cart + badge</td><td><code>node --test</code> ผ่าน</td></tr>
+    <tr><td>วันที่ 4</td><td>checkout 2 ขั้น + validation + complete</td><td>สั่งซื้อครบ flow</td></tr>
+    <tr><td>วันที่ 5</td><td>responsive, a11y, Lighthouse, README + contract</td><td>A11y ≥ 90, ไม่มี horizontal scroll</td></tr>
+    <tr><td>สัปดาห์ 8 · วันที่ 1</td><td>รัน <code>examples/lesson-10-playwright</code> ให้ผ่าน แล้วคัดลอกโครงเป็น <code>capstone-tests/</code></td><td>config ชี้ไปที่ Mini Shop</td></tr>
+    <tr><td>วันที่ 2–3</td><td>เขียน E2E ≥ 12 เคส (desktop + mobile)</td><td>ผ่าน 20 รอบติด</td></tr>
+    <tr><td>วันที่ 4</td><td>โจทย์ flaky hunt + bug report ของ glitch_user</td><td>flaky.spec ผ่าน 20/20</td></tr>
+    <tr><td>วันที่ 5</td><td>CI + push ขึ้น GitHub portfolio + สรุปบทเรียน</td><td>CI เขียวทั้ง branch และ main</td></tr>
+  </table>
+</section>
+
+<section class="sec" data-title="เกณฑ์ผ่านและ Rubric รีวิว" data-short="Rubric">
+  <h2>เกณฑ์ผ่านและ Rubric ที่น้องคอลดี้จะใช้รีวิว</h2>
+  <table>
+    <tr><th>ด้าน</th><th>ผ่านเมื่อ</th></tr>
+    <tr><td>ฟังก์ชัน</td><td>ทำได้ครบตามสเปก ทั้ง 4 user</td></tr>
+    <tr><td>Semantic & A11y</td><td>Lighthouse ≥ 90, คีย์บอร์ดครบ flow, error ผูกกับช่อง, live region สำหรับข้อความสถานะ</td></tr>
+    <tr><td>Responsive & State</td><td>3 ขนาดจอไม่ล้น; ทุก state อยู่ใน attribute</td></tr>
+    <tr><td>โค้ด</td><td>แยก logic/DOM, ไม่มี innerHTML กับข้อมูล, ไม่มี inline handler, ใช้ delegation</td></tr>
+    <tr><td>เทสต์</td><td>≥ 12 E2E + unit test; ไม่มี <code>waitForTimeout</code>; locator ตาม contract; รัน 20 รอบไม่ flaky</td></tr>
+    <tr><td>เอกสาร</td><td>README: วิธีรัน, ผู้ใช้ทดสอบ, contract, บั๊กที่รู้แล้ว (glitch_user) พร้อม bug report</td></tr>
+  </table>
+  <div class="note"><b>หลังจบหลักสูตร</b>ทางต่อที่เชื่อมกับเป้าหมาย SDET / Junior Full-stack: ย้าย Mini Shop เป็น TypeScript, ลองทำหน้าเดียวกันด้วย framework (เช่น React) แล้วเทียบวิธีเขียนเทสต์, และเพิ่ม visual test (<code>toHaveScreenshot</code>) กับ axe-core ใน CI</div>
+</section>
+
+<section class="sec" data-title="เช็กความเข้าใจ (Quiz)" data-short="Quiz">
+  <h2>เช็กความเข้าใจ (Quiz)</h2>
+  <div id="quiz-score">คะแนน 0/5</div>
+
+  <div class="quiz"><p class="q">1) glitch_user มีบั๊กที่รู้แล้วและยังไม่แก้ เทสต์ที่จับบั๊กนี้ควรทำอย่างไร?</p>
+    <button type="button" class="opt" data-ok="0" data-why="ลบทิ้งทำให้ไม่รู้ว่าบั๊กถูกแก้เมื่อไร">ลบเทสต์ทิ้ง</button>
+    <button type="button" class="opt" data-ok="0" data-why="skip ไม่บอกว่าบั๊กยังอยู่หรือหายแล้ว">test.skip()</button>
+    <button type="button" class="opt" data-ok="1" data-why="test.fail() ระบุว่าคาดว่าจะพัง ถ้าวันหนึ่งบั๊กถูกแก้ เทสต์จะแจ้งให้รู้ (ผ่านแบบไม่คาดคิด) ควรมีคอมเมนต์อ้างอิง bug report">test.fail() พร้อมอ้างอิง bug report</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">2) การคำนวณ VAT 7% หลายกรณี ควรทดสอบที่ชั้นไหนมากที่สุด?</p>
+    <button type="button" class="opt" data-ok="1" data-why="logic ล้วน ทดสอบด้วย unit test ได้เร็วและครบกรณี ส่วน E2E ตรวจแค่ว่าแสดงผลถูกในไม่กี่เคส">unit test ของ cart.js</button>
+    <button type="button" class="opt" data-ok="0" data-why="E2E ช้าและเปราะ ไม่เหมาะกับการไล่ตัวเลขหลายชุด">E2E ทุกชุดตัวเลข</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">3) <code>getByTestId('add-to-cart')</code> ใน inventory ฟ้อง strict mode violation แก้อย่างไรดีที่สุด?</p>
+    <button type="button" class="opt" data-ok="0" data-why="ลำดับเปลี่ยนตามการเรียง">ใช้ .first()</button>
+    <button type="button" class="opt" data-ok="1" data-why="เจาะจงการ์ดด้วยตัวตนที่คงที่ (data-product-id หรือชื่อ) แล้วหาปุ่มในการ์ดนั้น">หาในการ์ดที่ระบุด้วย data-product-id ก่อน</button>
+    <button type="button" class="opt" data-ok="0" data-why="ทำให้ contract ซับซ้อนและผูกกับลำดับ">เปลี่ยน testid เป็น add-to-cart-1, -2, ...</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">4) เทสต์ที่ผ่านทุกวันยกเว้นวันศุกร์ น่าจะมีสาเหตุจากอะไร และแก้อย่างไร?</p>
+    <button type="button" class="opt" data-ok="0" data-why="เซิร์ฟเวอร์ไม่เกี่ยวกับวันในสัปดาห์ในกรณีนี้">เซิร์ฟเวอร์ช้าวันศุกร์; เพิ่ม timeout</button>
+    <button type="button" class="opt" data-ok="1" data-why="หน้าเว็บมีเนื้อหาขึ้นกับวันที่ ต้องตรึงเวลาด้วย page.clock.setFixedTime และแยกเคสวันศุกร์">เนื้อหาขึ้นกับวันที่; ตรึงเวลาด้วย <code>page.clock</code></button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">5) ข้อใด <b>ไม่ใช่</b> วิธีแก้ flaky test ที่ดี?</p>
+    <button type="button" class="opt" data-ok="0" data-why="เป็นวิธีที่ดี">เปลี่ยนเป็น web-first assertion</button>
+    <button type="button" class="opt" data-ok="1" data-why="retries ซ่อนอาการ ไม่ได้แก้สาเหตุ ใช้ได้เป็นตาข่ายใน CI แต่ไม่ใช่การแก้">ตั้ง retries: 3 แล้วถือว่าแก้แล้ว</button>
+    <button type="button" class="opt" data-ok="0" data-why="เป็นวิธีที่ดี">ควบคุมข้อมูลและเวลาให้แน่นอน</button>
+    <div class="why"></div></div>
+</section>
+
+<section class="sec" data-title="ส่งงาน Capstone" data-short="ส่งงาน">
+  <h2>ส่งงาน Capstone</h2>
+  <div class="note warn"><b>กติกา</b>เฉลยของโจทย์ flaky hunt จะให้หลังพี่นิวส่งงาน ส่วน Mini Shop ส่งเป็นช่วง ๆ ได้ (เช่น ส่งหลังจบสัปดาห์ที่ 7 เพื่อรีวิวก่อนเริ่มเขียนเทสต์)</div>
+  <div class="card" style="padding:12px 20px">
+    <div style="display:flex;justify-content:space-between"><span>ความคืบหน้า</span><span id="chk-count" style="font-family:var(--font-mono);color:var(--teal)">0/0</span></div>
+    <div class="bar"><i id="chk-bar"></i></div>
+  </div>
+  <label class="chk"><input type="checkbox" data-key="l10-1"><span>รัน <code>examples/lesson-10-playwright</code> ผ่าน (<code>npm run test:tracker</code>)</span></label>
+  <label class="chk"><input type="checkbox" data-key="l10-2"><span>Mini Shop ครบ 5 หน้า ตามสเปกและ contract</span></label>
+  <label class="chk"><input type="checkbox" data-key="l10-3"><span>unit test ของ cart.js ผ่าน</span></label>
+  <label class="chk"><input type="checkbox" data-key="l10-4"><span>E2E ≥ 12 เคส ผ่าน 20 รอบติด (desktop + mobile)</span></label>
+  <label class="chk"><input type="checkbox" data-key="l10-5"><span>แก้ flaky.spec.js ให้ผ่าน 20/20 โดยไม่แก้หน้าเว็บและไม่ใช้ retries</span></label>
+  <label class="chk"><input type="checkbox" data-key="l10-6"><span>bug report 2 ข้อของ glitch_user</span></label>
+  <label class="chk"><input type="checkbox" data-key="l10-7"><span>README + CI + push ขึ้น GitHub portfolio</span></label>
+</section>
+
+<footer class="foot">
+<a class="prev" href="Lesson-09_JS-Fetch-Async-UI.html"><small>← ก่อนหน้า</small>Lesson 9 · fetch, Async UI State &amp; Timers</a>
+<a class="next" href="00_Overview_Audit_Roadmap.html#s5"><small>กลับไปดู</small>Roadmap & เกณฑ์ผ่าน →</a>
+</footer>
+</div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  const PAGE = document.body.dataset.page || 'page';
+  const KEY = 'fqa:' + PAGE;
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* ใช้ได้โดยไม่ต้องจำค่า */ } }
+  const state = Object.assign({ seen: {}, chk: {} }, load());
+
+  // ---------- TOC + stepper ----------
+  const secs = Array.from(document.querySelectorAll('section.sec[data-title]'));
+  const toc = document.getElementById('toc');
+  const stepper = document.getElementById('stepper');
+  secs.forEach(function (s, i) {
+    s.id = s.id || 's' + (i + 1);
+    const h = s.querySelector('h2');
+    if (h && !h.querySelector('.n')) {
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = String(i + 1).padStart(2, '0');
+      h.prepend(n);
+    }
+    const a = document.createElement('a'); a.href = '#' + s.id; a.dataset.for = s.id;
+    a.innerHTML = '<span class="num">' + (i + 1) + '</span><span>' + s.dataset.title + '</span>';
+    toc.appendChild(a);
+    const c = document.createElement('a'); c.href = '#' + s.id; c.dataset.for = s.id;
+    c.textContent = (i + 1) + '. ' + (s.dataset.short || s.dataset.title);
+    stepper.appendChild(c);
+  });
+  document.querySelectorAll('[data-for]').forEach(function (a) {
+    a.addEventListener('click', function () { document.getElementById('sidebar').classList.remove('open'); });
+  });
+
+  function paintNav(activeId) {
+    document.querySelectorAll('[data-for]').forEach(function (a) {
+      const id = a.dataset.for;
+      a.classList.toggle('active', id === activeId);
+      const done = !!state.seen[id] && id !== activeId;
+      a.classList.toggle('done', done);
+      const num = a.querySelector('.num');
+      if (num) num.textContent = done ? '✓' : String(secs.findIndex(function (s) { return s.id === id; }) + 1);
+    });
+    const total = secs.length, n = Object.keys(state.seen).length;
+    document.getElementById('side-read').textContent = 'อ่านแล้ว ' + Math.min(n, total) + '/' + total + ' ส่วน';
+    document.getElementById('side-read-bar').style.width = Math.round(Math.min(n, total) / total * 100) + '%';
+  }
+
+  function onScroll() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    document.getElementById('topbar-fill').style.width = (max > 0 ? window.scrollY / max * 100 : 0) + '%';
+    let active = secs[0] && secs[0].id;
+    const line = window.innerHeight * 0.35;
+    secs.forEach(function (s) {
+      const r = s.getBoundingClientRect();
+      if (r.top <= line) active = s.id;
+      if (r.bottom < window.innerHeight * 0.6 || (r.top <= line && r.bottom > 0 && r.top < 0)) {
+        if (r.bottom < window.innerHeight * 0.6) state.seen[s.id] = 1;
+      }
+    });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4 && secs.length) {
+      state.seen[secs[secs.length - 1].id] = 1;
+    }
+    save(state); paintNav(active);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+
+  document.getElementById('menu-btn').addEventListener('click', function () {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  // ---------- copy buttons ----------
+  document.querySelectorAll('.code').forEach(function (box) {
+    const btn = box.querySelector('.copy'); if (!btn) return;
+    btn.addEventListener('click', function () {
+      const txt = box.querySelector('pre').innerText;
+      function ok() { btn.textContent = 'คัดลอกแล้ว ✓'; btn.classList.add('ok'); setTimeout(function () { btn.textContent = 'คัดลอก'; btn.classList.remove('ok'); }, 1400); }
+      if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(txt).then(ok, fallback); } else { fallback(); }
+      function fallback() {
+        const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); ok(); } catch (e) { btn.textContent = 'คัดลอกไม่ได้'; }
+        t.remove();
+      }
+    });
+  });
+
+  // ---------- quiz ----------
+  let right = 0, answered = 0;
+  const quizzes = document.querySelectorAll('.quiz');
+  quizzes.forEach(function (q) {
+    q.querySelectorAll('.opt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const ok = b.dataset.ok === '1';
+        q.querySelectorAll('.opt').forEach(function (o) {
+          o.disabled = true;
+          if (o.dataset.ok === '1') o.classList.add('ok');
+        });
+        if (!ok) b.classList.add('bad');
+        const why = q.querySelector('.why');
+        why.textContent = (ok ? '✅ ถูกต้อง — ' : '❌ ยังไม่ใช่ — ') + (b.dataset.why || '');
+        const correct = q.querySelector('.opt[data-ok="1"]');
+        if (!ok && correct && correct.dataset.why) why.textContent += '  ➜ คำตอบที่ถูก: ' + correct.dataset.why;
+        why.classList.add('show');
+        answered++; if (ok) right++;
+        const sc = document.getElementById('quiz-score');
+        if (sc) sc.textContent = 'คะแนน ' + right + '/' + quizzes.length + (answered === quizzes.length ? (right === quizzes.length ? ' 🎉 เต็ม!' : ' — ลองอ่านข้อที่พลาดอีกรอบนะคะ') : '');
+      });
+    });
+  });
+
+  // ---------- checklist ----------
+  const boxes = document.querySelectorAll('.chk input[data-key]');
+  function paintChk() {
+    const n = Array.from(boxes).filter(function (b) { return b.checked; }).length;
+    const out = document.getElementById('chk-count');
+    if (out) out.textContent = n + '/' + boxes.length;
+    const bar = document.getElementById('chk-bar'); if (bar) bar.style.width = (boxes.length ? n / boxes.length * 100 : 0) + '%';
+  }
+  boxes.forEach(function (b) {
+    b.checked = !!state.chk[b.dataset.key];
+    b.addEventListener('change', function () { state.chk[b.dataset.key] = b.checked ? 1 : 0; save(state); paintChk(); });
+  });
+  paintChk();
+
+  onScroll();
+})();
+
+/* Lab: playground แก้โค้ด HTML/CSS/JS แล้วดูผลใน iframe
+ * data-mode="locator" : ไม่รันสคริปต์ของหน้า แต่ทดสอบ CSS/XPath ได้ (iframe allow-same-origin)
+ * data-mode="run"     : รันสคริปต์ได้ (iframe allow-scripts, แยก origin) + ปุ่มเปลี่ยนความกว้างจอ */
+(function () {
+  'use strict';
+  function decode(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  document.querySelectorAll('.lab[data-src]').forEach(function (lab) {
+    const original = decode(lab.dataset.src);
+    const area = lab.querySelector('.lab-area');
+    const frame = lab.querySelector('.lab-frame');
+    const res = lab.querySelector('.lab-res');
+    const query = lab.querySelector('.lab-query');
+    const mode = lab.querySelector('.lab-mode');
+    const isLocator = lab.dataset.mode === 'locator';
+
+    function render() {
+      frame.dataset.ready = '0';
+      frame.srcdoc = area.value;
+    }
+    frame.addEventListener('load', function () { frame.dataset.ready = '1'; });
+
+    lab.querySelector('.lab-run').addEventListener('click', render);
+    lab.querySelector('.lab-reset').addEventListener('click', function () { area.value = original; render(); });
+
+    lab.querySelectorAll('[data-vp]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        lab.querySelectorAll('[data-vp]').forEach(function (x) { x.classList.toggle('on', x === b); });
+        frame.style.width = b.dataset.vp === 'full' ? '100%' : b.dataset.vp + 'px';
+      });
+    });
+
+    function show(text, pre) {
+      res.textContent = '';
+      const d = document.createElement('div');
+      d.textContent = text;
+      if (pre) { const p = document.createElement('pre'); p.textContent = pre; d.appendChild(p); }
+      res.appendChild(d);
+    }
+
+    function clearHighlights(doc) {
+      doc.querySelectorAll('[data-lab-hl]').forEach(function (el) {
+        el.style.outline = el.getAttribute('data-lab-old') || '';
+        el.style.outlineOffset = '';
+        el.removeAttribute('data-lab-hl');
+        el.removeAttribute('data-lab-old');
+      });
+    }
+
+    function test() {
+      const doc = frame.contentDocument;
+      if (!doc || frame.dataset.ready !== '1') { show('ตัวอย่างยังโหลดไม่เสร็จ รอสักครู่แล้วกดทดสอบอีกครั้ง'); return; }
+      clearHighlights(doc);
+      const q = query.value.trim();
+      if (!q) { show('ยังไม่ได้พิมพ์ selector'); return; }
+      let nodes = [];
+      try {
+        if (mode.value === 'css') {
+          nodes = Array.from(doc.querySelectorAll(q));
+        } else {
+          const snap = doc.evaluate(q, doc, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
+          for (let i = 0; i < snap.snapshotLength; i++) nodes.push(snap.snapshotItem(i));
+        }
+      } catch (err) { show('❌ selector ไม่ถูกต้อง: ' + err.message); return; }
+
+      const els = nodes.filter(function (n) { return n.nodeType === 1; });
+      const preview = els.slice(0, 3).map(function (el) {
+        const s = el.outerHTML.replace(/\s+/g, ' ');
+        return s.length > 170 ? s.slice(0, 170) + '…' : s;
+      }).join('\n');
+      els.forEach(function (el) {
+        el.setAttribute('data-lab-hl', '1');
+        el.setAttribute('data-lab-old', el.style.outline || '');
+        el.style.outline = '3px solid #e11d48';
+        el.style.outlineOffset = '2px';
+      });
+      let verdict;
+      if (nodes.length === 0) verdict = '❌ ไม่พบ element (0 ตัว): locator นี้จะหาไม่เจอ';
+      else if (nodes.length === 1) {
+        const el = els[0];
+        const hidden = el && (el.hidden || el.getClientRects().length === 0);
+        verdict = '✅ พบ 1 element (unique)' + (hidden ? ' แต่ element นี้ไม่แสดงผล (มีใน DOM แต่ผู้ใช้มองไม่เห็น)' : '');
+      } else verdict = '⚠️ พบ ' + nodes.length + ' elements: ถ้าเป็น Playwright locator จะฟ้อง strict mode violation';
+      show(verdict, preview);
+    }
+
+    if (isLocator) {
+      lab.querySelector('.lab-test').addEventListener('click', test);
+      query.addEventListener('keydown', function (e) { if (e.key === 'Enter') test(); });
+      const chips = lab.querySelector('.chips');
+      let examples = [];
+      try { examples = JSON.parse(lab.dataset.chips || '[]'); } catch (e) { examples = []; }
+      examples.forEach(function (ex) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = (ex[0] === 'xpath' ? 'xp ' : 'css ') + ex[1];
+        b.addEventListener('click', function () { mode.value = ex[0]; query.value = ex[1]; test(); });
+        chips.appendChild(b);
+      });
+    }
+
+    area.value = original;
+    render();
+  });
+})();
+
+</script>
+</body>
+</html>

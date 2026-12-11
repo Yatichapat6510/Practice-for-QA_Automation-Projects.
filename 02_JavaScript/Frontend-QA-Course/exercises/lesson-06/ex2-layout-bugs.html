@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Layout Bugs | Mini Shop</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; color: #1e293b; }
+    .container { width: 1000px; margin: 0 auto; padding: 16px; }
+
+    .topbar { display: flex; justify-content: space-between; align-items: center; background: #0f172a; color: #fff; padding: 10px 16px; }
+    .account { position: relative; }
+    .account-menu { display: none; position: absolute; right: 0; top: 100%; background: #fff; border: 1px solid #cbd5e1; padding: 8px; min-width: 160px; }
+    .account:hover .account-menu { display: block; }
+    .account-menu a { display: block; color: #1e293b; padding: 4px 0; }
+    .account-btn { font: inherit; background: none; color: #fff; border: 0; }
+
+    .checkout { display: flex; gap: 8px; }
+    .checkout .pay { order: 3; }
+    .checkout .back { order: 1; }
+    .checkout .save { order: 2; }
+
+    .product { display: flex; gap: 12px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; }
+    .product h2 { white-space: nowrap; font-size: 18px; }
+    .banner { width: 960px; height: 120px; background: linear-gradient(90deg, #fde68a, #fca5a5); }
+
+    .btn { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid #2563eb; background: #2563eb; color: #fff; }
+    .btn:focus { outline: none; }
+    .btn:disabled { opacity: 1; }
+    .note { color: #aaaaaa; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span>Mini Shop</span>
+    <div class="account">
+      <button class="account-btn" type="button">บัญชีของฉัน ▾</button>
+      <div class="account-menu">
+        <a href="/orders">คำสั่งซื้อ</a>
+        <a href="/logout">ออกจากระบบ</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="banner" role="img" aria-label="โปรโมชันลดราคา"></div>
+
+    <div class="product">
+      <div style="width:120px;height:90px;background:#dbeafe;flex:none"></div>
+      <div>
+        <h2>รองเท้าวิ่ง Aero Trail รุ่นพิเศษสำหรับวิ่งเทรลระยะไกลบนภูเขาสูงชัน</h2>
+        <p class="note">ราคานี้รวมภาษีมูลค่าเพิ่มแล้ว จัดส่งภายใน 3–5 วันทำการ</p>
+        <button class="btn" type="button" disabled>สินค้าหมด</button>
+      </div>
+    </div>
+
+    <h2>ยืนยันคำสั่งซื้อ</h2>
+    <div class="checkout">
+      <button class="btn pay" type="button">ชำระเงิน</button>
+      <button class="btn back" type="button">ย้อนกลับ</button>
+      <button class="btn save" type="button">บันทึกไว้ก่อน</button>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Responsive Shop | บทที่ 6</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; color: #1e293b; line-height: 1.5; }
+    img { max-width: 100%; display: block; }
+
+    /* ---------- Header: Flexbox ---------- */
+    .site-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: #0f172a; color: #fff; }
+    .site-header a { color: #fff; text-decoration: none; }
+    .desktop-nav { display: none; gap: 16px; }          /* mobile-first: ซ่อนก่อน */
+    .menu-btn { font: inherit; background: transparent; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 4px 10px; }
+    .mobile-nav { background: #1e293b; padding: 8px 16px; }
+    .mobile-nav a { display: block; color: #fff; padding: 6px 0; }
+
+    /* ---------- Product grid: Grid ---------- */
+    main { padding: 16px; max-width: 1100px; margin: 0 auto; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 12px; list-style: none; padding: 0; }
+    .card { min-width: 0; display: flex; flex-direction: column; gap: 6px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; }
+    .card h2 { font-size: 1rem; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .card .price { font-weight: 700; }
+    .card .thumb { aspect-ratio: 4 / 3; background: linear-gradient(135deg, #dbeafe, #e0e7ff); border-radius: 8px; }
+    .card .actions { margin-top: auto; }
+
+    /* ---------- Breakpoints (mobile-first: min-width) ---------- */
+    @media (min-width: 600px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 768px) {
+      .desktop-nav { display: flex; }
+      .menu-btn, .mobile-nav { display: none; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+    }
+
+    /* ---------- Button states ---------- */
+    .btn { font: inherit; width: 100%; padding: 8px 12px; border-radius: 6px; border: 1px solid #1d4ed8; background: #2563eb; color: #fff; cursor: pointer; }
+    .btn:hover { background: #1d4ed8; }
+    .btn:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { background: #e2e8f0; border-color: #cbd5e1; color: #475569; cursor: not-allowed; }
+    .btn[aria-busy="true"] { cursor: progress; }
+    .btn[aria-busy="true"]::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 6px; border: 2px solid #fff; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; }
+    .btn.is-success { background: #15803d; border-color: #15803d; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .btn[aria-busy="true"]::before { animation: none; } }
+
+    /* ---------- Input states ---------- */
+    .search { display: flex; gap: 8px; margin-bottom: 12px; }
+    .search input { flex: 1; font: inherit; padding: 8px; border: 1px solid #94a3b8; border-radius: 6px; }
+    .sr-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .search input:user-invalid { border-color: #dc2626; background: #fef2f2; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a href="/" class="logo">Mini Shop</a>
+    <nav class="desktop-nav" aria-label="เมนูหลัก">
+      <a href="/">สินค้า</a><a href="/cart" data-testid="cart-link">ตะกร้า</a>
+    </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" data-testid="menu-toggle">เมนู</button>
+  </header>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="เมนูมือถือ" hidden>
+    <a href="/">สินค้า</a><a href="/cart" data-testid="cart-link">ตะกร้า</a>
+  </nav>
+
+  <main>
+    <h1>สินค้าแนะนำ</h1>
+    <form class="search" role="search">
+      <label for="q" class="sr-label">ค้นหา</label>
+      <input id="q" type="search" minlength="2" placeholder="อย่างน้อย 2 ตัวอักษร" data-testid="search">
+    </form>
+
+    <ul class="grid" data-testid="product-list">
+      <li class="card" data-testid="product-card" data-product-id="101">
+        <div class="thumb" role="img" aria-label="รูปรองเท้า Aero Run"></div>
+        <h2>Aero Run</h2><p class="price">฿2,490</p>
+        <div class="actions"><button class="btn" type="button" data-testid="add-to-cart">เพิ่มลงตะกร้า</button></div>
+      </li>
+      <li class="card" data-testid="product-card" data-product-id="102">
+        <div class="thumb" role="img" aria-label="รูปรองเท้า Aero Trail"></div>
+        <h2>Aero Trail รุ่นพิเศษสำหรับวิ่งเทรลระยะไกลบนภูเขาสูงชัน</h2><p class="price">฿1,990</p>
+        <div class="actions"><button class="btn" type="button" data-testid="add-to-cart" disabled>สินค้าหมด</button></div>
+      </li>
+      <li class="card" data-testid="product-card" data-product-id="103">
+        <div class="thumb" role="img" aria-label="รูปรองเท้า City Walk"></div>
+        <h2>City Walk</h2><p class="price">฿1,290</p>
+        <div class="actions"><button class="btn" type="button" data-testid="add-to-cart">เพิ่มลงตะกร้า</button></div>
+      </li>
+      <li class="card" data-testid="product-card" data-product-id="104">
+        <div class="thumb" role="img" aria-label="รูปรองเท้า Kids Sprint"></div>
+        <h2>Kids Sprint</h2><p class="price">฿890</p>
+        <div class="actions"><button class="btn" type="button" data-testid="add-to-cart">เพิ่มลงตะกร้า</button></div>
+      </li>
+    </ul>
+  </main>
+
+<script>
+  // เมนูมือถือ: aria-expanded กับ hidden ต้องเปลี่ยนคู่กัน
+  const toggle = document.querySelector('[data-testid="menu-toggle"]');
+  const mobileNav = document.getElementById('mobile-nav');
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!open));
+    mobileNav.hidden = open;
+  });
+
+  // ปุ่มเพิ่มลงตะกร้า: idle -> loading -> success -> idle
+  document.querySelector('.grid').addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-testid="add-to-cart"]');
+    if (!btn || btn.disabled || btn.getAttribute('aria-busy') === 'true') return;
+    btn.setAttribute('aria-busy', 'true');
+    btn.textContent = 'กำลังเพิ่ม...';
+    setTimeout(() => {
+      btn.removeAttribute('aria-busy');
+      btn.classList.add('is-success');
+      btn.textContent = 'เพิ่มแล้ว ✓';
+      setTimeout(() => { btn.classList.remove('is-success'); btn.textContent = 'เพิ่มลงตะกร้า'; }, 1500);
+    }, 1200);
+  });
+</script>
+</body>
+</html>

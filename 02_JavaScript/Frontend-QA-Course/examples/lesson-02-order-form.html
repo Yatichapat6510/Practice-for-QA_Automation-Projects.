@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ข้อมูลจัดส่ง | Mini Shop</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 560px; margin: 20px auto; padding: 0 14px; line-height: 1.5; }
+    .field { margin-bottom: 12px; }
+    .field > label { display: block; font-weight: 600; }
+    input:not([type=checkbox]):not([type=radio]), select, textarea { width: 100%; padding: 6px; box-sizing: border-box; }
+    fieldset { margin-bottom: 12px; }
+    small { color: #475569; }
+    button { margin: 4px 4px 0 0; padding: 8px 12px; }
+    pre { background: #f1f5f9; padding: 10px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>ข้อมูลจัดส่ง</h1>
+
+  <form id="order-form" data-testid="order-form" action="/orders" method="post">
+
+    <div class="field">
+      <label for="fullname">ชื่อ-นามสกุล</label>
+      <input id="fullname" name="fullname" type="text" required minlength="3" maxlength="60"
+             autocomplete="name" data-testid="fullname">
+    </div>
+
+    <div class="field">
+      <label for="email">อีเมล</label>
+      <input id="email" name="email" type="email" required autocomplete="email" data-testid="email">
+    </div>
+
+    <div class="field">
+      <label for="phone">เบอร์มือถือ</label>
+      <input id="phone" name="phone" type="tel" required pattern="0[689][0-9]{8}"
+             aria-describedby="phone-hint" autocomplete="tel" data-testid="phone">
+      <small id="phone-hint">10 หลัก ขึ้นต้นด้วย 06, 08 หรือ 09</small>
+    </div>
+
+    <div class="field">
+      <label for="qty">จำนวน</label>
+      <input id="qty" name="qty" type="number" min="1" max="10" step="1" value="1" required data-testid="qty">
+    </div>
+
+    <div class="field">
+      <label for="province">จังหวัด</label>
+      <select id="province" name="province" required data-testid="province">
+        <option value="">-- เลือกจังหวัด --</option>
+        <option value="CNX">เชียงใหม่</option>
+        <option value="BKK">กรุงเทพมหานคร</option>
+        <option value="KKN">ขอนแก่น</option>
+      </select>
+    </div>
+
+    <fieldset>
+      <legend>วิธีจัดส่ง</legend>
+      <label><input type="radio" name="shipping" value="standard" checked data-testid="ship-standard"> ธรรมดา (3–5 วัน)</label><br>
+      <label><input type="radio" name="shipping" value="express" data-testid="ship-express"> ด่วน (1 วัน)</label>
+    </fieldset>
+
+    <div class="field">
+      <label for="delivery-date">วันที่สะดวกรับของ</label>
+      <input id="delivery-date" name="delivery_date" type="date" min="2026-01-01" data-testid="delivery-date">
+    </div>
+
+    <div class="field">
+      <label for="note">หมายเหตุถึงคนส่ง</label>
+      <textarea id="note" name="note" maxlength="200" rows="3" data-testid="note"></textarea>
+    </div>
+
+    <div class="field">
+      <label><input type="checkbox" name="gift" value="yes" data-testid="gift"> ห่อของขวัญ</label>
+    </div>
+
+    <!-- ค่าที่ผู้ใช้ไม่เห็น แต่ถูกส่งไปด้วย -->
+    <input type="hidden" name="cart_id" value="CART-1001">
+
+    <div class="field">
+      <label for="coupon">โค้ดส่วนลด (ใช้ไม่ได้ในรอบนี้)</label>
+      <input id="coupon" name="coupon" type="text" value="WELCOME" disabled data-testid="coupon">
+    </div>
+
+    <div class="field">
+      <label for="member-id">รหัสสมาชิก</label>
+      <input id="member-id" name="member_id" type="text" value="M-2026" readonly data-testid="member-id">
+    </div>
+
+    <button type="submit" data-testid="submit-order">ยืนยันคำสั่งซื้อ</button>
+    <button type="submit" formnovalidate data-testid="submit-novalidate">ส่งแบบข้าม validation</button>
+    <button type="reset" data-testid="reset-order">ล้างฟอร์ม</button>
+  </form>
+
+  <h2>ข้อมูลที่เบราว์เซอร์จะส่ง (FormData)</h2>
+  <pre id="output" data-testid="output">ยังไม่ได้ส่ง</pre>
+</main>
+
+<script>
+  // ดักการส่งฟอร์ม เพื่อแสดงว่าเบราว์เซอร์ "จะส่งอะไร" แทนการส่งไปเซิร์ฟเวอร์จริง
+  const form = document.getElementById('order-form');
+  const output = document.getElementById('output');
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault(); // ไม่ให้หน้าเปลี่ยน
+    const data = Object.fromEntries(new FormData(form).entries());
+    output.textContent =
+      'ส่งด้วยปุ่ม: ' + event.submitter.textContent.trim() + '\n' +
+      JSON.stringify(data, null, 2);
+  });
+</script>
+</body>
+</html>

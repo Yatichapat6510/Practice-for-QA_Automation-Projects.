@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Dashboard | ex1</title>
+  <!-- เขียน CSS ทั้งหมดในไฟล์ ex1-style.css (ห้ามแก้ HTML ยกเว้นเพิ่ม class/attribute ที่จำเป็น) -->
+  <link rel="stylesheet" href="ex1-style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="brand">QA Dashboard</a>
+    <nav class="nav" aria-label="เมนูหลัก">
+      <a href="/runs" aria-current="page">Test Runs</a>
+      <a href="/cases">Test Cases</a>
+      <a href="/reports">Reports</a>
+    </nav>
+    <button class="btn btn-primary" type="button" data-testid="new-run">+ New Run</button>
+  </header>
+
+  <main class="layout">
+    <aside class="filters" aria-label="ตัวกรอง">
+      <h2>ตัวกรอง</h2>
+      <label><input type="checkbox" checked> pass</label>
+      <label><input type="checkbox" checked> fail</label>
+      <label><input type="checkbox"> skipped</label>
+    </aside>
+
+    <section class="content">
+      <h1>Test Runs</h1>
+      <ul class="stats" data-testid="stats">
+        <li class="stat"><span>Total</span><strong>128</strong></li>
+        <li class="stat"><span>Pass</span><strong>112</strong></li>
+        <li class="stat"><span>Fail</span><strong>11</strong></li>
+        <li class="stat"><span>Skipped</span><strong>5</strong></li>
+      </ul>
+
+      <ul class="runs" data-testid="run-list">
+        <li class="run"><h3>Run #482 · Regression · Chrome</h3><p>8 นาทีที่แล้ว · 3 fail</p><button class="btn" type="button">ดูผล</button></li>
+        <li class="run"><h3>Run #481 · Smoke · Firefox</h3><p>1 ชั่วโมงที่แล้ว · ผ่านทั้งหมด</p><button class="btn" type="button">ดูผล</button></li>
+        <li class="run"><h3>Run #480 · Regression ทั้งระบบสำหรับรอบ release เดือนพฤศจิกายน · Safari</h3><p>เมื่อวาน · 8 fail</p><button class="btn" type="button">ดูผล</button></li>
+        <li class="run"><h3>Run #479 · API · Newman</h3><p>เมื่อวาน · ผ่านทั้งหมด</p><button class="btn" type="button" disabled>กำลังรัน...</button></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

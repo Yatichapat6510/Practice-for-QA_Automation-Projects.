@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สมัครสมาชิกและสั่งซื้อ | Mini Shop</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 520px; margin: 20px auto; padding: 0 14px; }
+    .field { margin-bottom: 12px; }
+    .field > label { display: block; font-weight: 600; }
+    input:not([type=checkbox]):not([type=radio]), select, textarea { width: 100%; padding: 6px; box-sizing: border-box; }
+    small { color: #475569; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>สมัครสมาชิกและสั่งซื้อ</h1>
+  <p>ช่องที่มี * ต้องกรอก</p>
+
+  <form action="/register-order" method="post" novalidate>
+
+    <div class="field">
+      <label for="first-name">ชื่อ *</label>
+      <input id="first-name" name="name" type="text" required>
+    </div>
+
+    <div class="field">
+      <label for="last-name">นามสกุล *</label>
+      <input id="last-name" name="name" type="text" required>
+    </div>
+
+    <div class="field">
+      <label for="email">อีเมล *</label>
+      <input id="email" name="email" type="text" required>
+    </div>
+
+    <div class="field">
+      <label for="mobile">เบอร์มือถือ *</label>
+      <input id="mobile" name="mobile" type="number" required>
+    </div>
+
+    <div class="field">
+      <label for="password">รหัสผ่าน *</label>
+      <input id="password" name="password" type="password" minlength="4" required>
+      <small>อย่างน้อย 8 ตัวอักษร</small>
+    </div>
+
+    <div class="field">
+      <label for="size">ไซซ์เสื้อ *</label>
+      <select id="size" name="size" required>
+        <option value="none">-- เลือกไซซ์ --</option>
+        <option value="S">S</option>
+        <option value="M">M</option>
+        <option value="L">L</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="amount">จำนวน *</label>
+      <input id="amount" name="amount" type="number" value="1" required>
+    </div>
+
+    <div class="field">
+      <span>การจัดส่ง *</span><br>
+      <label><input type="radio" name="ship-standard" value="standard"> ธรรมดา</label>
+      <label><input type="radio" name="ship-express" value="express"> ด่วน</label>
+    </div>
+
+    <div class="field">
+      <label for="addr">ที่อยู่จัดส่ง *</label>
+      <textarea id="address" name="address" rows="3" maxlength="10" required></textarea>
+    </div>
+
+    <input type="hidden" name="price" value="1500">
+
+    <div class="field">
+      <label><input type="checkbox" name="accept" value="yes"> ยอมรับเงื่อนไขการใช้งาน *</label>
+    </div>
+
+    <button>ยกเลิก</button>
+    <button type="submit">สมัครและสั่งซื้อ</button>
+  </form>
+</main>
+</body>
+</html>

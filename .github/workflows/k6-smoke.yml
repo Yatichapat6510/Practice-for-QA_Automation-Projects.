@@ -1,0 +1,25 @@
+name: k6 smoke
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Start mock API
+        run: node tests/mock-server.js &
+      - name: Wait for API
+        run: until curl -fsS http://localhost:8080/posts/1; do sleep 1; done
+      - uses: grafana/setup-k6-action@v1
+      - name: Run smoke test
+        run: k6 run -e BASE_URL=http://localhost:8080 --summary-export=summary.json tests/01-smoke.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: k6-summary, path: summary.json }

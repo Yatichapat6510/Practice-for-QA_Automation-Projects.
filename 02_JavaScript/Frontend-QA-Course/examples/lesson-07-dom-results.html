@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Results Renderer | บทที่ 7</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 16px; color: #1e293b; line-height: 1.5; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    button { font: inherit; padding: 4px 10px; border-radius: 6px; border: 1px solid #94a3b8; background: #fff; cursor: pointer; }
+    button[aria-pressed="true"] { background: #1e293b; color: #fff; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #e2e8f0; padding: 4px 8px; text-align: left; }
+    tr[data-status="pass"] td:first-child { border-left: 4px solid #16a34a; }
+    tr[data-status="fail"] td:first-child { border-left: 4px solid #dc2626; }
+    tr[data-status="skipped"] td:first-child { border-left: 4px solid #94a3b8; }
+    .summary { margin: 8px 0; font-weight: 600; }
+    .panel { border: 1px dashed #94a3b8; border-radius: 8px; padding: 8px 12px; margin-top: 14px; }
+    #xss-alert { display: none; background: #fee2e2; color: #991b1b; padding: 6px 10px; border-radius: 6px; }
+    body[data-xss] #xss-alert { display: block; }
+    .log { font-family: ui-monospace, monospace; font-size: 13px; background: #f1f5f9; padding: 6px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>ผลการรันเทสต์</h1>
+  <p id="xss-alert" role="alert">⚠ โค้ดที่ฝังมากับข้อมูลถูกเรียกใช้แล้ว (ผลของ innerHTML)</p>
+
+  <div class="toolbar" role="group" aria-label="กรองตามสถานะ" data-testid="filters">
+    <button type="button" data-filter="all" aria-pressed="true">ทั้งหมด</button>
+    <button type="button" data-filter="pass" aria-pressed="false">pass</button>
+    <button type="button" data-filter="fail" aria-pressed="false">fail</button>
+    <button type="button" data-filter="skipped" aria-pressed="false">skipped</button>
+  </div>
+  <label><input type="checkbox" id="unsafe"> แสดงชื่อเทสต์ด้วย innerHTML (อันตราย: เพื่อสาธิตเท่านั้น)</label>
+
+  <p class="summary" data-testid="summary" aria-live="polite"></p>
+
+  <table data-testid="results">
+    <thead><tr><th>ID</th><th>ชื่อเทสต์</th><th>สถานะ</th><th>เวลา (s)</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <!-- template: โครงของแถว 1 แถว ถูก clone ไปใช้ ไม่แสดงผลเอง -->
+  <template id="row-template">
+    <tr data-testid="result-row"><td class="id"></td><td class="name"></td><td class="status"></td><td class="duration"></td></tr>
+  </template>
+
+  <section class="panel">
+    <h2>Stale element</h2>
+    <button type="button" id="keep">1) เก็บ reference แถวแรก</button>
+    <button type="button" id="rerender">2) render ตารางใหม่</button>
+    <button type="button" id="check">3) ตรวจ reference</button>
+    <p class="log" id="stale-log" data-testid="stale-log">-</p>
+  </section>
+
+  <section class="panel">
+    <h2>Property vs Attribute</h2>
+    <label for="qty">จำนวน</label>
+    <input id="qty" value="1" data-testid="qty">
+    <button type="button" id="read">อ่านค่า</button>
+    <p class="log" id="prop-log" data-testid="prop-log">พิมพ์ค่าใหม่ในช่อง แล้วกด "อ่านค่า"</p>
+  </section>
+
+<script>
+  // ข้อมูลตั้งต้น (ข้อมูลจริงอาจมาจาก API ในบทที่ 9)
+  const results = [
+    { id: 'TC-001', name: 'Login with valid user', status: 'pass', duration: 1.2 },
+    { id: 'TC-002', name: 'Login with locked user', status: 'fail', duration: 0.9 },
+    { id: 'TC-003', name: 'Add item to cart', status: 'pass', duration: 2.1 },
+    { id: 'TC-004', name: 'Apply coupon', status: 'skipped', duration: 0 },
+    { id: 'TC-005', name: '<img src="x" onerror="document.body.dataset.xss = 1">Payment with card', status: 'fail', duration: 3.4 },
+  ];
+
+  const tbody = document.getElementById('rows');
+  const template = document.getElementById('row-template');
+  const summary = document.querySelector('[data-testid="summary"]');
+  let currentFilter = 'all';
+
+  function render() {
+    const unsafe = document.getElementById('unsafe').checked;
+    const visible = results.filter((r) => currentFilter === 'all' || r.status === currentFilter);
+
+    // สร้างแถวใหม่ทั้งหมด แล้วแทนที่ของเดิมในครั้งเดียว
+    const rows = visible.map((r) => {
+      const row = template.content.firstElementChild.cloneNode(true);
+      row.dataset.status = r.status;          // -> data-status="..."
+      row.dataset.id = r.id;
+      row.querySelector('.id').textContent = r.id;
+      if (unsafe) row.querySelector('.name').innerHTML = r.name;   // ❌ ข้อมูลกลายเป็น HTML
+      else row.querySelector('.name').textContent = r.name;        // ✅ ข้อมูลเป็นข้อความเสมอ
+      row.querySelector('.status').textContent = r.status;
+      row.querySelector('.duration').textContent = r.duration.toFixed(1);
+      return row;
+    });
+    tbody.replaceChildren(...rows);
+
+    // ใช้ reduce นับจำนวนตามสถานะ (เหมือนใน Array Reduce.js)
+    const count = results.reduce((acc, r) => { acc[r.status] = (acc[r.status] || 0) + 1; return acc; }, {});
+    summary.textContent = `แสดง ${visible.length}/${results.length} · pass ${count.pass || 0} · fail ${count.fail || 0} · skipped ${count.skipped || 0}`;
+  }
+
+  // event delegation: ผูก listener ที่ toolbar ตัวเดียว (รายละเอียดในบทที่ 8)
+  document.querySelector('[data-testid="filters"]').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-filter]');
+    if (!btn) return;
+    currentFilter = btn.dataset.filter;
+    document.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    render();
+  });
+  document.getElementById('unsafe').addEventListener('change', render);
+
+  // Stale element demo
+  let kept = null;
+  const staleLog = document.getElementById('stale-log');
+  document.getElementById('keep').addEventListener('click', () => {
+    kept = tbody.querySelector('tr');
+    staleLog.textContent = 'เก็บแถว ' + (kept ? kept.dataset.id : '(ไม่มี)') + ' ไว้แล้ว';
+  });
+  document.getElementById('rerender').addEventListener('click', () => { render(); staleLog.textContent += '\nrender ใหม่แล้ว'; });
+  document.getElementById('check').addEventListener('click', () => {
+    if (!kept) { staleLog.textContent = 'ยังไม่ได้เก็บ reference'; return; }
+    staleLog.textContent += '\nkept.isConnected = ' + kept.isConnected +
+      (kept.isConnected ? '' : '  -> element เก่าหลุดจากหน้าแล้ว แก้ไขมันจะไม่เห็นผลบนจอ');
+  });
+
+  // Property vs Attribute
+  const qty = document.getElementById('qty');
+  document.getElementById('read').addEventListener('click', () => {
+    document.getElementById('prop-log').textContent =
+      'qty.value (property, ค่าปัจจุบัน) = "' + qty.value + '"\n' +
+      'qty.getAttribute("value") (ค่าเริ่มต้นใน HTML) = "' + qty.getAttribute('value') + '"';
+  });
+
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Style Bugs | Mini Shop</title>
+  <style>
+    body { font-family: Georgia, serif; margin: 16px; color: #1e293b; }
+
+    #page a { color: #2563eb; }
+
+    .card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 16px; max-width: 360px; transition: box-shadow .2s; }
+    .card > .title { font-size: 28px; margin: 0; }
+    .card :hover { box-shadow: 0 6px 20px rgba(0,0,0,.15); }
+
+    .price { font-size: 22px; font-weight: 700; color: #14532; }
+
+    .btn { padding: 8px 14px; border-radius: 6px; border: 1px solid #94a3b8; background: #fff; cursor: pointer; }
+    .btn-primay { background: #2563eb; border-color: #2563eb; color: #fff; }
+
+    footer { margin-top: 24px; padding: 10px 16px; background: #0f172a; color: #f8fafc; }
+    footer a { color: #ffffff; }
+  </style>
+</head>
+<body>
+<div id="page">
+  <main>
+    <article class="card">
+      <header>
+        <h2 class="title">Aero Run</h2>
+      </header>
+      <p class="price">฿2,490</p>
+      <button class="btn btn-primary">เพิ่มลงตะกร้า</button>
+      <a href="/products/101">ดูรายละเอียด</a>
+    </article>
+  </main>
+  <footer>
+    © 2026 Mini Shop · <a href="/contact">ติดต่อเรา</a>
+  </footer>
+</div>
+</body>
+</html>

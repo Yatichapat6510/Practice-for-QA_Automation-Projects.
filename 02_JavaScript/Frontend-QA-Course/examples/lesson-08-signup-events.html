@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Events & Validation | บทที่ 8</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 16px; color: #1e293b; line-height: 1.5; }
+    section { border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; }
+    .box { border: 2px solid; border-radius: 8px; padding: 10px; }
+    #outer { border-color: #7c3aed; } #middle { border-color: #2563eb; }
+    button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #94a3b8; background: #fff; cursor: pointer; }
+    .log { font-family: ui-monospace, monospace; font-size: 12.5px; background: #f1f5f9; padding: 6px 8px; white-space: pre-wrap; max-height: 170px; overflow: auto; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-weight: 600; }
+    .field input:not([type=checkbox]) { width: 100%; max-width: 320px; padding: 6px; font: inherit; box-sizing: border-box; }
+    .field input[aria-invalid="true"] { border: 2px solid #dc2626; background: #fef2f2; }
+    .error { color: #b91c1c; margin: 2px 0 0; font-size: 14px; min-height: 1.5em; }  /* จองพื้นที่ไว้ ไม่ให้ layout กระโดดเมื่อ error โผล่/หาย */
+    .hint { color: #475569; font-size: 13px; margin: 2px 0 0; }
+    .primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .primary:disabled { background: #cbd5e1; border-color: #cbd5e1; color: #475569; }
+  </style>
+</head>
+<body>
+  <h1>Events & Form Validation</h1>
+
+  <section>
+    <h2>1) ลำดับของ event: capture → target → bubble</h2>
+    <div class="box" id="outer">outer
+      <div class="box" id="middle">middle
+        <button type="button" id="inner" data-testid="inner">คลิกฉัน</button>
+      </div>
+    </div>
+    <label><input type="checkbox" id="stop"> เรียก <code>stopPropagation()</code> ที่ middle (ช่วง bubble)</label>
+    <button type="button" id="clear-log">ล้าง log</button>
+    <p class="log" id="prop-log" data-testid="prop-log"></p>
+  </section>
+
+  <section>
+    <h2>2) สมัครสมาชิก (validation ด้วย JavaScript)</h2>
+    <form id="signup" data-testid="signup-form" novalidate>
+      <div class="field">
+        <label for="username">ชื่อผู้ใช้</label>
+        <input id="username" name="username" required pattern="[a-z0-9_]{4,16}" autocomplete="username"
+               aria-describedby="username-hint username-error" data-testid="username">
+        <p class="hint" id="username-hint">a–z, 0–9, _ ยาว 4–16 ตัว · <span data-testid="keyup-counter">พิมพ์แล้ว 0 ตัว (นับด้วย keyup)</span></p>
+        <p class="error" id="username-error" data-testid="username-error"></p>
+      </div>
+      <div class="field">
+        <label for="email">อีเมล</label>
+        <input id="email" name="email" type="email" required autocomplete="email"
+               aria-describedby="email-error" data-testid="email">
+        <p class="error" id="email-error" data-testid="email-error"></p>
+      </div>
+      <div class="field">
+        <label for="password">รหัสผ่าน</label>
+        <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password"
+               aria-describedby="password-hint password-error" data-testid="password">
+        <p class="hint" id="password-hint">อย่างน้อย 8 ตัว และมีตัวเลขอย่างน้อย 1 ตัว · ความแข็งแรง: <span data-testid="strength">-</span> (นับด้วย input)</p>
+        <p class="error" id="password-error" data-testid="password-error"></p>
+      </div>
+      <div class="field">
+        <label for="confirm">ยืนยันรหัสผ่าน</label>
+        <input id="confirm" name="confirm" type="password" required autocomplete="new-password"
+               aria-describedby="confirm-error" data-testid="confirm">
+        <p class="error" id="confirm-error" data-testid="confirm-error"></p>
+      </div>
+      <div class="field">
+        <label><input type="checkbox" id="terms" name="terms" required aria-describedby="terms-error" data-testid="terms"> ยอมรับเงื่อนไข</label>
+        <p class="error" id="terms-error" data-testid="terms-error"></p>
+      </div>
+      <button type="submit" class="primary" data-testid="submit">สมัครสมาชิก</button>
+      <p role="status" data-testid="result"></p>
+    </form>
+    <h3>Event log ของช่องชื่อผู้ใช้</h3>
+    <p class="log" id="field-log" data-testid="field-log"></p>
+  </section>
+
+<script>
+  // ---------- 1) Propagation ----------
+  const propLog = document.getElementById('prop-log');
+  const log = (msg) => { propLog.textContent += msg + '\n'; };
+  ['outer', 'middle', 'inner'].forEach((id) => {
+    const el = document.getElementById(id);
+    el.addEventListener('click', () => log('capture : ' + id), { capture: true });
+    el.addEventListener('click', (e) => {
+      log('bubble  : ' + id + '   (target=' + e.target.id + ', currentTarget=' + e.currentTarget.id + ')');
+      if (id === 'middle' && document.getElementById('stop').checked) {
+        e.stopPropagation();
+        log('          -> stopPropagation() ที่ middle: outer จะไม่ได้ยิน');
+      }
+    });
+  });
+  document.getElementById('clear-log').addEventListener('click', () => { propLog.textContent = ''; });
+
+  // ---------- 2) Validation ----------
+  const form = document.getElementById('signup');
+  const fields = {
+    username: { el: form.username, messages: { valueMissing: 'กรุณากรอกชื่อผู้ใช้', patternMismatch: 'ใช้ได้เฉพาะ a–z, 0–9, _ ยาว 4–16 ตัว' } },
+    email: { el: form.email, messages: { valueMissing: 'กรุณากรอกอีเมล', typeMismatch: 'รูปแบบอีเมลไม่ถูกต้อง' } },
+    password: { el: form.password, messages: { valueMissing: 'กรุณากรอกรหัสผ่าน', tooShort: 'รหัสผ่านสั้นเกินไป (อย่างน้อย 8 ตัว)' } },
+    confirm: { el: form.confirm, messages: { valueMissing: 'กรุณายืนยันรหัสผ่าน' } },
+    terms: { el: form.terms, messages: { valueMissing: 'ต้องยอมรับเงื่อนไขก่อน' } },
+  };
+
+  // กฎที่ HTML ทำเองไม่ได้ -> setCustomValidity
+  function customRules() {
+    const pw = form.password.value;
+    form.password.setCustomValidity(pw && !/\d/.test(pw) ? 'รหัสผ่านต้องมีตัวเลขอย่างน้อย 1 ตัว' : '');
+    form.confirm.setCustomValidity(form.confirm.value && form.confirm.value !== pw ? 'รหัสผ่านไม่ตรงกัน' : '');
+  }
+
+  function showError(name) {
+    const { el, messages } = fields[name];
+    const errorEl = document.getElementById(name + '-error');
+    if (el.validity.valid) {
+      el.removeAttribute('aria-invalid');
+      errorEl.textContent = '';
+      return true;
+    }
+    const key = Object.keys(messages).find((k) => el.validity[k]);
+    errorEl.textContent = key ? messages[key] : el.validationMessage; // customError ใช้ข้อความจาก setCustomValidity
+    el.setAttribute('aria-invalid', 'true');
+    return false;
+  }
+
+  // ตรวจเมื่อออกจากช่อง (change/blur) ไม่ใช่ทุกครั้งที่พิมพ์ จะได้ไม่ดุผู้ใช้ตั้งแต่ตัวแรก
+  form.addEventListener('focusout', (e) => {
+    const name = e.target.name;
+    if (!fields[name]) return;
+    customRules();
+    showError(name);
+  });
+
+  let submitting = false;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (submitting) return;                    // กันกดซ้ำ
+    customRules();
+    const results = Object.keys(fields).map(showError);
+    if (results.includes(false)) {
+      const firstInvalid = Object.values(fields).find((f) => !f.el.validity.valid);
+      firstInvalid.el.focus();                 // พาผู้ใช้ไปช่องแรกที่ผิด
+      return;
+    }
+    submitting = true;
+    const btn = form.querySelector('[type="submit"]');
+    btn.disabled = true;
+    btn.setAttribute('aria-busy', 'true');
+    btn.textContent = 'กำลังสมัคร...';
+    setTimeout(() => {                         // จำลองการเรียก API
+      document.querySelector('[data-testid="result"]').textContent = 'สมัครสำเร็จ: ' + form.username.value;
+      btn.textContent = 'สมัครแล้ว';
+      btn.removeAttribute('aria-busy');
+    }, 800);
+  });
+
+  // ---------- keyup vs input ----------
+  const counter = document.querySelector('[data-testid="keyup-counter"]');
+  form.username.addEventListener('keyup', () => {          // ❌ ไม่ทำงานเมื่อวางด้วยเมาส์ หรือ fill() ของเทสต์
+    counter.textContent = 'พิมพ์แล้ว ' + form.username.value.length + ' ตัว (นับด้วย keyup)';
+  });
+  form.password.addEventListener('input', () => {          // ✅ ทำงานทุกครั้งที่ค่าเปลี่ยน ไม่ว่าเปลี่ยนด้วยวิธีใด
+    const pw = form.password.value;
+    const score = [pw.length >= 8, /\d/.test(pw), /[A-Z]/.test(pw), /[^A-Za-z0-9]/.test(pw)].filter(Boolean).length;
+    document.querySelector('[data-testid="strength"]').textContent = ['-', 'อ่อน', 'พอใช้', 'ดี', 'แข็งแรง'][score];
+  });
+
+  // ---------- log ลำดับ event ของช่องเดียว ----------
+  const fieldLog = document.getElementById('field-log');
+  ['keydown', 'keyup', 'input', 'change', 'paste', 'focus', 'blur'].forEach((type) => {
+    form.username.addEventListener(type, (e) => {
+      fieldLog.textContent += type.padEnd(8) + (e.key ? ' key=' + e.key : '') + ' isTrusted=' + e.isTrusted + '\n';
+      fieldLog.scrollTop = fieldLog.scrollHeight;
+    });
+  });
+</script>
+</body>
+</html>

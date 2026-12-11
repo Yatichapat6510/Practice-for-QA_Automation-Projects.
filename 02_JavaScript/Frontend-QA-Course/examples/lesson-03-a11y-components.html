@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>รองเท้าวิ่ง Aero | Mini Shop</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 620px; margin: 20px auto; padding: 0 14px; line-height: 1.5; }
+    button { padding: 6px 12px; cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+    .card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 16px; margin-bottom: 12px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    [aria-pressed="true"] { background: #fee2e2; }
+    .error { color: #b91c1c; }
+    .stock::before { content: "● "; }
+    .stock[data-stock="in"] { color: #15803d; }
+    .stock[data-stock="out"] { color: #b91c1c; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>รองเท้าวิ่ง Aero</h1>
+
+  <ul aria-label="สินค้าแนะนำ" style="list-style:none;padding:0">
+    <li class="card" data-testid="product-card" data-product-id="101">
+      <h2>Aero Run</h2>
+      <p class="stock" data-stock="in">มีสินค้า</p>
+      <div class="row">
+        <!-- ปุ่มไอคอน: ต้องมีชื่อที่ technology ช่วยเหลืออ่านได้ -->
+        <button type="button" aria-label="เพิ่มในรายการโปรด" aria-pressed="false" data-testid="favorite">♡</button>
+
+        <!-- disclosure: บอกสถานะ เปิด/ปิด ด้วย aria-expanded -->
+        <button type="button" aria-expanded="false" aria-controls="detail-101" data-testid="toggle-detail">รายละเอียดสินค้า</button>
+      </div>
+      <div id="detail-101" hidden>
+        <p>น้ำหนัก 220 กรัม พื้นโฟมนุ่ม เหมาะกับวิ่งระยะไกล</p>
+      </div>
+    </li>
+
+    <li class="card" data-testid="product-card" data-product-id="102">
+      <h2>Aero Trail</h2>
+      <p class="stock" data-stock="out">สินค้าหมด</p>
+      <button type="button" aria-disabled="true" data-testid="add-to-cart">เพิ่มลงตะกร้า</button>
+    </li>
+  </ul>
+
+  <form class="card" id="qty-form" data-testid="qty-form" novalidate>
+    <label for="qty">จำนวน (1–5)</label>
+    <input id="qty" name="qty" inputmode="numeric" aria-describedby="qty-error" data-testid="qty">
+    <p id="qty-error" class="error" data-testid="qty-error"></p>
+    <button type="submit" data-testid="add-qty">เพิ่มลงตะกร้า</button>
+  </form>
+
+  <!-- live region: อัปเดตแล้ว screen reader อ่านให้เองโดยไม่ย้าย focus -->
+  <p role="status" data-testid="cart-status"></p>
+
+  <button type="button" data-testid="open-remove">ลบสินค้าทั้งหมดในตะกร้า</button>
+
+  <dialog id="confirm" aria-labelledby="confirm-title" data-testid="confirm-dialog">
+    <h2 id="confirm-title">ยืนยันการลบ?</h2>
+    <p>สินค้าทั้งหมดในตะกร้าจะถูกลบ</p>
+    <form method="dialog" class="row">
+      <button value="cancel" data-testid="confirm-cancel">ยกเลิก</button>
+      <button value="ok" data-testid="confirm-ok">ลบ</button>
+    </form>
+  </dialog>
+</main>
+
+<script>
+  // 1) ปุ่มรายการโปรด: toggle aria-pressed + เปลี่ยนไอคอน
+  const fav = document.querySelector('[data-testid="favorite"]');
+  fav.addEventListener('click', () => {
+    const pressed = fav.getAttribute('aria-pressed') === 'true';
+    fav.setAttribute('aria-pressed', String(!pressed));
+    fav.textContent = pressed ? '♡' : '♥';
+  });
+
+  // 2) disclosure: aria-expanded ต้องตรงกับสิ่งที่เห็นเสมอ
+  const toggle = document.querySelector('[data-testid="toggle-detail"]');
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!open));
+    document.getElementById(toggle.getAttribute('aria-controls')).hidden = open;
+  });
+
+  // 3) aria-disabled ไม่ได้กันการคลิกจริง JS ต้องกันเอง
+  document.querySelector('[data-testid="add-to-cart"]').addEventListener('click', (e) => {
+    if (e.currentTarget.getAttribute('aria-disabled') === 'true') return;
+    status.textContent = 'เพิ่ม Aero Trail ลงตะกร้าแล้ว';
+  });
+
+  // 4) error message ผูกกับช่องด้วย aria-describedby + aria-invalid
+  const status = document.querySelector('[data-testid="cart-status"]');
+  const qty = document.getElementById('qty');
+  const qtyError = document.getElementById('qty-error');
+  document.getElementById('qty-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const n = Number(qty.value);
+    if (!Number.isInteger(n) || n < 1 || n > 5) {
+      qty.setAttribute('aria-invalid', 'true');
+      qtyError.textContent = 'กรุณาใส่จำนวนเต็ม 1 ถึง 5';
+      qty.focus();
+      return;
+    }
+    qty.removeAttribute('aria-invalid');
+    qtyError.textContent = '';
+    status.textContent = 'เพิ่ม Aero Run จำนวน ' + n + ' ชิ้นลงตะกร้าแล้ว';
+  });
+
+  // 5) <dialog> + showModal(): ล็อก focus ในกล่อง กด Esc ปิดได้ ส่วนอื่นของหน้ากดไม่ได้
+  const dialog = document.getElementById('confirm');
+  document.querySelector('[data-testid="open-remove"]').addEventListener('click', () => dialog.showModal());
+  dialog.addEventListener('close', () => {
+    if (dialog.returnValue === 'ok') status.textContent = 'ลบสินค้าทั้งหมดแล้ว';
+  });
+</script>
+</body>
+</html>

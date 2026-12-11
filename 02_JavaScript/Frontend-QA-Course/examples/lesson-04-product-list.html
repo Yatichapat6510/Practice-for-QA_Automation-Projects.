@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สินค้าทั้งหมด | Mini Shop</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; color: #1e293b; }
+    .site-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: #0f172a; }
+    .site-header a { color: #f8fafc; text-decoration: none; }
+    .menu { display: flex; gap: 16px; list-style: none; margin: 0; padding: 0; }
+    .menu a[aria-current="page"] { border-bottom: 2px solid #facc15; }
+    .badge { background: #facc15; color: #0f172a; border-radius: 99px; padding: 0 7px; font-size: 12px; }
+    main { padding: 16px; max-width: 760px; margin: 0 auto; }
+    .product-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+    .product-card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; }
+    .product-card[data-in-stock="false"] { opacity: .6; }
+    .product-name { font-size: 16px; margin: 0 0 4px; }
+
+    /* ---- สนามทดลอง specificity: ราคาของการ์ดแต่ละใบจะเป็นสีอะไร? ---- */
+    li .price { color: green; }                 /* (0,1,1) */
+    .product-card .price { color: #0f172a; }    /* (0,2,0) */
+    .price.sale { color: #dc2626; }             /* (0,2,0) มาทีหลัง จึงชนะกฎข้างบนที่เท่ากัน */
+    #featured .price { color: #7c3aed; }        /* (1,1,0) */
+
+    .btn { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid #94a3b8; background: #fff; cursor: pointer; }
+    .btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .btn:disabled { background: #e2e8f0; border-color: #e2e8f0; color: #64748b; cursor: not-allowed; }
+    .btn-secondary { background: #f1f5f9; }
+    input:required { border: 1px solid #94a3b8; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="/">Mini Shop</a>
+    <nav aria-label="เมนูหลัก">
+      <ul class="menu">
+        <li><a href="/" aria-current="page">สินค้า</a></li>
+        <li><a href="/cart">ตะกร้า <span class="badge" data-testid="cart-badge">1</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h1>สินค้าทั้งหมด</h1>
+    <label for="sort">เรียงตาม</label>
+    <select id="sort" data-testid="sort">
+      <option value="name-asc">ชื่อ A–Z</option>
+      <option value="price-asc">ราคาต่ำ–สูง</option>
+    </select>
+
+    <ul class="product-list" data-testid="product-list">
+      <li class="product-card" data-testid="product-card" data-product-id="101" data-in-stock="true">
+        <h2 class="product-name">Aero Run</h2>
+        <p class="price">฿2,490</p>
+        <button class="btn btn-primary" data-testid="add-to-cart">เพิ่มลงตะกร้า</button>
+      </li>
+      <li class="product-card" data-testid="product-card" data-product-id="102" data-in-stock="false">
+        <h2 class="product-name">Aero Trail</h2>
+        <p class="price sale">฿1,990 <del>฿2,590</del></p>
+        <button class="btn btn-primary" data-testid="add-to-cart" disabled>สินค้าหมด</button>
+      </li>
+      <li class="product-card" data-testid="product-card" data-product-id="103" data-in-stock="true">
+        <h2 class="product-name">City Walk</h2>
+        <p class="price">฿1,290</p>
+        <button class="btn btn-secondary" data-testid="remove-from-cart">นำออกจากตะกร้า</button>
+      </li>
+      <li class="product-card" id="featured" data-testid="product-card" data-product-id="104" data-in-stock="true">
+        <h2 class="product-name">Kids Sprint</h2>
+        <p class="price sale">฿890 <del>฿1,190</del></p>
+        <button class="btn btn-primary" data-testid="add-to-cart">เพิ่มลงตะกร้า</button>
+      </li>
+    </ul>
+
+    <form class="newsletter">
+      <label for="nl-email">รับข่าวสารทางอีเมล</label>
+      <input id="nl-email" name="email" type="email" required placeholder="you@example.com">
+      <button class="btn" type="submit">สมัคร</button>
+    </form>
+  </main>
+</body>
+</html>

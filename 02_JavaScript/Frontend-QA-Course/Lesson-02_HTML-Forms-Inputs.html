@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 2 · Forms & Inputs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1117; --surface:#161b27; --surface2:#1d2433; --border:#2a3347;
+  --text:#e6e9f0; --muted:#8b95a9;
+  --gold:#e8b84b; --teal:#2dd4aa; --blue:#4b91f7; --red:#f06b6b; --purple:#9b72f7;
+  --font-th:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif;
+  --font-serif:'Fraunces',Georgia,serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-th);font-size:16px;line-height:1.75}
+a{color:var(--blue)}
+code{font-family:var(--font-mono);font-size:.88em;background:var(--surface2);border:1px solid var(--border);padding:1px 6px;border-radius:5px;color:var(--teal)}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:13.5px}
+
+#topbar{position:fixed;top:0;left:0;right:0;height:3px;background:transparent;z-index:50}
+#topbar-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--teal));transition:width .1s}
+
+#sidebar{position:fixed;top:0;left:0;bottom:0;width:272px;background:var(--surface);border-right:1px solid var(--border);padding:22px 16px;overflow:auto;z-index:40}
+#sidebar .brand{font-family:var(--font-serif);font-size:19px;color:var(--gold);line-height:1.3;margin-bottom:4px}
+#sidebar .sub{font-size:12.5px;color:var(--muted);margin-bottom:18px}
+#toc{list-style:none;margin:0;padding:0}
+#toc a{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--muted);padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.45;border:1px solid transparent}
+#toc a:hover{background:var(--surface2);color:var(--text)}
+#toc a.active{background:var(--surface2);color:var(--text);border-color:var(--border)}
+#toc .num{flex:0 0 22px;height:22px;border-radius:50%;border:1.5px solid var(--border);font-size:11.5px;display:grid;place-items:center;font-family:var(--font-mono);margin-top:1px}
+#toc a.active .num{border-color:var(--gold);color:var(--gold)}
+#toc a.done .num{background:var(--teal);border-color:var(--teal);color:#06231b;font-weight:700}
+.side-progress{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted)}
+.bar{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+#menu-btn{display:none;position:fixed;top:12px;right:12px;z-index:60;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+
+main{margin-left:272px;padding:0 40px 80px}
+.wrap{max-width:860px;margin:0 auto}
+.hero{padding:64px 0 24px}
+.eyebrow{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-family:var(--font-serif);font-size:clamp(30px,4.4vw,46px);line-height:1.2;margin:10px 0 14px;font-weight:600}
+.hero p.lead{font-size:18px;color:#c4cad8;max-width:680px;margin:0 0 18px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-size:12.5px;border:1px solid var(--border);background:var(--surface);border-radius:99px;padding:3px 12px;color:var(--muted)}
+.pill b{color:var(--text);font-weight:600}
+
+#stepper{position:sticky;top:0;z-index:30;background:rgba(14,17,23,.92);backdrop-filter:blur(8px);padding:10px 0;margin-bottom:8px;border-bottom:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap}
+#stepper a{font-size:12.5px;text-decoration:none;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:2px 12px;background:var(--surface)}
+#stepper a.active{color:#1a1405;background:var(--gold);border-color:var(--gold);font-weight:600}
+#stepper a.done{color:var(--teal);border-color:var(--teal)}
+
+section.sec{padding:34px 0 8px;border-top:1px solid var(--border);margin-top:26px}
+section.sec:first-of-type{border-top:0;margin-top:0}
+section.sec>h2{font-family:var(--font-serif);font-size:28px;line-height:1.3;margin:0 0 6px;font-weight:600}
+section.sec>h2 .n{font-family:var(--font-mono);font-size:14px;color:var(--gold);margin-right:10px;vertical-align:middle}
+h3{font-size:19px;margin:28px 0 6px;color:#fff}
+p{margin:10px 0}
+ul,ol{padding-left:22px}
+li{margin:4px 0}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin:16px 0}
+.note{border-left:4px solid var(--blue);background:rgba(75,145,247,.08);border-radius:0 12px 12px 0;padding:12px 18px;margin:16px 0}
+.note.qa{border-color:var(--teal);background:rgba(45,212,170,.08)}
+.note.warn{border-color:var(--gold);background:rgba(232,184,75,.08)}
+.note.bad{border-color:var(--red);background:rgba(240,107,107,.08)}
+.note.ex{border-color:var(--purple);background:rgba(155,114,247,.09)}
+.note>b:first-child{display:block;margin-bottom:2px}
+.note.qa>b:first-child{color:var(--teal)} .note.warn>b:first-child{color:var(--gold)} .note.bad>b:first-child{color:var(--red)} .note.ex>b:first-child{color:var(--purple)} .note>b:first-child{color:var(--blue)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface2);color:var(--gold);font-weight:600;white-space:nowrap}
+td{background:var(--surface)}
+td code,th code{white-space:nowrap}
+.tag{display:inline-block;font-size:11.5px;border-radius:99px;padding:0 9px;border:1px solid var(--border);margin-right:4px;font-family:var(--font-mono)}
+.tag.g{color:var(--teal);border-color:var(--teal)} .tag.y{color:var(--gold);border-color:var(--gold)} .tag.r{color:var(--red);border-color:var(--red)} .tag.b{color:var(--blue);border-color:var(--blue)} .tag.p{color:var(--purple);border-color:var(--purple)}
+
+details{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin:12px 0;overflow:hidden}
+details>summary{cursor:pointer;padding:12px 18px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:'▸';color:var(--gold);transition:transform .15s;font-size:13px}
+details[open]>summary::before{transform:rotate(90deg)}
+details>.inner{padding:2px 20px 16px;border-top:1px solid var(--border)}
+details>summary:hover{background:var(--surface2)}
+
+.code{background:#0a0d14;border:1px solid var(--border);border-radius:12px;margin:14px 0;overflow:hidden}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:var(--surface2);border-bottom:1px solid var(--border);font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.copy{font:inherit;font-size:12px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:2px 10px;cursor:pointer}
+.copy:hover{border-color:var(--gold);color:var(--gold)} .copy.ok{border-color:var(--teal);color:var(--teal)}
+.code pre{margin:0;padding:14px 16px;overflow:auto;line-height:1.6;color:#d6dbe6;max-height:560px}
+
+.quiz{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin:16px 0}
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:9px 14px;margin:6px 0;cursor:pointer}
+.quiz .opt:hover:not(:disabled){border-color:var(--blue)}
+.quiz .opt.ok{border-color:var(--teal);background:rgba(45,212,170,.14)}
+.quiz .opt.bad{border-color:var(--red);background:rgba(240,107,107,.14)}
+.quiz .opt:disabled{cursor:default;color:var(--text);opacity:1}
+.quiz .why{display:none;margin-top:8px;font-size:14.5px;color:#c4cad8;padding:8px 12px;border-radius:8px;background:var(--bg)}
+.quiz .why.show{display:block}
+#quiz-score{font-family:var(--font-mono);color:var(--gold);margin:8px 0}
+
+.chk{display:flex;gap:12px;align-items:flex-start;padding:8px 12px;border:1px solid var(--border);background:var(--surface);border-radius:10px;margin:8px 0;cursor:pointer}
+.chk input{margin-top:6px;accent-color:var(--teal);width:16px;height:16px}
+.chk:has(input:checked){border-color:var(--teal);background:rgba(45,212,170,.08)}
+
+.timeline{position:relative;margin:20px 0 6px;padding-left:26px;border-left:2px solid var(--border)}
+.phase{position:relative;margin-bottom:22px}
+.phase::before{content:'';position:absolute;left:-35px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--gold)}
+.phase.p2::before{border-color:var(--teal)} .phase.p3::before{border-color:var(--blue)} .phase.p4::before{border-color:var(--purple)}
+.phase h3{margin:0 0 2px}
+.phase .when{font-family:var(--font-mono);font-size:12.5px;color:var(--muted)}
+
+.foot{display:flex;justify-content:space-between;gap:14px;margin-top:56px;padding-top:22px;border-top:1px solid var(--border)}
+.foot a{flex:1;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px}
+.foot a:hover{border-color:var(--gold)} .foot small{display:block;color:var(--muted);font-size:12px}
+.foot a.next{text-align:right}
+.foot span.ghost{flex:1}
+
+/* locator lab */
+.lab{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin:16px 0}
+.lab textarea{width:100%;height:300px;background:#0a0d14;color:#d6dbe6;border:1px solid var(--border);border-radius:10px;padding:10px;font-family:var(--font-mono);font-size:12.5px;line-height:1.55;resize:vertical}
+.lab iframe{width:100%;height:300px;border:1px solid var(--border);border-radius:10px;background:#fff}
+.lab .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.lab select,.lab input[type=text]{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-family:var(--font-mono);font-size:13px}
+.lab input[type=text]{flex:1;min-width:220px}
+.lab button{font:inherit;font-size:13.5px;background:var(--gold);color:#1a1405;border:0;border-radius:8px;padding:7px 16px;font-weight:600;cursor:pointer}
+.lab button.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-weight:400}
+.lab .res{font-size:14px;margin-top:6px}
+.lab .res pre{margin:6px 0 0;background:#0a0d14;border:1px solid var(--border);border-radius:8px;padding:8px 10px;white-space:pre-wrap;font-size:12px;max-height:150px;overflow:auto;font-family:var(--font-mono);color:#d6dbe6}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{font-family:var(--font-mono);font-size:12px;background:var(--surface2);color:var(--teal);border:1px solid var(--border);border-radius:99px;padding:2px 10px;font-weight:400}
+.chips button:hover{border-color:var(--teal)}
+
+@media(max-width:900px){
+  #sidebar{transform:translateX(-100%);transition:transform .2s}
+  #sidebar.open{transform:none}
+  main{margin-left:0;padding:0 18px 60px}
+  #menu-btn{display:block}
+}
+@media print{#sidebar,#topbar,#stepper,#menu-btn{display:none}main{margin:0}}
+.grid2>*,.grid3>*{min-width:0}
+.wrap{min-width:0}
+main{min-width:0}
+.tag{white-space:nowrap}
+/* lab: run mode (stacked) */
+.lab[data-mode="run"] .lab-area{height:240px}
+.lab .frame-wrap{overflow-x:auto;border-radius:10px}
+.lab[data-mode="run"] .lab-frame{height:460px;width:100%;display:block;margin:0 auto;transition:width .2s}
+.lab .vp{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.lab .vp button{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-weight:400;padding:4px 12px}
+.lab .vp button.on{border-color:var(--gold);color:var(--gold)}
+.lab .lab-title{font-family:var(--font-mono);font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.lab .lab-title b{color:var(--gold);font-weight:500}
+
+</style>
+</head>
+<body data-page="lesson02">
+<div id="topbar"><div id="topbar-fill"></div></div>
+<button id="menu-btn" type="button" aria-label="เปิดเมนูสารบัญ">☰ สารบัญ</button>
+
+<aside id="sidebar" aria-label="สารบัญ">
+  <div class="brand">Lesson 2<br>Forms &amp; Inputs</div>
+  <div class="sub">Frontend + QA · HTML / CSS / JS</div>
+  <nav id="toc" aria-label="หัวข้อในหน้านี้"></nav>
+  <div class="side-progress">
+    <div id="side-read">อ่านแล้ว 0/0 ส่วน</div>
+    <div class="bar"><i id="side-read-bar"></i></div>
+  </div>
+</aside>
+
+<main>
+<div class="wrap">
+<header class="hero">
+  <div class="eyebrow">Lesson 2 · HTML</div>
+  <h1>Forms &amp; Inputs</h1>
+  <p class="lead">ฟอร์มส่งข้อมูลอะไรไปจริง ๆ, input แต่ละ type ทำงานต่างกันอย่างไร, validation attributes และเทคนิคออกแบบเคสทดสอบฟอร์มแบบ QA</p>
+  <div class="pills"><span class="pill">เวลาแนะนำ <b>~3 ชม.</b></span><span class="pill">แบบฝึกหัด <b>3 ข้อ + โบนัส</b></span><span class="pill">บทที่ <b>2 / 10</b></span></div>
+</header>
+<nav id="stepper" aria-label="ขั้นตอนบทเรียน"></nav>
+<section class="sec" data-title="แนวคิด: ฟอร์มส่งอะไรไปจริง ๆ" data-short="แนวคิด">
+  <h2>แนวคิด: ฟอร์มส่งอะไรไปจริง ๆ</h2>
+  <p><code>&lt;form&gt;</code> คือกลุ่มของช่องกรอกที่เบราว์เซอร์รวบรวมแล้วส่งไปที่ <code>action</code> ด้วยวิธี <code>method</code> สิ่งที่ส่งคือคู่ <b>name=value</b> ของทุกช่องที่มี <code>name</code> (ไม่ใช่ id และไม่ใช่ข้อความ label)</p>
+  <div class="code"><div class="code-head"><span>GET vs POST · text</span><button type="button" class="copy">คัดลอก</button></div><pre><code>&lt;form action="/search" method="get"&gt;  -&gt;  GET /search?q=shoes&amp;size=42
+                                         (ข้อมูลอยู่ใน URL: bookmark ได้, เห็นใน history/log)
+
+&lt;form action="/login" method="post"&gt;  -&gt;  POST /login
+                                         Content-Type: application/x-www-form-urlencoded
+                                         body: username=newyear&amp;password=secret
+                                         (ข้อมูลอยู่ใน body ไม่อยู่ใน URL)
+
+ทุกช่องที่มี name และไม่ disabled จะถูกส่งเป็นคู่  name=value</code></pre></div>
+  <h3>ลำดับเหตุการณ์ตอนกดส่ง</h3>
+  <ol>
+    <li>ผู้ใช้กดปุ่ม submit หรือกด <b>Enter</b> ในช่องข้อความ (implicit submission: เกิดเมื่อฟอร์มมีปุ่ม submit หรือมีช่องข้อความเพียงช่องเดียว)</li>
+    <li>เบราว์เซอร์ตรวจ validation (ถ้าฟอร์มไม่มี <code>novalidate</code> และปุ่มไม่มี <code>formnovalidate</code>) ถ้าไม่ผ่าน จะแสดง bubble และหยุดตรงนี้</li>
+    <li>ยิง event <code>submit</code> ที่ <b>form</b> (JS ดักได้ด้วย <code>form.addEventListener('submit', ...)</code> และสั่ง <code>preventDefault()</code>)</li>
+    <li>ถ้าไม่ถูกยกเลิก เบราว์เซอร์ส่ง request และโหลดหน้าใหม่</li>
+  </ol>
+  <div class="note"><b>เชื่อมกับ JavaScript ที่รู้แล้ว</b><code>new FormData(form)</code> ให้ผลเหมือนที่เบราว์เซอร์จะส่ง และ <code>Object.fromEntries(...)</code> แปลงเป็น object ที่พี่นิวคุ้นเคย (ใช้ได้ทั้งดีบักและเขียนเทสต์)</div>
+  <div class="note qa"><b>มุมมอง QA</b>สิ่งที่ผู้ใช้เห็นบนจอกับสิ่งที่ถูกส่งไปเซิร์ฟเวอร์ "ไม่จำเป็นต้องเหมือนกัน" เช่น ช่องที่ไม่มี name, ช่อง disabled และ hidden field ถ้าอยากรู้ความจริง ให้ดูที่ <b>Network tab</b> หรือ FormData ไม่ใช่ดูที่หน้าจอ</div>
+</section>
+
+<section class="sec" data-title="Input types ที่ต้องรู้" data-short="Input types">
+  <h2>Input types ที่ต้องรู้ (และนิสัยของแต่ละตัว)</h2>
+  <table>
+    <tr><th>type</th><th>ใช้กับ</th><th>นิสัยที่ QA ควรรู้</th></tr>
+    <tr><td><code>text</code></td><td>ข้อความทั่วไป</td><td>รับทุกอย่าง ต้องทดสอบช่องว่างล้วน ภาษาไทย อีโมจิ ข้อความยาว</td></tr>
+    <tr><td><code>email</code></td><td>อีเมล</td><td>ตรวจรูปแบบแบบหลวม (<code>a@b</code> ผ่าน); มือถือแสดงคีย์บอร์ดที่มี @</td></tr>
+    <tr><td><code>password</code></td><td>รหัสผ่าน</td><td>ซ่อนตัวอักษร; ควรมี <code>autocomplete="current-password"</code> หรือ <code>new-password</code></td></tr>
+    <tr><td><code>number</code></td><td>จำนวน (ปริมาณ)</td><td>รับ <code>e</code>, <code>-</code>, <code>.</code>; scroll เมาส์เปลี่ยนค่าได้; <b>ห้ามใช้กับเบอร์โทร/รหัสไปรษณีย์</b> เพราะเลข 0 นำหน้าหาย</td></tr>
+    <tr><td><code>tel</code></td><td>เบอร์โทร</td><td>ไม่ตรวจรูปแบบเอง ต้องใส่ <code>pattern</code>; มือถือแสดงแป้นตัวเลข</td></tr>
+    <tr><td><code>date</code></td><td>วันที่</td><td>หน้าตาเปลี่ยนตามภาษาเครื่อง แต่ <code>value</code> เป็น <code>yyyy-mm-dd</code> เสมอ (เทสต์ใช้รูปแบบนี้)</td></tr>
+    <tr><td><code>checkbox</code></td><td>เลือกได้หลายอัน / เปิด-ปิด</td><td>ถ้าไม่ติ๊ก <b>ไม่ถูกส่งเลย</b>; ไม่ใส่ <code>value</code> จะส่งเป็น <code>on</code></td></tr>
+    <tr><td><code>radio</code></td><td>เลือกได้อันเดียว</td><td>จับกลุ่มด้วย <code>name</code> เดียวกัน; name ต่างกัน = เลือกได้ทุกอัน (bug)</td></tr>
+    <tr><td><code>&lt;select&gt;</code></td><td>รายการตัวเลือก</td><td>ส่ง <code>value</code> ไม่ใช่ข้อความที่เห็น; ตัวเลือก "-- เลือก --" ต้องมี <code>value=""</code> ไม่งั้น <code>required</code> ไม่ทำงาน</td></tr>
+    <tr><td><code>&lt;textarea&gt;</code></td><td>ข้อความหลายบรรทัด</td><td>ค่าเริ่มต้นอยู่ระหว่างแท็ก ไม่ใช่ใน <code>value</code> attribute</td></tr>
+    <tr><td><code>file</code></td><td>อัปโหลดไฟล์</td><td><code>accept</code> แค่ "แนะนำ" ในหน้าต่างเลือกไฟล์ ผู้ใช้ยังเลือกไฟล์อื่นได้ เซิร์ฟเวอร์ต้องตรวจซ้ำ</td></tr>
+    <tr><td><code>hidden</code></td><td>ค่าที่ไม่แสดงให้เห็น</td><td>ถูกส่งไปด้วยและแก้ได้ใน DevTools → ห้ามเก็บค่าที่ต้องเชื่อถือได้ เช่น ราคา</td></tr>
+  </table>
+
+  <h3>การจัดกลุ่ม: <code>fieldset</code> + <code>legend</code></h3>
+  <p>กลุ่ม radio/checkbox ที่ตอบคำถามเดียวกัน ควรครอบด้วย <code>&lt;fieldset&gt;</code> และตั้งชื่อด้วย <code>&lt;legend&gt;</code> screen reader จะอ่าน "วิธีจัดส่ง, ธรรมดา, radio button" และ Playwright หาได้ด้วย <code>getByRole('group', { name: 'วิธีจัดส่ง' })</code></p>
+</section>
+
+<section class="sec" data-title="Validation attributes" data-short="Validation">
+  <h2>Validation attributes และ Constraint Validation</h2>
+  <table>
+    <tr><th>Attribute</th><th>ตรวจอะไร</th><th>validity flag ที่เป็น true เมื่อผิด</th><th>กับดัก</th></tr>
+    <tr><td><code>required</code></td><td>ต้องไม่ว่าง</td><td><code>valueMissing</code></td><td>ช่องว่างล้วน <code>"   "</code> ถือว่า <b>ไม่ว่าง</b> ผ่าน required</td></tr>
+    <tr><td><code>type="email"</code> / <code>url</code></td><td>รูปแบบ</td><td><code>typeMismatch</code></td><td>ตรวจหลวมมาก ต้องมีกฎฝั่งเซิร์ฟเวอร์ด้วย</td></tr>
+    <tr><td><code>minlength</code> / <code>maxlength</code></td><td>ความยาว</td><td><code>tooShort</code> / <code>tooLong</code></td><td><code>maxlength</code> กันการพิมพ์เกินอยู่แล้ว; <code>minlength</code> ตรวจเฉพาะค่าที่ผู้ใช้แก้</td></tr>
+    <tr><td><code>min</code> / <code>max</code> / <code>step</code></td><td>ช่วงตัวเลข/วันที่</td><td><code>rangeUnderflow</code> / <code>rangeOverflow</code> / <code>stepMismatch</code></td><td>ไม่ใส่ <code>min</code> = ค่าติดลบผ่าน</td></tr>
+    <tr><td><code>pattern</code></td><td>regex ทั้งค่า</td><td><code>patternMismatch</code></td><td>ต้องตรงทั้งค่า (เหมือนมี <code>^...$</code> ครอบ); ช่องว่างไม่ถูกตรวจ pattern ต้องใช้คู่กับ required</td></tr>
+  </table>
+  <ul>
+    <li><code>novalidate</code> บน form = ปิดการตรวจทั้งหมด (มักใช้เมื่อทีมเขียน validation เองด้วย JS)</li>
+    <li><code>formnovalidate</code> บนปุ่ม = ปุ่มนี้ส่งโดยไม่ตรวจ</li>
+    <li>ข้อความ bubble ของเบราว์เซอร์ <b>ไม่อยู่ใน DOM</b> หาไม่ได้ด้วย locator ต้องตรวจผ่าน <code>el.validity</code> หรือ <code>el.validationMessage</code></li>
+  </ul>
+  <div class="note bad"><b>สำคัญที่สุดของบทนี้</b>Client-side validation มีไว้ช่วยผู้ใช้ <b>ไม่ใช่ความปลอดภัย</b> ใครก็ปิดได้ด้วย DevTools หรือยิง API ตรงด้วย Postman ดังนั้นทุกกฎต้องทดสอบซ้ำที่ API (ทักษะ Postman/Newman ของพี่นิวใช้ตรงนี้)</div>
+
+  <h3>ปุ่มในฟอร์ม และ disabled vs readonly</h3>
+  <table>
+    <tr><th></th><th><code>disabled</code></th><th><code>readonly</code></th></tr>
+    <tr><td>แก้ค่าได้ไหม</td><td>ไม่ได้</td><td>ไม่ได้</td></tr>
+    <tr><td>โฟกัส/Tab ถึงไหม</td><td>ไม่ถึง</td><td>ถึง (เลือกข้อความคัดลอกได้)</td></tr>
+    <tr><td>ถูกส่งไปกับฟอร์มไหม</td><td><b>ไม่ถูกส่ง</b></td><td><b>ถูกส่ง</b></td></tr>
+    <tr><td>Playwright</td><td><code>toBeDisabled()</code></td><td><code>toHaveAttribute('readonly', '')</code> หรือ <code>toBeEditable()</code> เป็น false</td></tr>
+  </table>
+  <p><code>&lt;button&gt;</code> มี 3 type: <code>submit</code> (ค่าปริยายในฟอร์ม), <code>button</code> (ไม่ทำอะไรเอง ให้ JS จัดการ), <code>reset</code> (คืนค่าเริ่มต้น ซึ่งผู้ใช้มักกดพลาด จึงไม่ค่อยแนะนำให้ใช้)</p>
+</section>
+
+<section class="sec" data-title="ตัวอย่างที่รันได้ + Lab" data-short="ลองเลย">
+  <h2>ตัวอย่างที่รันได้: ฟอร์มข้อมูลจัดส่ง</h2>
+  <p>ไฟล์เต็มอยู่ที่ <code>examples/lesson-02-order-form.html</code> ตัวอย่างนี้ดักการส่งฟอร์มแล้วแสดง FormData ให้เห็นว่าเบราว์เซอร์ "จะส่งอะไร"</p>
+  <div class="lab" data-mode="run" data-src="PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9InRoIj4KPGhlYWQ+CiAgPG1ldGEgY2hhcnNldD0iVVRGLTgiPgogIDxtZXRhIG5hbWU9InZpZXdwb3J0IiBjb250ZW50PSJ3aWR0aD1kZXZpY2Utd2lkdGgsIGluaXRpYWwtc2NhbGU9MS4wIj4KICA8dGl0bGU+4LiC4LmJ4Lit4Lih4Li54Lil4LiI4Lix4LiU4Liq4LmI4LiHIHwgTWluaSBTaG9wPC90aXRsZT4KICA8c3R5bGU+CiAgICBib2R5IHsgZm9udC1mYW1pbHk6IHN5c3RlbS11aSwgc2Fucy1zZXJpZjsgbWF4LXdpZHRoOiA1NjBweDsgbWFyZ2luOiAyMHB4IGF1dG87IHBhZGRpbmc6IDAgMTRweDsgbGluZS1oZWlnaHQ6IDEuNTsgfQogICAgLmZpZWxkIHsgbWFyZ2luLWJvdHRvbTogMTJweDsgfQogICAgLmZpZWxkID4gbGFiZWwgeyBkaXNwbGF5OiBibG9jazsgZm9udC13ZWlnaHQ6IDYwMDsgfQogICAgaW5wdXQ6bm90KFt0eXBlPWNoZWNrYm94XSk6bm90KFt0eXBlPXJhZGlvXSksIHNlbGVjdCwgdGV4dGFyZWEgeyB3aWR0aDogMTAwJTsgcGFkZGluZzogNnB4OyBib3gtc2l6aW5nOiBib3JkZXItYm94OyB9CiAgICBmaWVsZHNldCB7IG1hcmdpbi1ib3R0b206IDEycHg7IH0KICAgIHNtYWxsIHsgY29sb3I6ICM0NzU1Njk7IH0KICAgIGJ1dHRvbiB7IG1hcmdpbjogNHB4IDRweCAwIDA7IHBhZGRpbmc6IDhweCAxMnB4OyB9CiAgICBwcmUgeyBiYWNrZ3JvdW5kOiAjZjFmNWY5OyBwYWRkaW5nOiAxMHB4OyB3aGl0ZS1zcGFjZTogcHJlLXdyYXA7IH0KICA8L3N0eWxlPgo8L2hlYWQ+Cjxib2R5Pgo8bWFpbj4KICA8aDE+4LiC4LmJ4Lit4Lih4Li54Lil4LiI4Lix4LiU4Liq4LmI4LiHPC9oMT4KCiAgPGZvcm0gaWQ9Im9yZGVyLWZvcm0iIGRhdGEtdGVzdGlkPSJvcmRlci1mb3JtIiBhY3Rpb249Ii9vcmRlcnMiIG1ldGhvZD0icG9zdCI+CgogICAgPGRpdiBjbGFzcz0iZmllbGQiPgogICAgICA8bGFiZWwgZm9yPSJmdWxsbmFtZSI+4LiK4Li34LmI4LitLeC4meC4suC4oeC4quC4geC4uOC4pTwvbGFiZWw+CiAgICAgIDxpbnB1dCBpZD0iZnVsbG5hbWUiIG5hbWU9ImZ1bGxuYW1lIiB0eXBlPSJ0ZXh0IiByZXF1aXJlZCBtaW5sZW5ndGg9IjMiIG1heGxlbmd0aD0iNjAiCiAgICAgICAgICAgICBhdXRvY29tcGxldGU9Im5hbWUiIGRhdGEtdGVzdGlkPSJmdWxsbmFtZSI+CiAgICA8L2Rpdj4KCiAgICA8ZGl2IGNsYXNzPSJmaWVsZCI+CiAgICAgIDxsYWJlbCBmb3I9ImVtYWlsIj7guK3guLXguYDguKHguKU8L2xhYmVsPgogICAgICA8aW5wdXQgaWQ9ImVtYWlsIiBuYW1lPSJlbWFpbCIgdHlwZT0iZW1haWwiIHJlcXVpcmVkIGF1dG9jb21wbGV0ZT0iZW1haWwiIGRhdGEtdGVzdGlkPSJlbWFpbCI+CiAgICA8L2Rpdj4KCiAgICA8ZGl2IGNsYXNzPSJmaWVsZCI+CiAgICAgIDxsYWJlbCBmb3I9InBob25lIj7guYDguJrguK3guKPguYzguKHguLfguK3guJbguLfguK08L2xhYmVsPgogICAgICA8aW5wdXQgaWQ9InBob25lIiBuYW1lPSJwaG9uZSIgdHlwZT0idGVsIiByZXF1aXJlZCBwYXR0ZXJuPSIwWzY4OV1bMC05XXs4fSIKICAgICAgICAgICAgIGFyaWEtZGVzY3JpYmVkYnk9InBob25lLWhpbnQiIGF1dG9jb21wbGV0ZT0idGVsIiBkYXRhLXRlc3RpZD0icGhvbmUiPgogICAgICA8c21hbGwgaWQ9InBob25lLWhpbnQiPjEwIOC4q+C4peC4seC4gSDguILguLbguYnguJnguJXguYnguJnguJTguYnguKfguKIgMDYsIDA4IOC4q+C4o+C4t+C4rSAwOTwvc21hbGw+CiAgICA8L2Rpdj4KCiAgICA8ZGl2IGNsYXNzPSJmaWVsZCI+CiAgICAgIDxsYWJlbCBmb3I9InF0eSI+4LiI4Liz4LiZ4Lin4LiZPC9sYWJlbD4KICAgICAgPGlucHV0IGlkPSJxdHkiIG5hbWU9InF0eSIgdHlwZT0ibnVtYmVyIiBtaW49IjEiIG1heD0iMTAiIHN0ZXA9IjEiIHZhbHVlPSIxIiByZXF1aXJlZCBkYXRhLXRlc3RpZD0icXR5Ij4KICAgIDwvZGl2PgoKICAgIDxkaXYgY2xhc3M9ImZpZWxkIj4KICAgICAgPGxhYmVsIGZvcj0icHJvdmluY2UiPuC4iOC4seC4h+C4q+C4p+C4seC4lDwvbGFiZWw+CiAgICAgIDxzZWxlY3QgaWQ9InByb3ZpbmNlIiBuYW1lPSJwcm92aW5jZSIgcmVxdWlyZWQgZGF0YS10ZXN0aWQ9InByb3ZpbmNlIj4KICAgICAgICA8b3B0aW9uIHZhbHVlPSIiPi0tIOC5gOC4peC4t+C4reC4geC4iOC4seC4h+C4q+C4p+C4seC4lCAtLTwvb3B0aW9uPgogICAgICAgIDxvcHRpb24gdmFsdWU9IkNOWCI+4LmA4LiK4Li14Lii4LiH4LmD4Lir4Lih4LmIPC9vcHRpb24+CiAgICAgICAgPG9wdGlvbiB2YWx1ZT0iQktLIj7guIHguKPguLjguIfguYDguJfguJ7guKHguKvguLLguJnguITguKM8L29wdGlvbj4KICAgICAgICA8b3B0aW9uIHZhbHVlPSJLS04iPuC4guC4reC4meC5geC4geC5iOC4mTwvb3B0aW9uPgogICAgICA8L3NlbGVjdD4KICAgIDwvZGl2PgoKICAgIDxmaWVsZHNldD4KICAgICAgPGxlZ2VuZD7guKfguLTguJjguLXguIjguLHguJTguKrguYjguIc8L2xlZ2VuZD4KICAgICAgPGxhYmVsPjxpbnB1dCB0eXBlPSJyYWRpbyIgbmFtZT0ic2hpcHBpbmciIHZhbHVlPSJzdGFuZGFyZCIgY2hlY2tlZCBkYXRhLXRlc3RpZD0ic2hpcC1zdGFuZGFyZCI+IOC4mOC4o+C4o+C4oeC4lOC4siAoM+KAkzUg4Lin4Lix4LiZKTwvbGFiZWw+PGJyPgogICAgICA8bGFiZWw+PGlucHV0IHR5cGU9InJhZGlvIiBuYW1lPSJzaGlwcGluZyIgdmFsdWU9ImV4cHJlc3MiIGRhdGEtdGVzdGlkPSJzaGlwLWV4cHJlc3MiPiDguJTguYjguKfguJkgKDEg4Lin4Lix4LiZKTwvbGFiZWw+CiAgICA8L2ZpZWxkc2V0PgoKICAgIDxkaXYgY2xhc3M9ImZpZWxkIj4KICAgICAgPGxhYmVsIGZvcj0iZGVsaXZlcnktZGF0ZSI+4Lin4Lix4LiZ4LiX4Li14LmI4Liq4Liw4LiU4Lin4LiB4Lij4Lix4Lia4LiC4Lit4LiHPC9sYWJlbD4KICAgICAgPGlucHV0IGlkPSJkZWxpdmVyeS1kYXRlIiBuYW1lPSJkZWxpdmVyeV9kYXRlIiB0eXBlPSJkYXRlIiBtaW49IjIwMjYtMDEtMDEiIGRhdGEtdGVzdGlkPSJkZWxpdmVyeS1kYXRlIj4KICAgIDwvZGl2PgoKICAgIDxkaXYgY2xhc3M9ImZpZWxkIj4KICAgICAgPGxhYmVsIGZvcj0ibm90ZSI+4Lir4Lih4Liy4Lii4LmA4Lir4LiV4Li44LiW4Li24LiH4LiE4LiZ4Liq4LmI4LiHPC9sYWJlbD4KICAgICAgPHRleHRhcmVhIGlkPSJub3RlIiBuYW1lPSJub3RlIiBtYXhsZW5ndGg9IjIwMCIgcm93cz0iMyIgZGF0YS10ZXN0aWQ9Im5vdGUiPjwvdGV4dGFyZWE+CiAgICA8L2Rpdj4KCiAgICA8ZGl2IGNsYXNzPSJmaWVsZCI+CiAgICAgIDxsYWJlbD48aW5wdXQgdHlwZT0iY2hlY2tib3giIG5hbWU9ImdpZnQiIHZhbHVlPSJ5ZXMiIGRhdGEtdGVzdGlkPSJnaWZ0Ij4g4Lir4LmI4Lit4LiC4Lit4LiH4LiC4Lin4Lix4LiNPC9sYWJlbD4KICAgIDwvZGl2PgoKICAgIDwhLS0g4LiE4LmI4Liy4LiX4Li14LmI4Lic4Li54LmJ4LmD4LiK4LmJ4LmE4Lih4LmI4LmA4Lir4LmH4LiZIOC5geC4leC5iOC4luC4ueC4geC4quC5iOC4h+C5hOC4m+C4lOC5ieC4p+C4oiAtLT4KICAgIDxpbnB1dCB0eXBlPSJoaWRkZW4iIG5hbWU9ImNhcnRfaWQiIHZhbHVlPSJDQVJULTEwMDEiPgoKICAgIDxkaXYgY2xhc3M9ImZpZWxkIj4KICAgICAgPGxhYmVsIGZvcj0iY291cG9uIj7guYLguITguYnguJTguKrguYjguKfguJnguKXguJQgKOC5g+C4iuC5ieC5hOC4oeC5iOC5hOC4lOC5ieC5g+C4meC4o+C4reC4muC4meC4teC5iSk8L2xhYmVsPgogICAgICA8aW5wdXQgaWQ9ImNvdXBvbiIgbmFtZT0iY291cG9uIiB0eXBlPSJ0ZXh0IiB2YWx1ZT0iV0VMQ09NRSIgZGlzYWJsZWQgZGF0YS10ZXN0aWQ9ImNvdXBvbiI+CiAgICA8L2Rpdj4KCiAgICA8ZGl2IGNsYXNzPSJmaWVsZCI+CiAgICAgIDxsYWJlbCBmb3I9Im1lbWJlci1pZCI+4Lij4Lir4Lix4Liq4Liq4Lih4Liy4LiK4Li04LiBPC9sYWJlbD4KICAgICAgPGlucHV0IGlkPSJtZW1iZXItaWQiIG5hbWU9Im1lbWJlcl9pZCIgdHlwZT0idGV4dCIgdmFsdWU9Ik0tMjAyNiIgcmVhZG9ubHkgZGF0YS10ZXN0aWQ9Im1lbWJlci1pZCI+CiAgICA8L2Rpdj4KCiAgICA8YnV0dG9uIHR5cGU9InN1Ym1pdCIgZGF0YS10ZXN0aWQ9InN1Ym1pdC1vcmRlciI+4Lii4Li34LiZ4Lii4Lix4LiZ4LiE4Liz4Liq4Lix4LmI4LiH4LiL4Li34LmJ4LitPC9idXR0b24+CiAgICA8YnV0dG9uIHR5cGU9InN1Ym1pdCIgZm9ybW5vdmFsaWRhdGUgZGF0YS10ZXN0aWQ9InN1Ym1pdC1ub3ZhbGlkYXRlIj7guKrguYjguIfguYHguJrguJrguILguYnguLLguKEgdmFsaWRhdGlvbjwvYnV0dG9uPgogICAgPGJ1dHRvbiB0eXBlPSJyZXNldCIgZGF0YS10ZXN0aWQ9InJlc2V0LW9yZGVyIj7guKXguYnguLLguIfguJ/guK3guKPguYzguKE8L2J1dHRvbj4KICA8L2Zvcm0+CgogIDxoMj7guILguYnguK3guKHguLnguKXguJfguLXguYjguYDguJrguKPguLLguKfguYzguYDguIvguK3guKPguYzguIjguLDguKrguYjguIcgKEZvcm1EYXRhKTwvaDI+CiAgPHByZSBpZD0ib3V0cHV0IiBkYXRhLXRlc3RpZD0ib3V0cHV0Ij7guKLguLHguIfguYTguKHguYjguYTguJTguYnguKrguYjguIc8L3ByZT4KPC9tYWluPgoKPHNjcmlwdD4KICAvLyDguJTguLHguIHguIHguLLguKPguKrguYjguIfguJ/guK3guKPguYzguKEg4LmA4Lie4Li34LmI4Lit4LmB4Liq4LiU4LiH4Lin4LmI4Liy4LmA4Lia4Lij4Liy4Lin4LmM4LmA4LiL4Lit4Lij4LmMICLguIjguLDguKrguYjguIfguK3guLDguYTguKMiIOC5geC4l+C4meC4geC4suC4o+C4quC5iOC4h+C5hOC4m+C5gOC4i+C4tOC4o+C5jOC4n+C5gOC4p+C4reC4o+C5jOC4iOC4o+C4tOC4hwogIGNvbnN0IGZvcm0gPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnb3JkZXItZm9ybScpOwogIGNvbnN0IG91dHB1dCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdvdXRwdXQnKTsKCiAgZm9ybS5hZGRFdmVudExpc3RlbmVyKCdzdWJtaXQnLCAoZXZlbnQpID0+IHsKICAgIGV2ZW50LnByZXZlbnREZWZhdWx0KCk7IC8vIOC5hOC4oeC5iOC5g+C4q+C5ieC4q+C4meC5ieC4suC5gOC4m+C4peC4teC5iOC4ouC4mQogICAgY29uc3QgZGF0YSA9IE9iamVjdC5mcm9tRW50cmllcyhuZXcgRm9ybURhdGEoZm9ybSkuZW50cmllcygpKTsKICAgIG91dHB1dC50ZXh0Q29udGVudCA9CiAgICAgICfguKrguYjguIfguJTguYnguKfguKLguJvguLjguYjguKE6ICcgKyBldmVudC5zdWJtaXR0ZXIudGV4dENvbnRlbnQudHJpbSgpICsgJ1xuJyArCiAgICAgIEpTT04uc3RyaW5naWZ5KGRhdGEsIG51bGwsIDIpOwogIH0pOwo8L3NjcmlwdD4KPC9ib2R5Pgo8L2h0bWw+Cg==" data-chips="[]"><div class="lab-title">Lab · <b>lesson-02-order-form.html</b> · รันโค้ดได้จริง แก้แล้วกด "แสดงผลโค้ดนี้"</div><textarea class="lab-area" spellcheck="false" aria-label="โค้ดสำหรับทดลอง"></textarea><div class="row"><button type="button" class="lab-run">แสดงผลโค้ดนี้</button><button type="button" class="lab-reset ghost">คืนค่าตัวอย่างเดิม</button><span class="vp">ความกว้าง: <button type="button" data-vp="360">360</button><button type="button" data-vp="768">768</button><button type="button" data-vp="full" class="on">เต็ม</button></span></div><div class="frame-wrap"><iframe class="lab-frame" title="ผลลัพธ์ของโค้ด" sandbox="allow-scripts allow-forms allow-modals"></iframe></div></div>
+  <div class="note ex"><b>ลองทำใน Lab ก่อนอ่านต่อ (ใช้เวลา 10 นาที)</b>
+    <ol style="margin:4px 0 0">
+      <li>กรอกครบแล้วกด "ยืนยันคำสั่งซื้อ" สังเกตว่า <code>coupon</code> หายไป แต่ <code>member_id</code> และ <code>cart_id</code> อยู่ เพราะอะไร</li>
+      <li>ไม่ติ๊ก "ห่อของขวัญ" แล้วส่ง <code>gift</code> อยู่ใน JSON ไหม</li>
+      <li>ใส่ชื่อเป็นช่องว่าง 3 ตัว แล้วส่ง ผ่าน required ไหม</li>
+      <li>เบอร์ <code>0712345678</code> กับ <code>081234567</code> ผ่านไหม</li>
+      <li>กดปุ่ม "ส่งแบบข้าม validation" ตอนฟอร์มว่าง แล้วดูว่าได้อะไร (นี่คือสิ่งที่เซิร์ฟเวอร์ต้องรับมือ)</li>
+    </ol>
+  </div>
+  <div class="code"><div class="code-head"><span>lesson-02-order-form.html · html</span><button type="button" class="copy">คัดลอก</button></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="th"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;ข้อมูลจัดส่ง | Mini Shop&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: system-ui, sans-serif; max-width: 560px; margin: 20px auto; padding: 0 14px; line-height: 1.5; }
+    .field { margin-bottom: 12px; }
+    .field &gt; label { display: block; font-weight: 600; }
+    input:not([type=checkbox]):not([type=radio]), select, textarea { width: 100%; padding: 6px; box-sizing: border-box; }
+    fieldset { margin-bottom: 12px; }
+    small { color: #475569; }
+    button { margin: 4px 4px 0 0; padding: 8px 12px; }
+    pre { background: #f1f5f9; padding: 10px; white-space: pre-wrap; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;main&gt;
+  &lt;h1&gt;ข้อมูลจัดส่ง&lt;/h1&gt;
+
+  &lt;form id="order-form" data-testid="order-form" action="/orders" method="post"&gt;
+
+    &lt;div class="field"&gt;
+      &lt;label for="fullname"&gt;ชื่อ-นามสกุล&lt;/label&gt;
+      &lt;input id="fullname" name="fullname" type="text" required minlength="3" maxlength="60"
+             autocomplete="name" data-testid="fullname"&gt;
+    &lt;/div&gt;
+
+    &lt;div class="field"&gt;
+      &lt;label for="email"&gt;อีเมล&lt;/label&gt;
+      &lt;input id="email" name="email" type="email" required autocomplete="email" data-testid="email"&gt;
+    &lt;/div&gt;
+
+    &lt;div class="field"&gt;
+      &lt;label for="phone"&gt;เบอร์มือถือ&lt;/label&gt;
+      &lt;input id="phone" name="phone" type="tel" required pattern="0[689][0-9]{8}"
+             aria-describedby="phone-hint" autocomplete="tel" data-testid="phone"&gt;
+      &lt;small id="phone-hint"&gt;10 หลัก ขึ้นต้นด้วย 06, 08 หรือ 09&lt;/small&gt;
+    &lt;/div&gt;
+
+    &lt;div class="field"&gt;
+      &lt;label for="qty"&gt;จำนวน&lt;/label&gt;
+      &lt;input id="qty" name="qty" type="number" min="1" max="10" step="1" value="1" required data-testid="qty"&gt;
+    &lt;/div&gt;
+
+    &lt;div class="field"&gt;
+      &lt;label for="province"&gt;จังหวัด&lt;/label&gt;
+      &lt;select id="province" name="province" required data-testid="province"&gt;
+        &lt;option value=""&gt;-- เลือกจังหวัด --&lt;/option&gt;
+        &lt;option value="CNX"&gt;เชียงใหม่&lt;/option&gt;
+        &lt;option value="BKK"&gt;กรุงเทพมหานคร&lt;/option&gt;
+        &lt;option value="KKN"&gt;ขอนแก่น&lt;/option&gt;
+      &lt;/select&gt;
+    &lt;/div&gt;
+
+    &lt;fieldset&gt;
+      &lt;legend&gt;วิธีจัดส่ง&lt;/legend&gt;
+      &lt;label&gt;&lt;input type="radio" name="shipping" value="standard" checked data-testid="ship-standard"&gt; ธรรมดา (3–5 วัน)&lt;/label&gt;&lt;br&gt;
+      &lt;label&gt;&lt;input type="radio" name="shipping" value="express" data-testid="ship-express"&gt; ด่วน (1 วัน)&lt;/label&gt;
+    &lt;/fieldset&gt;
+
+    &lt;div class="field"&gt;
+      &lt;label for="delivery-date"&gt;วันที่สะดวกรับของ&lt;/label&gt;
+      &lt;input id="delivery-date" name="delivery_date" type="date" min="2026-01-01" data-testid="delivery-date"&gt;
+    &lt;/div&gt;
+
+    &lt;div class="field"&gt;
+      &lt;label for="note"&gt;หมายเหตุถึงคนส่ง&lt;/label&gt;
+      &lt;textarea id="note" name="note" maxlength="200" rows="3" data-testid="note"&gt;&lt;/textarea&gt;
+    &lt;/div&gt;
+
+    &lt;div class="field"&gt;
+      &lt;label&gt;&lt;input type="checkbox" name="gift" value="yes" data-testid="gift"&gt; ห่อของขวัญ&lt;/label&gt;
+    &lt;/div&gt;
+
+    &lt;!-- ค่าที่ผู้ใช้ไม่เห็น แต่ถูกส่งไปด้วย --&gt;
+    &lt;input type="hidden" name="cart_id" value="CART-1001"&gt;
+
+    &lt;div class="field"&gt;
+      &lt;label for="coupon"&gt;โค้ดส่วนลด (ใช้ไม่ได้ในรอบนี้)&lt;/label&gt;
+      &lt;input id="coupon" name="coupon" type="text" value="WELCOME" disabled data-testid="coupon"&gt;
+    &lt;/div&gt;
+
+    &lt;div class="field"&gt;
+      &lt;label for="member-id"&gt;รหัสสมาชิก&lt;/label&gt;
+      &lt;input id="member-id" name="member_id" type="text" value="M-2026" readonly data-testid="member-id"&gt;
+    &lt;/div&gt;
+
+    &lt;button type="submit" data-testid="submit-order"&gt;ยืนยันคำสั่งซื้อ&lt;/button&gt;
+    &lt;button type="submit" formnovalidate data-testid="submit-novalidate"&gt;ส่งแบบข้าม validation&lt;/button&gt;
+    &lt;button type="reset" data-testid="reset-order"&gt;ล้างฟอร์ม&lt;/button&gt;
+  &lt;/form&gt;
+
+  &lt;h2&gt;ข้อมูลที่เบราว์เซอร์จะส่ง (FormData)&lt;/h2&gt;
+  &lt;pre id="output" data-testid="output"&gt;ยังไม่ได้ส่ง&lt;/pre&gt;
+&lt;/main&gt;
+
+&lt;script&gt;
+  // ดักการส่งฟอร์ม เพื่อแสดงว่าเบราว์เซอร์ "จะส่งอะไร" แทนการส่งไปเซิร์ฟเวอร์จริง
+  const form = document.getElementById('order-form');
+  const output = document.getElementById('output');
+
+  form.addEventListener('submit', (event) =&gt; {
+    event.preventDefault(); // ไม่ให้หน้าเปลี่ยน
+    const data = Object.fromEntries(new FormData(form).entries());
+    output.textContent =
+      'ส่งด้วยปุ่ม: ' + event.submitter.textContent.trim() + '\n' +
+      JSON.stringify(data, null, 2);
+  });
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+</section>
+
+<section class="sec" data-title="มุมมอง QA: ออกแบบเคสทดสอบฟอร์ม" data-short="มุมมอง QA">
+  <h2>มุมมอง QA: ออกแบบเคสทดสอบฟอร์ม</h2>
+  <h3>เทคนิคที่ใช้กับทุกช่อง</h3>
+  <table>
+    <tr><th>เทคนิค</th><th>ตัวอย่างกับช่อง "ชื่อ" (minlength 3, maxlength 60)</th></tr>
+    <tr><td>Boundary Value</td><td>2, 3, 4 ตัว และ 59, 60 ตัว (พิมพ์ตัวที่ 61 ต้องพิมพ์ไม่ได้)</td></tr>
+    <tr><td>Equivalence Partition</td><td>ว่าง / ช่องว่างล้วน / ไทย / อังกฤษ / ผสมอีโมจิ / อักขระพิเศษ <code>&lt;script&gt;</code> <code>' OR 1=1</code></td></tr>
+    <tr><td>State</td><td>กรอกแล้วกด reset, กลับหน้าเดิมด้วยปุ่ม Back, รีเฟรชระหว่างกรอก</td></tr>
+    <tr><td>Interaction</td><td>วาง (paste), autofill ของเบราว์เซอร์, Enter เพื่อส่ง, ดับเบิลคลิกปุ่มส่ง</td></tr>
+    <tr><td>Data ที่ถูกส่ง</td><td>ตรวจ Network/FormData ว่า name, ค่า, ช่อง disabled/hidden ถูกต้อง</td></tr>
+  </table>
+  <h3>เช็กลิสต์ฟอร์ม 10 ข้อ</h3>
+  <ol>
+    <li>ทุกช่องมี label, name, type ที่ถูก และ autocomplete ที่เหมาะสม</li>
+    <li>ข้อความบอกกฎ (hint) ตรงกับกฎจริงใน attribute</li>
+    <li>ช่องบังคับมี <code>required</code> จริง ไม่ใช่แค่ดอกจัน *</li>
+    <li>select มีตัวเลือกเริ่มต้นที่ <code>value=""</code></li>
+    <li>radio ในกลุ่มเดียวกันใช้ name เดียวกัน และมี fieldset/legend</li>
+    <li>ปุ่มที่ไม่ใช่ส่งฟอร์มมี <code>type="button"</code></li>
+    <li>ค่าที่ต้องเชื่อถือได้ (ราคา, role) ไม่มาจาก hidden field</li>
+    <li>ส่งด้วยคีย์บอร์ดได้ (Tab ไล่ช่อง, Space ติ๊ก, Enter ส่ง)</li>
+    <li>กดส่งซ้ำเร็ว ๆ ไม่เกิดคำสั่งซื้อซ้ำ</li>
+    <li>กฎเดียวกันถูกตรวจซ้ำที่ API</li>
+  </ol>
+  <h3>ตรวจ validation ในเทสต์</h3>
+  <div class="code"><div class="code-head"><span>Playwright: assert validation ของเบราว์เซอร์ · js</span><button type="button" class="copy">คัดลอก</button></div><pre><code>// ตัวอย่าง Playwright: ตรวจว่า validation ของเบราว์เซอร์ทำงาน (กับไฟล์ lesson-02-order-form.html)
+const email = page.getByTestId('email');
+
+await email.fill('not-an-email');
+await page.getByTestId('submit-order').click();
+
+// ข้อความ bubble ของเบราว์เซอร์ไม่อยู่ใน DOM → ตรวจผ่าน Constraint Validation API แทน
+expect(await email.evaluate((el) =&gt; el.validity.typeMismatch)).toBe(true);
+
+// ข้อความ validationMessage เปลี่ยนตามภาษา/เบราว์เซอร์ → อย่า assert ข้อความเป๊ะ
+expect(await email.evaluate((el) =&gt; el.validationMessage)).not.toBe('');
+
+// ฟอร์มต้องยังไม่ถูกส่ง
+await expect(page.getByTestId('output')).toHaveText('ยังไม่ได้ส่ง');</code></pre></div>
+  <div class="code"><div class="code-head"><span>Console: ดูสถานะ validity ของทุกช่องในครั้งเดียว · js</span><button type="button" class="copy">คัดลอก</button></div><pre><code>// วางใน Console ของหน้าที่มีฟอร์ม: ดูว่าแต่ละช่องผ่าน validation หรือไม่ และติดเพราะอะไร
+const form = document.querySelector('form');
+
+[...form.elements]
+  .filter((el) =&gt; el.name)
+  .map((el) =&gt; ({
+    name: el.name,
+    value: el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value,
+    valid: el.validity.valid,
+    reason: Object.keys(Object.getOwnPropertyDescriptors(ValidityState.prototype))
+      .filter((k) =&gt; k !== 'valid' &amp;&amp; el.validity[k] === true)
+      .join(', '),
+  }));</code></pre></div>
+</section>
+
+<section class="sec" data-title="เช็กความเข้าใจ (Quiz)" data-short="Quiz">
+  <h2>เช็กความเข้าใจ (Quiz)</h2>
+  <div id="quiz-score">คะแนน 0/6</div>
+
+  <div class="quiz"><p class="q">1) checkbox "ห่อของขวัญ" ไม่ได้ติ๊ก เมื่อส่งฟอร์ม เซิร์ฟเวอร์ได้รับอะไร?</p>
+    <button type="button" class="opt" data-ok="0" data-why="ไม่ได้ส่งค่า false">gift=false</button>
+    <button type="button" class="opt" data-ok="0" data-why="ไม่ได้ส่งค่าว่าง">gift= (ค่าว่าง)</button>
+    <button type="button" class="opt" data-ok="1" data-why="checkbox ที่ไม่ติ๊กไม่ถูกส่งเลย เซิร์ฟเวอร์ต้องตีความว่า 'ไม่มี' = ไม่เลือก">ไม่มี gift ส่งไปเลย</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">2) ช่อง <code>required</code> ถูกกรอกด้วยช่องว่าง 3 ตัว จะเป็นอย่างไร?</p>
+    <button type="button" class="opt" data-ok="1" data-why="required ตรวจแค่ว่าไม่ว่าง ช่องว่างถือเป็นตัวอักษร จึงผ่าน ต้องตัดช่องว่าง (trim) และตรวจเองหรือตรวจที่เซิร์ฟเวอร์">ผ่าน required ได้</button>
+    <button type="button" class="opt" data-ok="0" data-why="เบราว์เซอร์ไม่ trim ค่าให้ก่อนตรวจ required">ไม่ผ่าน เพราะเบราว์เซอร์ตัดช่องว่างให้</button>
+    <button type="button" class="opt" data-ok="0" data-why="ไม่มีการแก้ค่าให้อัตโนมัติ">เบราว์เซอร์ลบช่องว่างแล้วส่งค่าว่าง</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">3) ช่องไหน <b>ไม่ถูกส่ง</b> ไปกับฟอร์ม?</p>
+    <button type="button" class="opt" data-ok="0" data-why="readonly ยังถูกส่ง">ช่องที่เป็น readonly</button>
+    <button type="button" class="opt" data-ok="0" data-why="hidden ถูกส่งเสมอถ้ามี name">input type="hidden"</button>
+    <button type="button" class="opt" data-ok="1" data-why="disabled ไม่ถูกส่ง และไม่รับ focus">ช่องที่เป็น disabled</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">4) เบอร์โทรควรใช้ input แบบใด?</p>
+    <button type="button" class="opt" data-ok="0" data-why="number ตัดเลข 0 นำหน้า รับ e/- และ scroll เปลี่ยนค่าได้">type="number"</button>
+    <button type="button" class="opt" data-ok="1" data-why="tel แสดงแป้นตัวเลขบนมือถือ เก็บค่าเป็นข้อความ (0 นำหน้าไม่หาย) และควบคุมรูปแบบด้วย pattern">type="tel" + pattern</button>
+    <button type="button" class="opt" data-ok="0" data-why="ใช้ได้แต่เสียแป้นตัวเลขบนมือถือ และไม่มีความหมายว่าเป็นเบอร์โทร">type="text" อย่างเดียว</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">5) จะ assert ข้อความ "Please fill out this field." ที่เด้งขึ้นมาอย่างไรดี?</p>
+    <button type="button" class="opt" data-ok="0" data-why="bubble ของเบราว์เซอร์ไม่ใช่ element ใน DOM">getByText('Please fill out this field.')</button>
+    <button type="button" class="opt" data-ok="1" data-why="bubble ไม่อยู่ใน DOM และข้อความเปลี่ยนตามภาษา จึงตรวจ el.validity (เช่น valueMissing) และตรวจว่าฟอร์มไม่ถูกส่ง">ตรวจ <code>el.validity.valueMissing</code> และตรวจว่าฟอร์มไม่ถูกส่ง</button>
+    <button type="button" class="opt" data-ok="0" data-why="screenshot เปราะและไม่บอกสาเหตุ">ถ่าย screenshot เทียบภาพ</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">6) ทำไมต้องทดสอบกฎ validation ซ้ำที่ API ทั้งที่หน้าเว็บตรวจแล้ว?</p>
+    <button type="button" class="opt" data-ok="0" data-why="ความเร็วไม่ใช่เหตุผลหลัก">เพราะ API เร็วกว่า</button>
+    <button type="button" class="opt" data-ok="1" data-why="validation ฝั่งหน้าเว็บถูกข้ามได้ (ปิดใน DevTools, formnovalidate, ยิง request ตรง) เซิร์ฟเวอร์จึงต้องตรวจเอง">เพราะ validation หน้าเว็บถูกข้ามได้ง่าย</button>
+    <button type="button" class="opt" data-ok="0" data-why="หน้าเว็บไม่ได้ส่งเฉพาะช่องที่ผ่าน">เพราะหน้าเว็บส่งเฉพาะช่องที่ผ่าน</button>
+    <div class="why"></div></div>
+</section>
+
+<section class="sec" data-title="แบบฝึกหัด (ส่งให้รีวิว)" data-short="แบบฝึกหัด">
+  <h2>แบบฝึกหัด</h2>
+  <div class="note warn"><b>กติกา</b>ยังไม่เฉลยจนกว่าจะส่งงาน เก็บงานที่ <code>Frontend-QA-Course/exercises/lesson-02/</code></div>
+
+  <details open><summary>แบบฝึกหัด 1: ฟอร์มแจ้งบั๊ก (Bug Report Form) — <code>ex1-bug-report-form.html</code></summary><div class="inner">
+    <p>สร้างฟอร์มที่ QA ใช้แจ้งบั๊ก ตามสเปก:</p>
+    <table>
+      <tr><th>ช่อง</th><th>กฎ</th></tr>
+      <tr><td>หัวข้อบั๊ก</td><td>ข้อความ, บังคับ, 10–120 ตัวอักษร</td></tr>
+      <tr><td>ความรุนแรง</td><td>radio 4 ค่า: critical, major, minor, trivial (บังคับเลือก 1)</td></tr>
+      <tr><td>โมดูล</td><td>select 4 โมดูล + ตัวเลือกเริ่มต้นที่ยังไม่เลือก, บังคับ</td></tr>
+      <tr><td>สภาพแวดล้อม</td><td>checkbox หลายอัน (chrome, firefox, safari, android, ios) ใช้ name เดียวกัน</td></tr>
+      <tr><td>ขั้นตอนทำซ้ำ / ผลที่คาดหวัง / ผลจริง</td><td>textarea 3 ช่อง, บังคับ</td></tr>
+      <tr><td>อีเมลผู้แจ้ง</td><td>อีเมล, บังคับ</td></tr>
+      <tr><td>วันที่พบ</td><td>วันที่ ห้ามก่อน 2026-01-01</td></tr>
+      <tr><td>ไฟล์แนบ</td><td>รับรูปภาพหรือ <code>.log</code></td></tr>
+      <tr><td>ทำซ้ำได้ทุกครั้ง</td><td>checkbox ตัวเดียว</td></tr>
+    </table>
+    <ul>
+      <li>ใช้ทุกอย่างจากบทที่ 1–2: label, fieldset/legend, data-testid, autocomplete</li>
+      <li>เขียน JS ดัก submit แล้วแสดงผลเป็น JSON ใน <code>&lt;pre data-testid="output"&gt;</code> โดย "สภาพแวดล้อม" ต้องออกมาเป็น <b>array</b> (ใบ้: <code>FormData.getAll</code>)</li>
+      <li>ปุ่ม "ล้างฟอร์ม" ต้องไม่ใช่ปุ่มส่งฟอร์มโดยไม่ตั้งใจ</li>
+    </ul>
+  </div></details>
+
+  <details><summary>แบบฝึกหัด 2: ล่าบั๊กฟอร์ม — <code>ex2-form-bugs.html</code></summary><div class="inner">
+    <p>เปิด <code>exercises/lesson-02/ex2-form-bugs.html</code> ในเบราว์เซอร์ มีปัญหาด้านฟอร์มซ่อนอยู่ <b>มากกว่า 10 จุด</b> ทั้งเรื่อง validation, ข้อมูลที่ถูกส่ง, ความปลอดภัย และความไม่ตรงกับข้อความบนหน้า</p>
+    <p>บันทึกเป็น bug report ลง <code>ex2-findings.md</code>: <code>ข้อที่ · element · ปัญหา · ผลกระทบ · วิธีแก้ · severity ที่คิดว่าเหมาะ</code></p>
+    <p>ใบ้: ลองกดส่งตอนฟอร์มว่าง, ใช้ Console snippet ตรวจ validity และเปิด Network tab ดูข้อมูลที่ถูกส่ง</p>
+  </div></details>
+
+  <details><summary>แบบฝึกหัด 3: ออกแบบ Test Cases จากฟอร์มตัวอย่าง — <code>ex3-test-cases.md</code></summary><div class="inner">
+    <p>ใช้ <code>examples/lesson-02-order-form.html</code> เป็นสเปก เขียน test case <b>อย่างน้อย 20 เคส</b> ในตาราง:</p>
+    <p><code>ID · ช่อง · เทคนิค (BVA / EP / State / Interaction / Data) · ข้อมูลทดสอบ · ผลที่คาดหวัง</code></p>
+    <ul>
+      <li>ต้องมี boundary ของ ชื่อ, จำนวน และวันที่</li>
+      <li>ต้องมีอย่างน้อย 3 เคสที่ตรวจ "ข้อมูลที่ถูกส่ง" (disabled / readonly / hidden / checkbox ไม่ติ๊ก)</li>
+      <li>ต้องมีอย่างน้อย 2 เคสด้านคีย์บอร์ด</li>
+    </ul>
+  </div></details>
+
+  <details><summary>โบนัส: Playwright 5 เคส</summary><div class="inner">
+    <p>เลือก 5 เคสจากแบบฝึกหัด 3 เขียนเป็น Playwright test ที่เปิดไฟล์ตัวอย่างผ่าน <code>file://</code> และ assert ทั้ง validity และผลใน <code>data-testid="output"</code></p>
+  </div></details>
+</section>
+
+<section class="sec" data-title="เช็กลิสต์จบบทที่ 2" data-short="เช็กลิสต์">
+  <h2>เช็กลิสต์จบบทที่ 2</h2>
+  <div class="card" style="padding:12px 20px">
+    <div style="display:flex;justify-content:space-between"><span>ความคืบหน้า</span><span id="chk-count" style="font-family:var(--font-mono);color:var(--teal)">0/0</span></div>
+    <div class="bar"><i id="chk-bar"></i></div>
+  </div>
+  <label class="chk"><input type="checkbox" data-key="l2-1"><span>อธิบายได้ว่าฟอร์มส่ง name=value อะไรบ้าง และช่องไหนไม่ถูกส่ง</span></label>
+  <label class="chk"><input type="checkbox" data-key="l2-2"><span>เลือก input type ได้ถูก และบอกนิสัยของ number / tel / date / checkbox ได้</span></label>
+  <label class="chk"><input type="checkbox" data-key="l2-3"><span>ตรวจ validity ใน Console และในเทสต์ได้</span></label>
+  <label class="chk"><input type="checkbox" data-key="l2-4"><span>ออกแบบเคสทดสอบฟอร์มด้วย BVA / EP / State / Interaction ได้</span></label>
+  <label class="chk"><input type="checkbox" data-key="l2-5"><span>ทำ Quiz ครบ</span></label>
+  <label class="chk"><input type="checkbox" data-key="l2-6"><span>ส่งแบบฝึกหัด 1–3 ให้รีวิว</span></label>
+</section>
+
+<footer class="foot">
+<a class="prev" href="Lesson-01_HTML-Structure-Semantic.html"><small>← ก่อนหน้า</small>Lesson 1 · โครงสร้างเอกสาร &amp; Semantic HTML</a>
+<a class="next" href="Lesson-03_HTML-Attributes-A11y-ARIA.html"><small>บทถัดไป</small>Lesson 3 · Attributes, data-* &amp; Accessibility / ARIA →</a>
+</footer>
+</div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  const PAGE = document.body.dataset.page || 'page';
+  const KEY = 'fqa:' + PAGE;
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* ใช้ได้โดยไม่ต้องจำค่า */ } }
+  const state = Object.assign({ seen: {}, chk: {} }, load());
+
+  // ---------- TOC + stepper ----------
+  const secs = Array.from(document.querySelectorAll('section.sec[data-title]'));
+  const toc = document.getElementById('toc');
+  const stepper = document.getElementById('stepper');
+  secs.forEach(function (s, i) {
+    s.id = s.id || 's' + (i + 1);
+    const h = s.querySelector('h2');
+    if (h && !h.querySelector('.n')) {
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = String(i + 1).padStart(2, '0');
+      h.prepend(n);
+    }
+    const a = document.createElement('a'); a.href = '#' + s.id; a.dataset.for = s.id;
+    a.innerHTML = '<span class="num">' + (i + 1) + '</span><span>' + s.dataset.title + '</span>';
+    toc.appendChild(a);
+    const c = document.createElement('a'); c.href = '#' + s.id; c.dataset.for = s.id;
+    c.textContent = (i + 1) + '. ' + (s.dataset.short || s.dataset.title);
+    stepper.appendChild(c);
+  });
+  document.querySelectorAll('[data-for]').forEach(function (a) {
+    a.addEventListener('click', function () { document.getElementById('sidebar').classList.remove('open'); });
+  });
+
+  function paintNav(activeId) {
+    document.querySelectorAll('[data-for]').forEach(function (a) {
+      const id = a.dataset.for;
+      a.classList.toggle('active', id === activeId);
+      const done = !!state.seen[id] && id !== activeId;
+      a.classList.toggle('done', done);
+      const num = a.querySelector('.num');
+      if (num) num.textContent = done ? '✓' : String(secs.findIndex(function (s) { return s.id === id; }) + 1);
+    });
+    const total = secs.length, n = Object.keys(state.seen).length;
+    document.getElementById('side-read').textContent = 'อ่านแล้ว ' + Math.min(n, total) + '/' + total + ' ส่วน';
+    document.getElementById('side-read-bar').style.width = Math.round(Math.min(n, total) / total * 100) + '%';
+  }
+
+  function onScroll() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    document.getElementById('topbar-fill').style.width = (max > 0 ? window.scrollY / max * 100 : 0) + '%';
+    let active = secs[0] && secs[0].id;
+    const line = window.innerHeight * 0.35;
+    secs.forEach(function (s) {
+      const r = s.getBoundingClientRect();
+      if (r.top <= line) active = s.id;
+      if (r.bottom < window.innerHeight * 0.6 || (r.top <= line && r.bottom > 0 && r.top < 0)) {
+        if (r.bottom < window.innerHeight * 0.6) state.seen[s.id] = 1;
+      }
+    });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4 && secs.length) {
+      state.seen[secs[secs.length - 1].id] = 1;
+    }
+    save(state); paintNav(active);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+
+  document.getElementById('menu-btn').addEventListener('click', function () {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  // ---------- copy buttons ----------
+  document.querySelectorAll('.code').forEach(function (box) {
+    const btn = box.querySelector('.copy'); if (!btn) return;
+    btn.addEventListener('click', function () {
+      const txt = box.querySelector('pre').innerText;
+      function ok() { btn.textContent = 'คัดลอกแล้ว ✓'; btn.classList.add('ok'); setTimeout(function () { btn.textContent = 'คัดลอก'; btn.classList.remove('ok'); }, 1400); }
+      if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(txt).then(ok, fallback); } else { fallback(); }
+      function fallback() {
+        const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); ok(); } catch (e) { btn.textContent = 'คัดลอกไม่ได้'; }
+        t.remove();
+      }
+    });
+  });
+
+  // ---------- quiz ----------
+  let right = 0, answered = 0;
+  const quizzes = document.querySelectorAll('.quiz');
+  quizzes.forEach(function (q) {
+    q.querySelectorAll('.opt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const ok = b.dataset.ok === '1';
+        q.querySelectorAll('.opt').forEach(function (o) {
+          o.disabled = true;
+          if (o.dataset.ok === '1') o.classList.add('ok');
+        });
+        if (!ok) b.classList.add('bad');
+        const why = q.querySelector('.why');
+        why.textContent = (ok ? '✅ ถูกต้อง — ' : '❌ ยังไม่ใช่ — ') + (b.dataset.why || '');
+        const correct = q.querySelector('.opt[data-ok="1"]');
+        if (!ok && correct && correct.dataset.why) why.textContent += '  ➜ คำตอบที่ถูก: ' + correct.dataset.why;
+        why.classList.add('show');
+        answered++; if (ok) right++;
+        const sc = document.getElementById('quiz-score');
+        if (sc) sc.textContent = 'คะแนน ' + right + '/' + quizzes.length + (answered === quizzes.length ? (right === quizzes.length ? ' 🎉 เต็ม!' : ' — ลองอ่านข้อที่พลาดอีกรอบนะคะ') : '');
+      });
+    });
+  });
+
+  // ---------- checklist ----------
+  const boxes = document.querySelectorAll('.chk input[data-key]');
+  function paintChk() {
+    const n = Array.from(boxes).filter(function (b) { return b.checked; }).length;
+    const out = document.getElementById('chk-count');
+    if (out) out.textContent = n + '/' + boxes.length;
+    const bar = document.getElementById('chk-bar'); if (bar) bar.style.width = (boxes.length ? n / boxes.length * 100 : 0) + '%';
+  }
+  boxes.forEach(function (b) {
+    b.checked = !!state.chk[b.dataset.key];
+    b.addEventListener('change', function () { state.chk[b.dataset.key] = b.checked ? 1 : 0; save(state); paintChk(); });
+  });
+  paintChk();
+
+  onScroll();
+})();
+
+/* Lab: playground แก้โค้ด HTML/CSS/JS แล้วดูผลใน iframe
+ * data-mode="locator" : ไม่รันสคริปต์ของหน้า แต่ทดสอบ CSS/XPath ได้ (iframe allow-same-origin)
+ * data-mode="run"     : รันสคริปต์ได้ (iframe allow-scripts, แยก origin) + ปุ่มเปลี่ยนความกว้างจอ */
+(function () {
+  'use strict';
+  function decode(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  document.querySelectorAll('.lab[data-src]').forEach(function (lab) {
+    const original = decode(lab.dataset.src);
+    const area = lab.querySelector('.lab-area');
+    const frame = lab.querySelector('.lab-frame');
+    const res = lab.querySelector('.lab-res');
+    const query = lab.querySelector('.lab-query');
+    const mode = lab.querySelector('.lab-mode');
+    const isLocator = lab.dataset.mode === 'locator';
+
+    function render() {
+      frame.dataset.ready = '0';
+      frame.srcdoc = area.value;
+    }
+    frame.addEventListener('load', function () { frame.dataset.ready = '1'; });
+
+    lab.querySelector('.lab-run').addEventListener('click', render);
+    lab.querySelector('.lab-reset').addEventListener('click', function () { area.value = original; render(); });
+
+    lab.querySelectorAll('[data-vp]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        lab.querySelectorAll('[data-vp]').forEach(function (x) { x.classList.toggle('on', x === b); });
+        frame.style.width = b.dataset.vp === 'full' ? '100%' : b.dataset.vp + 'px';
+      });
+    });
+
+    function show(text, pre) {
+      res.textContent = '';
+      const d = document.createElement('div');
+      d.textContent = text;
+      if (pre) { const p = document.createElement('pre'); p.textContent = pre; d.appendChild(p); }
+      res.appendChild(d);
+    }
+
+    function clearHighlights(doc) {
+      doc.querySelectorAll('[data-lab-hl]').forEach(function (el) {
+        el.style.outline = el.getAttribute('data-lab-old') || '';
+        el.style.outlineOffset = '';
+        el.removeAttribute('data-lab-hl');
+        el.removeAttribute('data-lab-old');
+      });
+    }
+
+    function test() {
+      const doc = frame.contentDocument;
+      if (!doc || frame.dataset.ready !== '1') { show('ตัวอย่างยังโหลดไม่เสร็จ รอสักครู่แล้วกดทดสอบอีกครั้ง'); return; }
+      clearHighlights(doc);
+      const q = query.value.trim();
+      if (!q) { show('ยังไม่ได้พิมพ์ selector'); return; }
+      let nodes = [];
+      try {
+        if (mode.value === 'css') {
+          nodes = Array.from(doc.querySelectorAll(q));
+        } else {
+          const snap = doc.evaluate(q, doc, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
+          for (let i = 0; i < snap.snapshotLength; i++) nodes.push(snap.snapshotItem(i));
+        }
+      } catch (err) { show('❌ selector ไม่ถูกต้อง: ' + err.message); return; }
+
+      const els = nodes.filter(function (n) { return n.nodeType === 1; });
+      const preview = els.slice(0, 3).map(function (el) {
+        const s = el.outerHTML.replace(/\s+/g, ' ');
+        return s.length > 170 ? s.slice(0, 170) + '…' : s;
+      }).join('\n');
+      els.forEach(function (el) {
+        el.setAttribute('data-lab-hl', '1');
+        el.setAttribute('data-lab-old', el.style.outline || '');
+        el.style.outline = '3px solid #e11d48';
+        el.style.outlineOffset = '2px';
+      });
+      let verdict;
+      if (nodes.length === 0) verdict = '❌ ไม่พบ element (0 ตัว): locator นี้จะหาไม่เจอ';
+      else if (nodes.length === 1) {
+        const el = els[0];
+        const hidden = el && (el.hidden || el.getClientRects().length === 0);
+        verdict = '✅ พบ 1 element (unique)' + (hidden ? ' แต่ element นี้ไม่แสดงผล (มีใน DOM แต่ผู้ใช้มองไม่เห็น)' : '');
+      } else verdict = '⚠️ พบ ' + nodes.length + ' elements: ถ้าเป็น Playwright locator จะฟ้อง strict mode violation';
+      show(verdict, preview);
+    }
+
+    if (isLocator) {
+      lab.querySelector('.lab-test').addEventListener('click', test);
+      query.addEventListener('keydown', function (e) { if (e.key === 'Enter') test(); });
+      const chips = lab.querySelector('.chips');
+      let examples = [];
+      try { examples = JSON.parse(lab.dataset.chips || '[]'); } catch (e) { examples = []; }
+      examples.forEach(function (ex) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = (ex[0] === 'xpath' ? 'xp ' : 'css ') + ex[1];
+        b.addEventListener('click', function () { mode.value = ex[0]; query.value = ex[1]; test(); });
+        chips.appendChild(b);
+      });
+    }
+
+    area.value = original;
+    render();
+  });
+})();
+
+</script>
+</body>
+</html>

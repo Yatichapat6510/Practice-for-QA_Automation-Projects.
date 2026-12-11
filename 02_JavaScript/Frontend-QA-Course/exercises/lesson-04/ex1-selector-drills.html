@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Run #482 | Report</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 16px; color: #1e293b; }
+    .summary { display: flex; gap: 10px; margin-bottom: 12px; }
+    .stat { border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 12px; }
+    .stat .value { font-weight: 700; margin-left: 6px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #e2e8f0; padding: 4px 8px; text-align: left; }
+    .badge { border-radius: 99px; padding: 0 8px; font-size: 12px; }
+    .badge--pass { background: #dcfce7; } .badge--fail { background: #fee2e2; } .badge--skipped { background: #f1f5f9; }
+    tr.flaky td:first-child::after { content: " ⚠"; }
+    .filters { margin-top: 12px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Test Run #482</h1>
+
+  <section class="summary" data-testid="summary">
+    <div class="stat stat--pass" data-status="pass"><span class="label">Pass</span><span class="value">4</span></div>
+    <div class="stat stat--fail" data-status="fail"><span class="label">Fail</span><span class="value">3</span></div>
+    <div class="stat stat--skipped" data-status="skipped"><span class="label">Skipped</span><span class="value">1</span></div>
+  </section>
+
+  <table class="results" data-testid="results">
+    <thead>
+      <tr><th>ID</th><th>Test</th><th>Module</th><th>Status</th><th>Duration</th><th></th></tr>
+    </thead>
+    <tbody>
+      <tr data-status="pass" data-module="auth"><td>TC-001</td><td>Login with valid user</td><td>auth</td><td><span class="badge badge--pass">pass</span></td><td>1.2s</td><td><button class="btn" data-action="view">ดู</button></td></tr>
+      <tr data-status="fail" data-module="auth"><td>TC-002</td><td>Login with locked user</td><td>auth</td><td><span class="badge badge--fail">fail</span></td><td>0.9s</td><td><button class="btn" data-action="view">ดู</button></td></tr>
+      <tr data-status="pass" data-module="cart"><td>TC-003</td><td>Add item to cart</td><td>cart</td><td><span class="badge badge--pass">pass</span></td><td>2.1s</td><td><button class="btn" data-action="view">ดู</button></td></tr>
+      <tr data-status="fail" data-module="checkout"><td>TC-004</td><td>Checkout with empty postcode</td><td>checkout</td><td><span class="badge badge--fail">fail</span></td><td>3.4s</td><td><button class="btn" data-action="view">ดู</button></td></tr>
+      <tr data-status="pass" data-module="checkout" class="flaky" data-retries="2"><td>TC-005</td><td>Checkout success</td><td>checkout</td><td><span class="badge badge--pass">pass</span></td><td>5.8s</td><td><button class="btn" data-action="view">ดู</button></td></tr>
+      <tr data-status="skipped" data-module="cart"><td>TC-006</td><td>Apply coupon</td><td>cart</td><td><span class="badge badge--skipped">skipped</span></td><td>0s</td><td><button class="btn" data-action="view">ดู</button></td></tr>
+      <tr data-status="fail" data-module="checkout"><td>TC-007</td><td>Checkout with invalid card</td><td>checkout</td><td><span class="badge badge--fail">fail</span></td><td>2.7s</td><td><button class="btn" data-action="view">ดู</button></td></tr>
+      <tr data-status="pass" data-module="auth"><td>TC-008</td><td>Logout</td><td>auth</td><td><span class="badge badge--pass">pass</span></td><td>0.6s</td><td><button class="btn" data-action="view">ดู</button></td></tr>
+    </tbody>
+  </table>
+
+  <aside class="filters">
+    <fieldset>
+      <legend>สถานะ</legend>
+      <label><input type="checkbox" name="status" value="pass" checked> pass</label>
+      <label><input type="checkbox" name="status" value="fail" checked> fail</label>
+      <label><input type="checkbox" name="status" value="skipped"> skipped</label>
+    </fieldset>
+    <label for="q">ค้นหา</label>
+    <input type="search" id="q" placeholder="ค้นหา test">
+    <button class="btn btn--primary" disabled>Export</button>
+  </aside>
+</main>
+</body>
+</html>

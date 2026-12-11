@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 9 · fetch, Async UI State & Timers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1117; --surface:#161b27; --surface2:#1d2433; --border:#2a3347;
+  --text:#e6e9f0; --muted:#8b95a9;
+  --gold:#e8b84b; --teal:#2dd4aa; --blue:#4b91f7; --red:#f06b6b; --purple:#9b72f7;
+  --font-th:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif;
+  --font-serif:'Fraunces',Georgia,serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-th);font-size:16px;line-height:1.75}
+a{color:var(--blue)}
+code{font-family:var(--font-mono);font-size:.88em;background:var(--surface2);border:1px solid var(--border);padding:1px 6px;border-radius:5px;color:var(--teal)}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:13.5px}
+
+#topbar{position:fixed;top:0;left:0;right:0;height:3px;background:transparent;z-index:50}
+#topbar-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--teal));transition:width .1s}
+
+#sidebar{position:fixed;top:0;left:0;bottom:0;width:272px;background:var(--surface);border-right:1px solid var(--border);padding:22px 16px;overflow:auto;z-index:40}
+#sidebar .brand{font-family:var(--font-serif);font-size:19px;color:var(--gold);line-height:1.3;margin-bottom:4px}
+#sidebar .sub{font-size:12.5px;color:var(--muted);margin-bottom:18px}
+#toc{list-style:none;margin:0;padding:0}
+#toc a{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--muted);padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.45;border:1px solid transparent}
+#toc a:hover{background:var(--surface2);color:var(--text)}
+#toc a.active{background:var(--surface2);color:var(--text);border-color:var(--border)}
+#toc .num{flex:0 0 22px;height:22px;border-radius:50%;border:1.5px solid var(--border);font-size:11.5px;display:grid;place-items:center;font-family:var(--font-mono);margin-top:1px}
+#toc a.active .num{border-color:var(--gold);color:var(--gold)}
+#toc a.done .num{background:var(--teal);border-color:var(--teal);color:#06231b;font-weight:700}
+.side-progress{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted)}
+.bar{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+#menu-btn{display:none;position:fixed;top:12px;right:12px;z-index:60;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+
+main{margin-left:272px;padding:0 40px 80px}
+.wrap{max-width:860px;margin:0 auto}
+.hero{padding:64px 0 24px}
+.eyebrow{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-family:var(--font-serif);font-size:clamp(30px,4.4vw,46px);line-height:1.2;margin:10px 0 14px;font-weight:600}
+.hero p.lead{font-size:18px;color:#c4cad8;max-width:680px;margin:0 0 18px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-size:12.5px;border:1px solid var(--border);background:var(--surface);border-radius:99px;padding:3px 12px;color:var(--muted)}
+.pill b{color:var(--text);font-weight:600}
+
+#stepper{position:sticky;top:0;z-index:30;background:rgba(14,17,23,.92);backdrop-filter:blur(8px);padding:10px 0;margin-bottom:8px;border-bottom:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap}
+#stepper a{font-size:12.5px;text-decoration:none;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:2px 12px;background:var(--surface)}
+#stepper a.active{color:#1a1405;background:var(--gold);border-color:var(--gold);font-weight:600}
+#stepper a.done{color:var(--teal);border-color:var(--teal)}
+
+section.sec{padding:34px 0 8px;border-top:1px solid var(--border);margin-top:26px}
+section.sec:first-of-type{border-top:0;margin-top:0}
+section.sec>h2{font-family:var(--font-serif);font-size:28px;line-height:1.3;margin:0 0 6px;font-weight:600}
+section.sec>h2 .n{font-family:var(--font-mono);font-size:14px;color:var(--gold);margin-right:10px;vertical-align:middle}
+h3{font-size:19px;margin:28px 0 6px;color:#fff}
+p{margin:10px 0}
+ul,ol{padding-left:22px}
+li{margin:4px 0}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin:16px 0}
+.note{border-left:4px solid var(--blue);background:rgba(75,145,247,.08);border-radius:0 12px 12px 0;padding:12px 18px;margin:16px 0}
+.note.qa{border-color:var(--teal);background:rgba(45,212,170,.08)}
+.note.warn{border-color:var(--gold);background:rgba(232,184,75,.08)}
+.note.bad{border-color:var(--red);background:rgba(240,107,107,.08)}
+.note.ex{border-color:var(--purple);background:rgba(155,114,247,.09)}
+.note>b:first-child{display:block;margin-bottom:2px}
+.note.qa>b:first-child{color:var(--teal)} .note.warn>b:first-child{color:var(--gold)} .note.bad>b:first-child{color:var(--red)} .note.ex>b:first-child{color:var(--purple)} .note>b:first-child{color:var(--blue)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface2);color:var(--gold);font-weight:600;white-space:nowrap}
+td{background:var(--surface)}
+td code,th code{white-space:nowrap}
+.tag{display:inline-block;font-size:11.5px;border-radius:99px;padding:0 9px;border:1px solid var(--border);margin-right:4px;font-family:var(--font-mono)}
+.tag.g{color:var(--teal);border-color:var(--teal)} .tag.y{color:var(--gold);border-color:var(--gold)} .tag.r{color:var(--red);border-color:var(--red)} .tag.b{color:var(--blue);border-color:var(--blue)} .tag.p{color:var(--purple);border-color:var(--purple)}
+
+details{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin:12px 0;overflow:hidden}
+details>summary{cursor:pointer;padding:12px 18px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:'▸';color:var(--gold);transition:transform .15s;font-size:13px}
+details[open]>summary::before{transform:rotate(90deg)}
+details>.inner{padding:2px 20px 16px;border-top:1px solid var(--border)}
+details>summary:hover{background:var(--surface2)}
+
+.code{background:#0a0d14;border:1px solid var(--border);border-radius:12px;margin:14px 0;overflow:hidden}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:var(--surface2);border-bottom:1px solid var(--border);font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.copy{font:inherit;font-size:12px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:2px 10px;cursor:pointer}
+.copy:hover{border-color:var(--gold);color:var(--gold)} .copy.ok{border-color:var(--teal);color:var(--teal)}
+.code pre{margin:0;padding:14px 16px;overflow:auto;line-height:1.6;color:#d6dbe6;max-height:560px}
+
+.quiz{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin:16px 0}
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:9px 14px;margin:6px 0;cursor:pointer}
+.quiz .opt:hover:not(:disabled){border-color:var(--blue)}
+.quiz .opt.ok{border-color:var(--teal);background:rgba(45,212,170,.14)}
+.quiz .opt.bad{border-color:var(--red);background:rgba(240,107,107,.14)}
+.quiz .opt:disabled{cursor:default;color:var(--text);opacity:1}
+.quiz .why{display:none;margin-top:8px;font-size:14.5px;color:#c4cad8;padding:8px 12px;border-radius:8px;background:var(--bg)}
+.quiz .why.show{display:block}
+#quiz-score{font-family:var(--font-mono);color:var(--gold);margin:8px 0}
+
+.chk{display:flex;gap:12px;align-items:flex-start;padding:8px 12px;border:1px solid var(--border);background:var(--surface);border-radius:10px;margin:8px 0;cursor:pointer}
+.chk input{margin-top:6px;accent-color:var(--teal);width:16px;height:16px}
+.chk:has(input:checked){border-color:var(--teal);background:rgba(45,212,170,.08)}
+
+.timeline{position:relative;margin:20px 0 6px;padding-left:26px;border-left:2px solid var(--border)}
+.phase{position:relative;margin-bottom:22px}
+.phase::before{content:'';position:absolute;left:-35px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--gold)}
+.phase.p2::before{border-color:var(--teal)} .phase.p3::before{border-color:var(--blue)} .phase.p4::before{border-color:var(--purple)}
+.phase h3{margin:0 0 2px}
+.phase .when{font-family:var(--font-mono);font-size:12.5px;color:var(--muted)}
+
+.foot{display:flex;justify-content:space-between;gap:14px;margin-top:56px;padding-top:22px;border-top:1px solid var(--border)}
+.foot a{flex:1;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px}
+.foot a:hover{border-color:var(--gold)} .foot small{display:block;color:var(--muted);font-size:12px}
+.foot a.next{text-align:right}
+.foot span.ghost{flex:1}
+
+/* locator lab */
+.lab{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin:16px 0}
+.lab textarea{width:100%;height:300px;background:#0a0d14;color:#d6dbe6;border:1px solid var(--border);border-radius:10px;padding:10px;font-family:var(--font-mono);font-size:12.5px;line-height:1.55;resize:vertical}
+.lab iframe{width:100%;height:300px;border:1px solid var(--border);border-radius:10px;background:#fff}
+.lab .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.lab select,.lab input[type=text]{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-family:var(--font-mono);font-size:13px}
+.lab input[type=text]{flex:1;min-width:220px}
+.lab button{font:inherit;font-size:13.5px;background:var(--gold);color:#1a1405;border:0;border-radius:8px;padding:7px 16px;font-weight:600;cursor:pointer}
+.lab button.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-weight:400}
+.lab .res{font-size:14px;margin-top:6px}
+.lab .res pre{margin:6px 0 0;background:#0a0d14;border:1px solid var(--border);border-radius:8px;padding:8px 10px;white-space:pre-wrap;font-size:12px;max-height:150px;overflow:auto;font-family:var(--font-mono);color:#d6dbe6}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{font-family:var(--font-mono);font-size:12px;background:var(--surface2);color:var(--teal);border:1px solid var(--border);border-radius:99px;padding:2px 10px;font-weight:400}
+.chips button:hover{border-color:var(--teal)}
+
+@media(max-width:900px){
+  #sidebar{transform:translateX(-100%);transition:transform .2s}
+  #sidebar.open{transform:none}
+  main{margin-left:0;padding:0 18px 60px}
+  #menu-btn{display:block}
+}
+@media print{#sidebar,#topbar,#stepper,#menu-btn{display:none}main{margin:0}}
+.grid2>*,.grid3>*{min-width:0}
+.wrap{min-width:0}
+main{min-width:0}
+.tag{white-space:nowrap}
+/* lab: run mode (stacked) */
+.lab[data-mode="run"] .lab-area{height:240px}
+.lab .frame-wrap{overflow-x:auto;border-radius:10px}
+.lab[data-mode="run"] .lab-frame{height:460px;width:100%;display:block;margin:0 auto;transition:width .2s}
+.lab .vp{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.lab .vp button{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-weight:400;padding:4px 12px}
+.lab .vp button.on{border-color:var(--gold);color:var(--gold)}
+.lab .lab-title{font-family:var(--font-mono);font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.lab .lab-title b{color:var(--gold);font-weight:500}
+
+</style>
+</head>
+<body data-page="lesson09">
+<div id="topbar"><div id="topbar-fill"></div></div>
+<button id="menu-btn" type="button" aria-label="เปิดเมนูสารบัญ">☰ สารบัญ</button>
+
+<aside id="sidebar" aria-label="สารบัญ">
+  <div class="brand">Lesson 9<br>fetch, Async UI State &amp; Timers</div>
+  <div class="sub">Frontend + QA · HTML / CSS / JS</div>
+  <nav id="toc" aria-label="หัวข้อในหน้านี้"></nav>
+  <div class="side-progress">
+    <div id="side-read">อ่านแล้ว 0/0 ส่วน</div>
+    <div class="bar"><i id="side-read-bar"></i></div>
+  </div>
+</aside>
+
+<main>
+<div class="wrap">
+<header class="hero">
+  <div class="eyebrow">Lesson 9 · JavaScript</div>
+  <h1>fetch, Async UI State &amp; Timers</h1>
+  <p class="lead">Event loop, fetch แบบถูกวิธี, สถานะ loading / success / empty / error, race condition, debounce และการ mock network ในเทสต์</p>
+  <div class="pills"><span class="pill">เวลาแนะนำ <b>~4 ชม.</b></span><span class="pill">แบบฝึกหัด <b>3 ข้อ + โบนัส</b></span><span class="pill">บทที่ <b>9 / 10</b></span></div>
+</header>
+<nav id="stepper" aria-label="ขั้นตอนบทเรียน"></nav>
+<section class="sec" data-title="แนวคิด: Event Loop" data-short="Event loop">
+  <h2>แนวคิด: Event Loop (ต่อจาก Callback/Promise/Async ที่พี่นิวเรียนมาแล้ว)</h2>
+  <p>ไฟล์ <code>Callback , Promise , Async Await.js</code> สอนว่า "async ไม่รอ" บทนี้อธิบายว่า <b>ลำดับ</b> ที่โค้ดทำงานถูกกำหนดอย่างไร ซึ่งเป็นรากของ flaky test เกือบทุกแบบ</p>
+  <div class="code"><div class="code-head"><span>วงจรของ event loop · text</span><button type="button" class="copy">คัดลอก</button></div><pre><code>JavaScript ทำงานทีละอย่าง (single thread) ด้วยวงจรนี้:
+
+  ┌─ Call Stack ─┐   รันโค้ด synchronous ให้จบก่อนเสมอ
+  └──────┬───────┘
+         ▼  stack ว่างแล้ว
+  ┌─ Microtask queue ─┐   Promise.then / await ที่ทำต่อ   -&gt; ทำ "ทั้งหมด" ให้หมดก่อน
+  └──────┬────────────┘
+         ▼
+  ( เบราว์เซอร์อาจวาดหน้าจอตรงนี้ )
+         ▼
+  ┌─ Task queue ─┐   setTimeout, event ของผู้ใช้, ผลของ network   -&gt; หยิบ "ทีละ 1" แล้ววนกลับขึ้นไป
+  └──────────────┘
+
+log('A'); setTimeout(() =&gt; log('B'), 0); Promise.resolve().then(() =&gt; log('C')); log('D');
+ผลลัพธ์:  A  D  C  B     (sync ก่อน -&gt; microtask -&gt; task)</code></pre></div>
+  <ul>
+    <li><code>await</code> ในฟังก์ชัน async = "ส่วนที่เหลือของฟังก์ชันไปต่อคิว microtask" โค้ดก่อน await แรกยังทำงานทันที</li>
+    <li>ระหว่างรอ network หน้าเว็บยังตอบสนอง (คลิก/พิมพ์ได้) นี่คือเหตุที่ผู้ใช้กดปุ่มซ้ำ หรือเปลี่ยนตัวเลือกระหว่างโหลดได้</li>
+    <li>เบราว์เซอร์วาดหน้าจอระหว่าง task ไม่ใช่ระหว่างบรรทัดโค้ด: ถ้าโค้ด sync ทำงานนาน หน้าจะค้าง</li>
+  </ul>
+</section>
+
+<section class="sec" data-title="fetch แบบถูกวิธี" data-short="fetch">
+  <h2>fetch แบบถูกวิธี</h2>
+  <div class="code"><div class="code-head"><span>fetch, error handling และ Promise combinators · js</span><button type="button" class="copy">คัดลอก</button></div><pre><code>// fetch แบบครบ: ตรวจ status, timeout, ยกเลิกได้, แปลง error ให้อ่านรู้เรื่อง
+async function getJson(url, { signal } = {}) {
+  let response;
+  try {
+    response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+      signal: signal ?? AbortSignal.timeout(8000),      // ไม่รอนานเกิน 8 วินาที
+    });
+  } catch (err) {
+    if (err.name === 'AbortError' || err.name === 'TimeoutError') throw err;  // ถูกยกเลิก/หมดเวลา
+    throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้');      // fetch reject เฉพาะปัญหาเครือข่าย (เช่น ออฟไลน์, CORS)
+  }
+  if (!response.ok) {                                     // 404/500 ไม่ทำให้ fetch reject ต้องตรวจเอง
+    throw new Error(`HTTP ${response.status}`);
+  }
+  return response.json();
+}
+
+// POST ข้อมูลเป็น JSON
+await fetch('https://jsonplaceholder.typicode.com/posts', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ title: 'bug report', userId: 1 }),
+});
+
+// รอหลายอย่างพร้อมกัน
+const [users, posts] = await Promise.all([getJson('/users'), getJson('/posts')]);   // ตัวใดล้ม = ล้มทั้งหมด
+const results = await Promise.allSettled([getJson('/a'), getJson('/b')]);            // ได้ผลทุกตัว สำเร็จหรือไม่ก็ตาม</code></pre></div>
+  <table>
+    <tr><th>สถานการณ์</th><th><code>fetch</code> ทำอะไร</th><th>โค้ดต้องทำ</th></tr>
+    <tr><td>200 OK</td><td>resolve</td><td><code>await response.json()</code></td></tr>
+    <tr><td>404 / 500</td><td><b>resolve</b> (ไม่ใช่ reject!)</td><td>ตรวจ <code>response.ok</code> แล้ว throw เอง</td></tr>
+    <tr><td>ออฟไลน์ / DNS / CORS ไม่ผ่าน</td><td>reject ด้วย <code>TypeError</code></td><td>catch แล้วแสดงข้อความที่ผู้ใช้เข้าใจ</td></tr>
+    <tr><td>ถูกยกเลิก / หมดเวลา</td><td>reject ด้วย <code>AbortError</code> / <code>TimeoutError</code></td><td>แยกจาก error จริง (การยกเลิกไม่ใช่ความผิดพลาด)</td></tr>
+  </table>
+  <div class="note qa"><b>CORS: ทำไม Postman ผ่าน แต่หน้าเว็บพัง</b>CORS เป็นกฎที่<b>เบราว์เซอร์</b>บังคับ เซิร์ฟเวอร์ต้องตอบ header อนุญาต origin ของหน้าเว็บ Postman/Newman ไม่ใช่เบราว์เซอร์จึงไม่ถูกบังคับ ถ้า API ผ่านใน Postman แต่ Console ของหน้าเว็บขึ้น CORS error ให้รายงานไปที่ฝั่ง API (header) ไม่ใช่ฝั่งหน้าเว็บ</div>
+</section>
+
+<section class="sec" data-title="Async UI State และ Race Condition" data-short="UI State">
+  <h2>Async UI State และ Race Condition</h2>
+  <p>ทุกส่วนที่โหลดข้อมูลต้องมีอย่างน้อย 5 สถานะ และควรคุมด้วย <b>ตัวแปร state ตัวเดียว</b> ที่สะท้อนออกมาเป็น attribute (ตัวอย่างใช้ <code>data-state</code> + <code>aria-busy</code>)</p>
+  <table>
+    <tr><th>state</th><th>ผู้ใช้เห็น</th><th>คำถามที่ QA ต้องถาม</th></tr>
+    <tr><td>idle</td><td>คำแนะนำว่าต้องทำอะไร</td><td>หน้าแรกก่อนโหลดดูโล่งหรือสับสนไหม</td></tr>
+    <tr><td>loading</td><td>spinner/skeleton, ปุ่มที่ทำซ้ำได้ถูกกันไว้</td><td>กดซ้ำได้ไหม, โหลดนานเกินไปมี timeout ไหม</td></tr>
+    <tr><td>success</td><td>ข้อมูล</td><td>ข้อมูลตรงกับ request ล่าสุดไหม</td></tr>
+    <tr><td>empty</td><td>ข้อความว่าไม่มีข้อมูล (ไม่ใช่จอว่างเปล่า)</td><td>แยกได้ไหมระหว่าง "ไม่มีข้อมูล" กับ "โหลดไม่สำเร็จ"</td></tr>
+    <tr><td>error</td><td>ข้อความที่เข้าใจได้ + ปุ่มลองใหม่</td><td>ลองใหม่แล้วกลับมาปกติไหม, ข้อมูลเก่าค้างผิด ๆ ไหม</td></tr>
+  </table>
+  <h3>Race condition</h3>
+  <p>ผู้ใช้คลิก A แล้วรีบคลิก B ถ้า response ของ A มาถึง <b>หลัง</b> B หน้าจะแสดงข้อมูลของ A ใต้หัวข้อ B วิธีแก้: ยกเลิก request เก่าด้วย <code>AbortController</code> หรือจำ id ของ request ล่าสุดแล้วทิ้งผลที่ไม่ใช่ล่าสุด</p>
+  <h3>Timer: debounce และ throttle</h3>
+  <ul>
+    <li><b>debounce</b>: รอให้ "หยุด" ทำก่อนค่อยทำงาน (ช่องค้นหา: พิมพ์จบแล้วค่อยค้น) ตัวอย่างใช้ 300ms และ QA-Test-Tracker ใช้ 250ms</li>
+    <li><b>throttle</b>: ทำได้ไม่เกิน 1 ครั้งต่อช่วงเวลา (scroll, resize)</li>
+  </ul>
+  <div class="note qa"><b>มุมมอง QA</b>ผลของ debounce มาช้ากว่าที่พิมพ์ เทสต์ต้องรอ "ผลลัพธ์" ด้วย web-first assertion ไม่ใช่ <code>waitForTimeout(300)</code> และถ้าต้องควบคุมเวลาจริง ๆ Playwright มี <code>page.clock</code> ให้เลื่อนเวลาได้</div>
+</section>
+
+<section class="sec" data-title="ตัวอย่าง: User Directory + Lab" data-short="ลองเลย">
+  <h2>ตัวอย่างที่รันได้: User Directory (JSONPlaceholder)</h2>
+  <p>ไฟล์ <code>examples/lesson-09-user-directory.html</code> โหลดผู้ใช้และโพสต์จาก JSONPlaceholder, ค้นหาแบบ debounce, คุม state ด้วย <code>data-state</code> และมีตัวเลือกจำลองเครือข่าย (ช้า, สุ่ม, error, ว่าง, ออฟไลน์) ต้องต่ออินเทอร์เน็ตสำหรับโหมด "ปกติ"</p>
+  <div class="lab" data-mode="run" data-src="PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9InRoIj4KPGhlYWQ+CiAgPG1ldGEgY2hhcnNldD0iVVRGLTgiPgogIDxtZXRhIG5hbWU9InZpZXdwb3J0IiBjb250ZW50PSJ3aWR0aD1kZXZpY2Utd2lkdGgsIGluaXRpYWwtc2NhbGU9MS4wIj4KICA8dGl0bGU+VXNlciBEaXJlY3RvcnkgfCDguJrguJfguJfguLXguYggOTwvdGl0bGU+CiAgPHN0eWxlPgogICAgKiB7IGJveC1zaXppbmc6IGJvcmRlci1ib3g7IH0KICAgIGJvZHkgeyBmb250LWZhbWlseTogc3lzdGVtLXVpLCBzYW5zLXNlcmlmOyBtYXJnaW46IDE2cHg7IGNvbG9yOiAjMWUyOTNiOyBsaW5lLWhlaWdodDogMS41OyB9CiAgICAuY29udHJvbHMgeyBkaXNwbGF5OiBmbGV4OyBmbGV4LXdyYXA6IHdyYXA7IGdhcDogOHB4OyBhbGlnbi1pdGVtczogY2VudGVyOyBtYXJnaW4tYm90dG9tOiAxMHB4OyB9CiAgICBpbnB1dCwgc2VsZWN0LCBidXR0b24geyBmb250OiBpbmhlcml0OyBwYWRkaW5nOiA2cHggMTBweDsgYm9yZGVyLXJhZGl1czogNnB4OyBib3JkZXI6IDFweCBzb2xpZCAjOTRhM2I4OyB9CiAgICBidXR0b24geyBiYWNrZ3JvdW5kOiAjZmZmOyBjdXJzb3I6IHBvaW50ZXI7IH0KICAgIC5jb2xzIHsgZGlzcGxheTogZ3JpZDsgZ3JpZC10ZW1wbGF0ZS1jb2x1bW5zOiAxZnI7IGdhcDogMTJweDsgfQogICAgQG1lZGlhIChtaW4td2lkdGg6IDY0MHB4KSB7IC5jb2xzIHsgZ3JpZC10ZW1wbGF0ZS1jb2x1bW5zOiAxZnIgMS40ZnI7IH0gfQogICAgLnBhbmVsIHsgYm9yZGVyOiAxcHggc29saWQgI2NiZDVlMTsgYm9yZGVyLXJhZGl1czogMTBweDsgcGFkZGluZzogMTBweCAxMnB4OyBtaW4taGVpZ2h0OiAxNDBweDsgfQogICAgLnBhbmVsIHVsIHsgbGlzdC1zdHlsZTogbm9uZTsgcGFkZGluZzogMDsgbWFyZ2luOiAwOyB9CiAgICAudXNlciB7IHdpZHRoOiAxMDAlOyB0ZXh0LWFsaWduOiBsZWZ0OyBtYXJnaW46IDNweCAwOyB9CiAgICAudXNlclthcmlhLXByZXNzZWQ9InRydWUiXSB7IGJhY2tncm91bmQ6ICMxZTI5M2I7IGNvbG9yOiAjZmZmOyB9CiAgICAuc3RhdGUtbXNnIHsgY29sb3I6ICM0NzU1Njk7IH0KICAgIFtkYXRhLXN0YXRlPSJlcnJvciJdIC5zdGF0ZS1tc2cgeyBjb2xvcjogI2I5MWMxYzsgfQogICAgLnNwaW5uZXIgeyBkaXNwbGF5OiBpbmxpbmUtYmxvY2s7IHdpZHRoOiAxNHB4OyBoZWlnaHQ6IDE0cHg7IGJvcmRlcjogMnB4IHNvbGlkICMyNTYzZWI7IGJvcmRlci1yaWdodC1jb2xvcjogdHJhbnNwYXJlbnQ7IGJvcmRlci1yYWRpdXM6IDUwJTsgYW5pbWF0aW9uOiBzcGluIC44cyBsaW5lYXIgaW5maW5pdGU7IHZlcnRpY2FsLWFsaWduOiAtMnB4OyB9CiAgICBAa2V5ZnJhbWVzIHNwaW4geyB0byB7IHRyYW5zZm9ybTogcm90YXRlKDM2MGRlZyk7IH0gfQogICAgLmxvZyB7IGZvbnQtZmFtaWx5OiB1aS1tb25vc3BhY2UsIG1vbm9zcGFjZTsgZm9udC1zaXplOiAxMi41cHg7IGJhY2tncm91bmQ6ICNmMWY1Zjk7IHBhZGRpbmc6IDZweCA4cHg7IHdoaXRlLXNwYWNlOiBwcmUtd3JhcDsgbWF4LWhlaWdodDogMTYwcHg7IG92ZXJmbG93OiBhdXRvOyB9CiAgPC9zdHlsZT4KPC9oZWFkPgo8Ym9keT4KICA8aDE+VXNlciBEaXJlY3Rvcnk8L2gxPgoKICA8ZGl2IGNsYXNzPSJjb250cm9scyI+CiAgICA8bGFiZWwgZm9yPSJuZXR3b3JrIj7guIjguLPguKXguK3guIfguYDguITguKPguLfguK3guILguYjguLLguKI8L2xhYmVsPgogICAgPHNlbGVjdCBpZD0ibmV0d29yayIgZGF0YS10ZXN0aWQ9Im5ldHdvcmsiPgogICAgICA8b3B0aW9uIHZhbHVlPSJub3JtYWwiPuC4m+C4geC4leC4tDwvb3B0aW9uPgogICAgICA8b3B0aW9uIHZhbHVlPSJzbG93Ij7guIrguYnguLIgKDIg4Lin4Li04LiZ4Liy4LiX4Li1KTwvb3B0aW9uPgogICAgICA8b3B0aW9uIHZhbHVlPSJyYW5kb20iPuC4iuC5ieC4suC5geC4muC4muC4quC4uOC5iOC4oSAo4LiX4Liz4LmD4Lir4LmJ4LmA4LiB4Li04LiUIHJhY2UpPC9vcHRpb24+CiAgICAgIDxvcHRpb24gdmFsdWU9ImVycm9yIj7guYDguIvguLTguKPguYzguJ/guYDguKfguK3guKPguYwgZXJyb3IgKEhUVFAgNTAwKTwvb3B0aW9uPgogICAgICA8b3B0aW9uIHZhbHVlPSJlbXB0eSI+4LmE4Lih4LmI4Lih4Li14LiC4LmJ4Lit4Lih4Li54LilPC9vcHRpb24+CiAgICAgIDxvcHRpb24gdmFsdWU9Im9mZmxpbmUiPuC4reC4reC4n+C5hOC4peC4meC5jDwvb3B0aW9uPgogICAgPC9zZWxlY3Q+CiAgICA8bGFiZWw+PGlucHV0IHR5cGU9ImNoZWNrYm94IiBpZD0iZ3VhcmQiIGNoZWNrZWQgZGF0YS10ZXN0aWQ9InJhY2UtZ3VhcmQiPiDguJvguYnguK3guIfguIHguLHguJkgcmFjZSDguJTguYnguKfguKIgQWJvcnRDb250cm9sbGVyPC9sYWJlbD4KICAgIDxidXR0b24gdHlwZT0iYnV0dG9uIiBpZD0icmVsb2FkIiBkYXRhLXRlc3RpZD0icmVsb2FkIj7guYLguKvguKXguJTguJzguLnguYnguYPguIrguYk8L2J1dHRvbj4KICA8L2Rpdj4KCiAgPGRpdiBjbGFzcz0iY29udHJvbHMiPgogICAgPGxhYmVsIGZvcj0ic2VhcmNoIj7guITguYnguJnguKvguLLguIrguLfguYjguK08L2xhYmVsPgogICAgPGlucHV0IGlkPSJzZWFyY2giIHR5cGU9InNlYXJjaCIgcGxhY2Vob2xkZXI9IuC4nuC4tOC4oeC4nuC5jOC5geC4peC5ieC4p+C4o+C4rSAzMDBtcyIgZGF0YS10ZXN0aWQ9InNlYXJjaCI+CiAgPC9kaXY+CgogIDxkaXYgY2xhc3M9ImNvbHMiPgogICAgPHNlY3Rpb24gY2xhc3M9InBhbmVsIiBpZD0idXNlcnMtcGFuZWwiIGRhdGEtdGVzdGlkPSJ1c2Vycy1wYW5lbCIgZGF0YS1zdGF0ZT0iaWRsZSIgYXJpYS1idXN5PSJmYWxzZSI+CiAgICAgIDxoMj7guJzguLnguYnguYPguIrguYk8L2gyPgogICAgICA8cCBjbGFzcz0ic3RhdGUtbXNnIiBkYXRhLXRlc3RpZD0idXNlcnMtc3RhdHVzIiByb2xlPSJzdGF0dXMiPjwvcD4KICAgICAgPHVsIGlkPSJ1c2VycyIgZGF0YS10ZXN0aWQ9InVzZXItbGlzdCI+PC91bD4KICAgICAgPGJ1dHRvbiB0eXBlPSJidXR0b24iIGNsYXNzPSJyZXRyeSIgZGF0YS10ZXN0aWQ9InVzZXJzLXJldHJ5IiBoaWRkZW4+4Lil4Lit4LiH4Lit4Li14LiB4LiE4Lij4Lix4LmJ4LiHPC9idXR0b24+CiAgICA8L3NlY3Rpb24+CgogICAgPHNlY3Rpb24gY2xhc3M9InBhbmVsIiBpZD0icG9zdHMtcGFuZWwiIGRhdGEtdGVzdGlkPSJwb3N0cy1wYW5lbCIgZGF0YS1zdGF0ZT0iaWRsZSIgYXJpYS1idXN5PSJmYWxzZSI+CiAgICAgIDxoMj7guYLguJ7guKrguJXguYzguILguK3guIcgPHNwYW4gZGF0YS10ZXN0aWQ9InBvc3RzLW93bmVyIj4tPC9zcGFuPjwvaDI+CiAgICAgIDxwIGNsYXNzPSJzdGF0ZS1tc2ciIGRhdGEtdGVzdGlkPSJwb3N0cy1zdGF0dXMiIHJvbGU9InN0YXR1cyI+4LmA4Lil4Li34Lit4LiB4Lic4Li54LmJ4LmD4LiK4LmJ4LiX4Liy4LiH4LiL4LmJ4Liy4LiiPC9wPgogICAgICA8dWwgaWQ9InBvc3RzIiBkYXRhLXRlc3RpZD0icG9zdC1saXN0Ij48L3VsPgogICAgPC9zZWN0aW9uPgogIDwvZGl2PgoKICA8aDI+RXZlbnQgbG9vcDog4LiX4Liy4Lii4LiB4LmI4Lit4LiZ4LiB4LiUPC9oMj4KICA8YnV0dG9uIHR5cGU9ImJ1dHRvbiIgaWQ9Imxvb3AiIGRhdGEtdGVzdGlkPSJldmVudC1sb29wIj7guKPguLHguJnguYLguITguYnguJTguJXguLHguKfguK3guKLguYjguLLguIc8L2J1dHRvbj4KICA8cCBjbGFzcz0ibG9nIiBpZD0ibG9vcC1sb2ciIGRhdGEtdGVzdGlkPSJsb29wLWxvZyI+bG9nKCdBJyk7IHNldFRpbWVvdXQoKCkgPT4gbG9nKCdCJyksIDApOyBQcm9taXNlLnJlc29sdmUoKS50aGVuKCgpID0+IGxvZygnQycpKTsgbG9nKCdEJyk7PC9wPgoKICA8aDI+TmV0d29yayBsb2c8L2gyPgogIDxwIGNsYXNzPSJsb2ciIGlkPSJuZXQtbG9nIiBkYXRhLXRlc3RpZD0ibmV0LWxvZyI+PC9wPgoKPHNjcmlwdD4KICBjb25zdCBBUEkgPSAnaHR0cHM6Ly9qc29ucGxhY2Vob2xkZXIudHlwaWNvZGUuY29tJzsKICBjb25zdCAkID0gKHNlbCkgPT4gZG9jdW1lbnQucXVlcnlTZWxlY3RvcihzZWwpOwogIGNvbnN0IG5ldExvZyA9ICQoJyNuZXQtbG9nJyk7CiAgY29uc3Qgd2FpdCA9IChtcykgPT4gbmV3IFByb21pc2UoKHJlc29sdmUpID0+IHNldFRpbWVvdXQocmVzb2x2ZSwgbXMpKTsKICBjb25zdCBsb2dOZXQgPSAobXNnKSA9PiB7IG5ldExvZy50ZXh0Q29udGVudCArPSBuZXcgRGF0ZSgpLnRvSVNPU3RyaW5nKCkuc2xpY2UoMTcsIDIzKSArICcgICcgKyBtc2cgKyAnXG4nOyBuZXRMb2cuc2Nyb2xsVG9wID0gbmV0TG9nLnNjcm9sbEhlaWdodDsgfTsKCiAgLy8gLS0tLS0tLS0tLSDguJXguLHguKfguYDguKPguLXguKLguIEgQVBJICjguKvguYjguK0gZmV0Y2ggKyDguIjguLPguKXguK3guIfguKrguKDguLLguJ7guYDguITguKPguLfguK3guILguYjguLLguKIpIC0tLS0tLS0tLS0KICBhc3luYyBmdW5jdGlvbiBhcGkocGF0aCwgeyBzaWduYWwgfSA9IHt9KSB7CiAgICBjb25zdCBtb2RlID0gJCgnI25ldHdvcmsnKS52YWx1ZTsKICAgIGxvZ05ldCgnR0VUICcgKyBwYXRoICsgJyAgWycgKyBtb2RlICsgJ10nKTsKICAgIGlmIChtb2RlID09PSAnc2xvdycpIGF3YWl0IHdhaXQoMjAwMCk7CiAgICBpZiAobW9kZSA9PT0gJ3JhbmRvbScpIGF3YWl0IHdhaXQoMjAwICsgTWF0aC5yYW5kb20oKSAqIDE4MDApOwogICAgaWYgKHNpZ25hbCAmJiBzaWduYWwuYWJvcnRlZCkgdGhyb3cgbmV3IERPTUV4Y2VwdGlvbignQWJvcnRlZCcsICdBYm9ydEVycm9yJyk7CiAgICBpZiAobW9kZSA9PT0gJ29mZmxpbmUnKSB0aHJvdyBuZXcgVHlwZUVycm9yKCdGYWlsZWQgdG8gZmV0Y2gnKTsgICAgICAgICAgIC8vIOC5geC4muC4muC5gOC4lOC4teC4ouC4p+C4geC4seC4miBmZXRjaCDguYDguKHguLfguYjguK3guYDguJnguYfguJXguKvguKXguLjguJQKICAgIGlmIChtb2RlID09PSAnZXJyb3InKSB0aHJvdyBuZXcgRXJyb3IoJ0hUVFAgNTAwJyk7CiAgICBpZiAobW9kZSA9PT0gJ2VtcHR5JykgcmV0dXJuIFtdOwoKICAgIGNvbnN0IHJlc3BvbnNlID0gYXdhaXQgZmV0Y2goQVBJICsgcGF0aCwgeyBzaWduYWwgfSk7CiAgICAvLyBmZXRjaCDguYTguKHguYggdGhyb3cg4LmA4Lih4Li34LmI4Lit4LmE4LiU4LmJIDQwNC81MDAg4LiV4LmJ4Lit4LiH4LiV4Lij4Lin4LiI4LmA4Lit4LiHCiAgICBpZiAoIXJlc3BvbnNlLm9rKSB0aHJvdyBuZXcgRXJyb3IoJ0hUVFAgJyArIHJlc3BvbnNlLnN0YXR1cyk7CiAgICBjb25zdCBkYXRhID0gYXdhaXQgcmVzcG9uc2UuanNvbigpOwogICAgbG9nTmV0KCcyMDAgJyArIHBhdGggKyAnICAoJyArIGRhdGEubGVuZ3RoICsgJyDguKPguLLguKLguIHguLLguKMpJyk7CiAgICByZXR1cm4gZGF0YTsKICB9CgogIC8vIC0tLS0tLS0tLS0gc3RhdGUg4LmA4LiU4Li14Lii4LinIOC4hOC4uOC4oeC4l+C4uOC4geC4reC4ouC5iOC4suC4h+C4l+C4teC5iOC5gOC4q+C5h+C4mSAtLS0tLS0tLS0tCiAgZnVuY3Rpb24gc2V0U3RhdGUocGFuZWwsIHN0YXRlLCBtZXNzYWdlKSB7CiAgICBwYW5lbC5kYXRhc2V0LnN0YXRlID0gc3RhdGU7ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC8vIGlkbGUgfCBsb2FkaW5nIHwgc3VjY2VzcyB8IGVtcHR5IHwgZXJyb3IKICAgIHBhbmVsLnNldEF0dHJpYnV0ZSgnYXJpYS1idXN5JywgU3RyaW5nKHN0YXRlID09PSAnbG9hZGluZycpKTsKICAgIGNvbnN0IG1zZyA9IHBhbmVsLnF1ZXJ5U2VsZWN0b3IoJy5zdGF0ZS1tc2cnKTsKICAgIG1zZy50ZXh0Q29udGVudCA9ICcnOwogICAgaWYgKHN0YXRlID09PSAnbG9hZGluZycpIHsgY29uc3QgcyA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ3NwYW4nKTsgcy5jbGFzc05hbWUgPSAnc3Bpbm5lcic7IG1zZy5hcHBlbmQocywgJyDguIHguLPguKXguLHguIfguYLguKvguKXguJQuLi4nKTsgfQogICAgZWxzZSBtc2cuYXBwZW5kKG1lc3NhZ2UgfHwgJycpOwogICAgY29uc3QgcmV0cnkgPSBwYW5lbC5xdWVyeVNlbGVjdG9yKCcucmV0cnknKTsKICAgIGlmIChyZXRyeSkgcmV0cnkuaGlkZGVuID0gc3RhdGUgIT09ICdlcnJvcic7CiAgfQoKICAvLyAtLS0tLS0tLS0tIOC4nOC4ueC5ieC5g+C4iuC5iSAtLS0tLS0tLS0tCiAgbGV0IGFsbFVzZXJzID0gW107CiAgY29uc3QgdXNlcnNQYW5lbCA9ICQoJyN1c2Vycy1wYW5lbCcpOwogIGFzeW5jIGZ1bmN0aW9uIGxvYWRVc2VycygpIHsKICAgIHNldFN0YXRlKHVzZXJzUGFuZWwsICdsb2FkaW5nJyk7CiAgICAkKCcjdXNlcnMnKS5yZXBsYWNlQ2hpbGRyZW4oKTsKICAgIHRyeSB7CiAgICAgIGFsbFVzZXJzID0gYXdhaXQgYXBpKCcvdXNlcnMnKTsKICAgICAgcmVuZGVyVXNlcnMoKTsKICAgIH0gY2F0Y2ggKGVycikgewogICAgICBzZXRTdGF0ZSh1c2Vyc1BhbmVsLCAnZXJyb3InLCAn4LmC4Lir4Lil4LiU4Lic4Li54LmJ4LmD4LiK4LmJ4LmE4Lih4LmI4Liq4Liz4LmA4Lij4LmH4LiIOiAnICsgZXJyLm1lc3NhZ2UpOwogICAgfQogIH0KCiAgZnVuY3Rpb24gcmVuZGVyVXNlcnMoKSB7CiAgICBjb25zdCBxID0gJCgnI3NlYXJjaCcpLnZhbHVlLnRyaW0oKS50b0xvd2VyQ2FzZSgpOwogICAgY29uc3QgbGlzdCA9IGFsbFVzZXJzLmZpbHRlcigodSkgPT4gdS5uYW1lLnRvTG93ZXJDYXNlKCkuaW5jbHVkZXMocSkpOwogICAgJCgnI3VzZXJzJykucmVwbGFjZUNoaWxkcmVuKC4uLmxpc3QubWFwKCh1KSA9PiB7CiAgICAgIGNvbnN0IGxpID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnbGknKTsKICAgICAgY29uc3QgYiA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2J1dHRvbicpOwogICAgICBiLnR5cGUgPSAnYnV0dG9uJzsgYi5jbGFzc05hbWUgPSAndXNlcic7CiAgICAgIGIuZGF0YXNldC51c2VySWQgPSB1LmlkOyBiLmRhdGFzZXQudGVzdGlkID0gJ3VzZXInOwogICAgICBiLnNldEF0dHJpYnV0ZSgnYXJpYS1wcmVzc2VkJywgJ2ZhbHNlJyk7CiAgICAgIGIudGV4dENvbnRlbnQgPSB1Lm5hbWU7CiAgICAgIGxpLmFwcGVuZChiKTsKICAgICAgcmV0dXJuIGxpOwogICAgfSkpOwogICAgaWYgKGFsbFVzZXJzLmxlbmd0aCA9PT0gMCkgc2V0U3RhdGUodXNlcnNQYW5lbCwgJ2VtcHR5JywgJ+C4ouC4seC4h+C5hOC4oeC5iOC4oeC4teC4nOC4ueC5ieC5g+C4iuC5ieC5g+C4meC4o+C4sOC4muC4micpOwogICAgZWxzZSBpZiAobGlzdC5sZW5ndGggPT09IDApIHNldFN0YXRlKHVzZXJzUGFuZWwsICdlbXB0eScsICfguYTguKHguYjguJ7guJrguJzguLnguYnguYPguIrguYnguJfguLXguYjguIrguLfguYjguK3guKHguLUgIicgKyBxICsgJyInKTsKICAgIGVsc2Ugc2V0U3RhdGUodXNlcnNQYW5lbCwgJ3N1Y2Nlc3MnLCAn4Lie4LiaICcgKyBsaXN0Lmxlbmd0aCArICcg4LiE4LiZJyk7CiAgfQoKICAvLyBkZWJvdW5jZTog4Lij4Lit4LmD4Lir4LmJ4Lir4Lii4Li44LiU4Lie4Li04Lih4Lie4LmM4LiB4LmI4Lit4LiZ4LiE4LmI4Lit4Lii4LiX4Liz4LiH4Liy4LiZCiAgZnVuY3Rpb24gZGVib3VuY2UoZm4sIG1zKSB7CiAgICBsZXQgdGltZXI7CiAgICByZXR1cm4gKC4uLmFyZ3MpID0+IHsgY2xlYXJUaW1lb3V0KHRpbWVyKTsgdGltZXIgPSBzZXRUaW1lb3V0KCgpID0+IGZuKC4uLmFyZ3MpLCBtcyk7IH07CiAgfQogICQoJyNzZWFyY2gnKS5hZGRFdmVudExpc3RlbmVyKCdpbnB1dCcsIGRlYm91bmNlKHJlbmRlclVzZXJzLCAzMDApKTsKCiAgLy8gLS0tLS0tLS0tLSDguYLguJ7guKrguJXguYzguILguK3guIfguJzguLnguYnguYPguIrguYnguJfguLXguYjguYDguKXguLfguK3guIEgKOC4o+C4sOC4p+C4seC4hyByYWNlKSAtLS0tLS0tLS0tCiAgY29uc3QgcG9zdHNQYW5lbCA9ICQoJyNwb3N0cy1wYW5lbCcpOwogIGxldCBjb250cm9sbGVyID0gbnVsbDsKCiAgYXN5bmMgZnVuY3Rpb24gbG9hZFBvc3RzKHVzZXIpIHsKICAgIGlmICgkKCcjZ3VhcmQnKS5jaGVja2VkICYmIGNvbnRyb2xsZXIpIGNvbnRyb2xsZXIuYWJvcnQoKTsgICAvLyDguKLguIHguYDguKXguLTguIEgcmVxdWVzdCDguYDguIHguYjguLLguJfguLXguYjguKLguLHguIfguYTguKHguYjguYDguKrguKPguYfguIgKICAgIGNvbnRyb2xsZXIgPSBuZXcgQWJvcnRDb250cm9sbGVyKCk7CiAgICBjb25zdCB7IHNpZ25hbCB9ID0gY29udHJvbGxlcjsKICAgICQoJ1tkYXRhLXRlc3RpZD0icG9zdHMtb3duZXIiXScpLnRleHRDb250ZW50ID0gdXNlci5uYW1lOwogICAgc2V0U3RhdGUocG9zdHNQYW5lbCwgJ2xvYWRpbmcnKTsKICAgICQoJyNwb3N0cycpLnJlcGxhY2VDaGlsZHJlbigpOwogICAgdHJ5IHsKICAgICAgY29uc3QgcG9zdHMgPSBhd2FpdCBhcGkoJy9wb3N0cz91c2VySWQ9JyArIHVzZXIuaWQsIHsgc2lnbmFsIH0pOwogICAgICBpZiAocG9zdHMubGVuZ3RoID09PSAwKSB7IHNldFN0YXRlKHBvc3RzUGFuZWwsICdlbXB0eScsICfguJzguLnguYnguYPguIrguYnguJnguLXguYnguKLguLHguIfguYTguKHguYjguKHguLXguYLguJ7guKrguJXguYwnKTsgcmV0dXJuOyB9CiAgICAgICQoJyNwb3N0cycpLnJlcGxhY2VDaGlsZHJlbiguLi5wb3N0cy5zbGljZSgwLCA1KS5tYXAoKHApID0+IHsKICAgICAgICBjb25zdCBsaSA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2xpJyk7CiAgICAgICAgbGkuZGF0YXNldC50ZXN0aWQgPSAncG9zdCc7CiAgICAgICAgbGkuZGF0YXNldC51c2VySWQgPSBwLnVzZXJJZDsKICAgICAgICBsaS50ZXh0Q29udGVudCA9ICfigKIgJyArIHAudGl0bGU7CiAgICAgICAgcmV0dXJuIGxpOwogICAgICB9KSk7CiAgICAgIHNldFN0YXRlKHBvc3RzUGFuZWwsICdzdWNjZXNzJywgJ+C5geC4quC4lOC4hyA1IOC5guC4nuC4quC4leC5jOC4peC5iOC4suC4quC4uOC4lOC4guC4reC4hyB1c2VyICcgKyB1c2VyLmlkKTsKICAgIH0gY2F0Y2ggKGVycikgewogICAgICBpZiAoZXJyLm5hbWUgPT09ICdBYm9ydEVycm9yJykgeyBsb2dOZXQoJ+C4ouC4geC5gOC4peC4tOC4gSByZXF1ZXN0IOC4guC4reC4hyB1c2VyICcgKyB1c2VyLmlkKTsgcmV0dXJuOyB9CiAgICAgIHNldFN0YXRlKHBvc3RzUGFuZWwsICdlcnJvcicsICfguYLguKvguKXguJTguYLguJ7guKrguJXguYzguYTguKHguYjguKrguLPguYDguKPguYfguIg6ICcgKyBlcnIubWVzc2FnZSk7CiAgICB9CiAgfQoKICAkKCcjdXNlcnMnKS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsIChlKSA9PiB7CiAgICBjb25zdCBidG4gPSBlLnRhcmdldC5jbG9zZXN0KCdidXR0b25bZGF0YS11c2VyLWlkXScpOwogICAgaWYgKCFidG4pIHJldHVybjsKICAgIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJy51c2VyJykuZm9yRWFjaCgoYikgPT4gYi5zZXRBdHRyaWJ1dGUoJ2FyaWEtcHJlc3NlZCcsIFN0cmluZyhiID09PSBidG4pKSk7CiAgICBsb2FkUG9zdHMoeyBpZDogTnVtYmVyKGJ0bi5kYXRhc2V0LnVzZXJJZCksIG5hbWU6IGJ0bi50ZXh0Q29udGVudCB9KTsKICB9KTsKCiAgJCgnI3JlbG9hZCcpLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgbG9hZFVzZXJzKTsKICAkKCdbZGF0YS10ZXN0aWQ9InVzZXJzLXJldHJ5Il0nKS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsIGxvYWRVc2Vycyk7CgogIC8vIC0tLS0tLS0tLS0gRXZlbnQgbG9vcCAtLS0tLS0tLS0tCiAgJCgnI2xvb3AnKS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsICgpID0+IHsKICAgIGNvbnN0IG91dCA9ICQoJyNsb29wLWxvZycpOwogICAgb3V0LnRleHRDb250ZW50ID0gJyc7CiAgICBjb25zdCBsb2cgPSAobSkgPT4geyBvdXQudGV4dENvbnRlbnQgKz0gbSArICcgJzsgfTsKICAgIGxvZygnQScpOwogICAgc2V0VGltZW91dCgoKSA9PiBsb2coJ0InKSwgMCk7CiAgICBQcm9taXNlLnJlc29sdmUoKS50aGVuKCgpID0+IGxvZygnQycpKTsKICAgIGxvZygnRCcpOwogIH0pOwoKICBsb2FkVXNlcnMoKTsKPC9zY3JpcHQ+CjwvYm9keT4KPC9odG1sPgo=" data-chips="[]"><div class="lab-title">Lab · <b>lesson-09-user-directory.html</b> · รันโค้ดได้จริง แก้แล้วกด "แสดงผลโค้ดนี้"</div><textarea class="lab-area" spellcheck="false" aria-label="โค้ดสำหรับทดลอง"></textarea><div class="row"><button type="button" class="lab-run">แสดงผลโค้ดนี้</button><button type="button" class="lab-reset ghost">คืนค่าตัวอย่างเดิม</button><span class="vp">ความกว้าง: <button type="button" data-vp="360">360</button><button type="button" data-vp="768">768</button><button type="button" data-vp="full" class="on">เต็ม</button></span></div><div class="frame-wrap"><iframe class="lab-frame" title="ผลลัพธ์ของโค้ด" sandbox="allow-scripts allow-forms allow-modals"></iframe></div></div>
+  <div class="note ex"><b>ลองทำ</b>
+    <ol style="margin:4px 0 0">
+      <li>กด "รันโค้ดตัวอย่าง" ในส่วน Event loop หลังจากทายลำดับแล้ว</li>
+      <li>ลองทุกโหมดของ "จำลองเครือข่าย" แล้วกด "โหลดผู้ใช้" ดูว่าแต่ละ state หน้าตาเป็นอย่างไร</li>
+      <li>เลือกโหมด "ช้าแบบสุ่ม" <b>เอาติ๊กป้องกัน race ออก</b> แล้วคลิกผู้ใช้หลายคนรัว ๆ: หัวข้อกับโพสต์ตรงกันไหม (ดู Network log) จากนั้นติ๊กกลับแล้วลองอีกครั้ง</li>
+      <li>เปิดไฟล์ตัวอย่างในแท็บใหม่ ใช้ DevTools → Network → Throttling "Slow 3G" และ "Offline" เทียบกับโหมดจำลอง</li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec" data-title="มุมมอง QA: ควบคุม network ในเทสต์" data-short="มุมมอง QA">
+  <h2>มุมมอง QA: ควบคุม network ในเทสต์</h2>
+  <p>การพึ่ง API จริงทำให้เทสต์ state ที่หายาก (error, empty, ช้า) แทบเป็นไปไม่ได้ และทำให้ flaky เมื่อ API ช้า Playwright ให้ดัก request ด้วย <code>page.route</code> แล้วตอบเอง (โค้ดนี้รันผ่านจริงกับไฟล์ตัวอย่างของบทนี้):</p>
+  <div class="code"><div class="code-head"><span>page.route, fulfill, abort และ waitForResponse · js</span><button type="button" class="copy">คัดลอก</button></div><pre><code>// Playwright: ควบคุม network เพื่อทดสอบทุก state ได้แน่นอน (กับ lesson-09-user-directory.html)
+const USERS = [{ id: 1, name: 'Leanne Graham' }, { id: 2, name: 'Ervin Howell' }];
+
+test('แสดง error และกดลองใหม่ได้', async ({ page }) =&gt; {
+  let calls = 0;
+  await page.route('**/users', (route) =&gt; {
+    calls += 1;
+    return calls === 1
+      ? route.fulfill({ status: 500, body: 'boom' })        // ครั้งแรก: เซิร์ฟเวอร์ล่ม
+      : route.fulfill({ json: USERS });                      // ครั้งที่สอง: ปกติ
+  });
+  await page.goto(EXAMPLE_URL);
+  await expect(page.getByTestId('users-panel')).toHaveAttribute('data-state', 'error');
+  await expect(page.getByTestId('users-status')).toContainText('HTTP 500');
+  await page.getByTestId('users-retry').click();
+  await expect(page.getByTestId('user')).toHaveCount(2);
+});
+
+test('state loading ระหว่างรอ', async ({ page }) =&gt; {
+  await page.route('**/users', async (route) =&gt; {
+    await new Promise((r) =&gt; setTimeout(r, 1000));          // หน่วงให้เห็น loading
+    await route.fulfill({ json: USERS });
+  });
+  await page.goto(EXAMPLE_URL);
+  await expect(page.getByTestId('users-panel')).toHaveAttribute('aria-busy', 'true');
+  await expect(page.getByTestId('users-panel')).toHaveAttribute('data-state', 'success');
+});
+
+test('ออฟไลน์', async ({ page }) =&gt; {
+  await page.route('**/users', (route) =&gt; route.abort('internetdisconnected'));
+  await page.goto(EXAMPLE_URL);
+  await expect(page.getByTestId('users-status')).toContainText('Failed to fetch');
+});
+
+// รอ response จริงแทนการรอเวลา
+const responsePromise = page.waitForResponse((r) =&gt; r.url().includes('/posts?userId=2') &amp;&amp; r.ok());
+await page.getByTestId('user').filter({ hasText: 'Ervin' }).click();
+await responsePromise;</code></pre></div>
+  <table>
+    <tr><th>❌ ทำให้ flaky</th><th>✅ แทนด้วย</th></tr>
+    <tr><td><code>waitForTimeout(2000)</code></td><td><code>expect(...).toHaveAttribute('data-state', 'success')</code></td></tr>
+    <tr><td>พึ่งข้อมูลจริงที่เปลี่ยนได้</td><td><code>route.fulfill({ json: fixture })</code></td></tr>
+    <tr><td>หวังว่า API จะช้าพอจะเห็น loading</td><td>หน่วงใน route handler แล้ว assert <code>aria-busy</code></td></tr>
+    <tr><td>รอ <code>networkidle</code></td><td><code>waitForResponse</code> ของ request ที่ต้องการ</td></tr>
+  </table>
+  <div class="note warn"><b>อย่า mock ทุกอย่าง</b>เทสต์ที่ mock ทั้งหมดพิสูจน์แค่ว่าหน้าเว็บรับมือกับข้อมูลที่เรา "คิดว่า" API จะส่ง ควรมีเทสต์ส่วนน้อยที่วิ่งกับ API จริง และมี API test (Postman/Newman) ตรวจ contract แยกอีกชั้น</div>
+</section>
+
+<section class="sec" data-title="เช็กความเข้าใจ (Quiz)" data-short="Quiz">
+  <h2>เช็กความเข้าใจ (Quiz)</h2>
+  <div id="quiz-score">คะแนน 0/6</div>
+
+  <div class="quiz"><p class="q">1) <code>log('A'); setTimeout(() =&gt; log('B'), 0); Promise.resolve().then(() =&gt; log('C')); log('D');</code> ผลคือ?</p>
+    <button type="button" class="opt" data-ok="0" data-why="setTimeout 0 ไม่ได้ทำงานทันที">A B C D</button>
+    <button type="button" class="opt" data-ok="1" data-why="sync (A, D) ก่อน → microtask (C) → task (B)">A D C B</button>
+    <button type="button" class="opt" data-ok="0" data-why="microtask ทำก่อน task เสมอ">A D B C</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">2) API ตอบ HTTP 500 แล้ว <code>await fetch(url)</code> จะ...</p>
+    <button type="button" class="opt" data-ok="0" data-why="fetch reject เฉพาะปัญหาเครือข่าย">reject ด้วย error</button>
+    <button type="button" class="opt" data-ok="1" data-why="fetch resolve เป็น Response ที่ ok = false ต้องตรวจ response.ok เอง (บั๊กที่ Dev ลืมบ่อย: หน้าแสดง success ทั้งที่ API ล้ม)">resolve เป็น Response ที่ <code>ok === false</code></button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">3) <code>Promise.all</code> 3 request แล้ว 1 ตัวล้ม ผลคือ?</p>
+    <button type="button" class="opt" data-ok="1" data-why="Promise.all reject ทันทีที่ตัวใดตัวหนึ่ง reject ถ้าอยากได้ผลของทุกตัวใช้ Promise.allSettled">ทั้งก้อน reject (ใช้ allSettled ถ้าอยากได้ผลทุกตัว)</button>
+    <button type="button" class="opt" data-ok="0" data-why="all ไม่ข้ามตัวที่ล้ม">ได้ผล 2 ตัวที่สำเร็จ</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">4) API ใช้ได้ใน Postman แต่หน้าเว็บขึ้น CORS error สาเหตุน่าจะอยู่ที่ไหน?</p>
+    <button type="button" class="opt" data-ok="0" data-why="Postman ไม่ถูกบังคับ CORS จึงไม่ได้พิสูจน์ว่า header ถูก">Postman ผิด</button>
+    <button type="button" class="opt" data-ok="1" data-why="CORS บังคับโดยเบราว์เซอร์ เซิร์ฟเวอร์ต้องส่ง header อนุญาต origin ของหน้าเว็บ">header ฝั่ง API ไม่อนุญาต origin ของหน้าเว็บ</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">5) คลิกผู้ใช้ A แล้ว B เร็ว ๆ หน้าแสดงชื่อ B แต่โพสต์เป็นของ A เรียกว่าอะไร และแก้อย่างไร?</p>
+    <button type="button" class="opt" data-ok="1" data-why="race condition: response ของ A มาทีหลัง แก้ด้วย AbortController หรือทิ้งผลที่ไม่ใช่ request ล่าสุด">race condition; ยกเลิก request เก่าด้วย AbortController</button>
+    <button type="button" class="opt" data-ok="0" data-why="ไม่ใช่เรื่อง cache">cache ผิด; ล้าง cache</button>
+    <button type="button" class="opt" data-ok="0" data-why="ไม่ใช่ CORS">CORS; แก้ header</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">6) ทดสอบหน้า "ไม่มีข้อมูล" ให้เสถียรที่สุดทำอย่างไร?</p>
+    <button type="button" class="opt" data-ok="0" data-why="ข้อมูลจริงเปลี่ยนได้และกระทบระบบอื่น">ลบข้อมูลจริงในฐานข้อมูลก่อนรัน</button>
+    <button type="button" class="opt" data-ok="1" data-why="ควบคุม response ได้แน่นอนทุกครั้ง">ใช้ <code>page.route</code> ตอบ <code>[]</code></button>
+    <button type="button" class="opt" data-ok="0" data-why="เดาเวลาไม่ช่วยให้ได้ข้อมูลว่าง">รอจน API ว่างเอง</button>
+    <div class="why"></div></div>
+</section>
+
+<section class="sec" data-title="แบบฝึกหัด (ส่งให้รีวิว)" data-short="แบบฝึกหัด">
+  <h2>แบบฝึกหัด</h2>
+  <div class="note warn"><b>กติกา</b>ยังไม่เฉลยจนกว่าจะส่งงาน เก็บงานที่ <code>Frontend-QA-Course/exercises/lesson-09/</code></div>
+
+  <details open><summary>แบบฝึกหัด 1: Posts Viewer — <code>ex1-starter.html</code></summary><div class="inner">
+    <p>คัดลอกเป็น <code>ex1-posts.html</code> แล้วทำให้ครบ:</p>
+    <ul>
+      <li>เลือกผู้ใช้ → โหลด <code>/posts?userId=…</code> พร้อม 5 state (User 11 ต้องได้ empty)</li>
+      <li>เปลี่ยนผู้ใช้ระหว่างโหลด ต้องไม่เกิด race (AbortController)</li>
+      <li>ปุ่ม "ดูความคิดเห็น" ของแต่ละโพสต์ โหลด <code>/comments?postId=…</code> เมื่อกดครั้งแรก มี loading/error ของตัวเอง, toggle <code>aria-expanded</code>, และเปิดซ้ำต้องไม่โหลดใหม่ (cache ด้วย <code>Map</code>)</li>
+      <li>error มีปุ่มลองใหม่, ตรวจ <code>response.ok</code>, ใช้ <code>textContent</code> เท่านั้น</li>
+    </ul>
+  </div></details>
+
+  <details><summary>แบบฝึกหัด 2: ทายลำดับ Event Loop — <code>ex2-event-loop.html</code></summary><div class="inner">
+    <p>ทายผลของข้อ 1–4 ก่อนกดปุ่ม (ข้อ 3 ให้ทายเวลาที่ใช้คร่าว ๆ ด้วย) แล้วรันจริง บันทึกลง <code>ex2-answers.md</code> พร้อมอธิบายข้อที่ทายผิดด้วยแผนภาพ stack / microtask / task</p>
+  </div></details>
+
+  <details><summary>แบบฝึกหัด 3: Playwright ทดสอบทุก state ด้วย route — <code>ex3-states.spec.js</code></summary><div class="inner">
+    <p>เขียนเทสต์ให้งานจากแบบฝึกหัด 1 (หรือไฟล์ตัวอย่างของบทนี้) อย่างน้อย 7 เคส:</p>
+    <ol>
+      <li>success ด้วย fixture ของตัวเอง</li>
+      <li>empty</li>
+      <li>HTTP 500 แล้วกดลองใหม่สำเร็จ</li>
+      <li>ออฟไลน์ (<code>route.abort</code>)</li>
+      <li>loading: เห็น <code>aria-busy="true"</code> ระหว่างรอ</li>
+      <li>race: request แรกช้า request ที่สองเร็ว หน้าต้องแสดงผลของ request ที่สองเท่านั้น</li>
+      <li>comments ถูกโหลดครั้งเดียวแม้เปิด-ปิดหลายรอบ (นับจำนวน request ใน route handler)</li>
+    </ol>
+    <p>ห้ามใช้ <code>waitForTimeout</code> ในเทสต์</p>
+  </div></details>
+
+  <details><summary>โบนัส: throttle + page.clock</summary><div class="inner">
+    <p>เขียนฟังก์ชัน <code>throttle(fn, ms)</code> แล้วสร้างหน้าที่นับจำนวนครั้งที่ปุ่ม "บันทึก" ทำงานจริงเมื่อถูกกดรัว ๆ เขียนเทสต์ด้วย <code>page.clock.install()</code> และ <code>page.clock.runFor()</code> เพื่อพิสูจน์ว่าทำงานไม่เกิน 1 ครั้งต่อช่วงเวลา โดยไม่ต้องรอเวลาจริง</p>
+  </div></details>
+</section>
+
+<section class="sec" data-title="เช็กลิสต์จบบทที่ 9" data-short="เช็กลิสต์">
+  <h2>เช็กลิสต์จบบทที่ 9</h2>
+  <div class="card" style="padding:12px 20px">
+    <div style="display:flex;justify-content:space-between"><span>ความคืบหน้า</span><span id="chk-count" style="font-family:var(--font-mono);color:var(--teal)">0/0</span></div>
+    <div class="bar"><i id="chk-bar"></i></div>
+  </div>
+  <label class="chk"><input type="checkbox" data-key="l9-1"><span>อธิบายลำดับ sync → microtask → task ได้ และทายผลโค้ดได้ถูก</span></label>
+  <label class="chk"><input type="checkbox" data-key="l9-2"><span>เขียน fetch ที่ตรวจ response.ok, timeout และ abort ได้</span></label>
+  <label class="chk"><input type="checkbox" data-key="l9-3"><span>ออกแบบ 5 state และป้องกัน race condition ได้</span></label>
+  <label class="chk"><input type="checkbox" data-key="l9-4"><span>ใช้ page.route / waitForResponse แทนการรอเวลาได้</span></label>
+  <label class="chk"><input type="checkbox" data-key="l9-5"><span>อธิบาย CORS ให้ทีมเข้าใจได้ว่าเป็นปัญหาฝั่งไหน</span></label>
+  <label class="chk"><input type="checkbox" data-key="l9-6"><span>ส่งแบบฝึกหัด 1–3 ให้รีวิว</span></label>
+</section>
+
+<footer class="foot">
+<a class="prev" href="Lesson-08_JS-Events-Validation.html"><small>← ก่อนหน้า</small>Lesson 8 · Events, Delegation &amp; Form Validation</a>
+<a class="next" href="Lesson-10_Capstone-MiniShop.html"><small>บทถัดไป</small>Lesson 10 · Capstone: Mini Shop + Playwright →</a>
+</footer>
+</div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  const PAGE = document.body.dataset.page || 'page';
+  const KEY = 'fqa:' + PAGE;
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* ใช้ได้โดยไม่ต้องจำค่า */ } }
+  const state = Object.assign({ seen: {}, chk: {} }, load());
+
+  // ---------- TOC + stepper ----------
+  const secs = Array.from(document.querySelectorAll('section.sec[data-title]'));
+  const toc = document.getElementById('toc');
+  const stepper = document.getElementById('stepper');
+  secs.forEach(function (s, i) {
+    s.id = s.id || 's' + (i + 1);
+    const h = s.querySelector('h2');
+    if (h && !h.querySelector('.n')) {
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = String(i + 1).padStart(2, '0');
+      h.prepend(n);
+    }
+    const a = document.createElement('a'); a.href = '#' + s.id; a.dataset.for = s.id;
+    a.innerHTML = '<span class="num">' + (i + 1) + '</span><span>' + s.dataset.title + '</span>';
+    toc.appendChild(a);
+    const c = document.createElement('a'); c.href = '#' + s.id; c.dataset.for = s.id;
+    c.textContent = (i + 1) + '. ' + (s.dataset.short || s.dataset.title);
+    stepper.appendChild(c);
+  });
+  document.querySelectorAll('[data-for]').forEach(function (a) {
+    a.addEventListener('click', function () { document.getElementById('sidebar').classList.remove('open'); });
+  });
+
+  function paintNav(activeId) {
+    document.querySelectorAll('[data-for]').forEach(function (a) {
+      const id = a.dataset.for;
+      a.classList.toggle('active', id === activeId);
+      const done = !!state.seen[id] && id !== activeId;
+      a.classList.toggle('done', done);
+      const num = a.querySelector('.num');
+      if (num) num.textContent = done ? '✓' : String(secs.findIndex(function (s) { return s.id === id; }) + 1);
+    });
+    const total = secs.length, n = Object.keys(state.seen).length;
+    document.getElementById('side-read').textContent = 'อ่านแล้ว ' + Math.min(n, total) + '/' + total + ' ส่วน';
+    document.getElementById('side-read-bar').style.width = Math.round(Math.min(n, total) / total * 100) + '%';
+  }
+
+  function onScroll() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    document.getElementById('topbar-fill').style.width = (max > 0 ? window.scrollY / max * 100 : 0) + '%';
+    let active = secs[0] && secs[0].id;
+    const line = window.innerHeight * 0.35;
+    secs.forEach(function (s) {
+      const r = s.getBoundingClientRect();
+      if (r.top <= line) active = s.id;
+      if (r.bottom < window.innerHeight * 0.6 || (r.top <= line && r.bottom > 0 && r.top < 0)) {
+        if (r.bottom < window.innerHeight * 0.6) state.seen[s.id] = 1;
+      }
+    });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4 && secs.length) {
+      state.seen[secs[secs.length - 1].id] = 1;
+    }
+    save(state); paintNav(active);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+
+  document.getElementById('menu-btn').addEventListener('click', function () {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  // ---------- copy buttons ----------
+  document.querySelectorAll('.code').forEach(function (box) {
+    const btn = box.querySelector('.copy'); if (!btn) return;
+    btn.addEventListener('click', function () {
+      const txt = box.querySelector('pre').innerText;
+      function ok() { btn.textContent = 'คัดลอกแล้ว ✓'; btn.classList.add('ok'); setTimeout(function () { btn.textContent = 'คัดลอก'; btn.classList.remove('ok'); }, 1400); }
+      if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(txt).then(ok, fallback); } else { fallback(); }
+      function fallback() {
+        const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); ok(); } catch (e) { btn.textContent = 'คัดลอกไม่ได้'; }
+        t.remove();
+      }
+    });
+  });
+
+  // ---------- quiz ----------
+  let right = 0, answered = 0;
+  const quizzes = document.querySelectorAll('.quiz');
+  quizzes.forEach(function (q) {
+    q.querySelectorAll('.opt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const ok = b.dataset.ok === '1';
+        q.querySelectorAll('.opt').forEach(function (o) {
+          o.disabled = true;
+          if (o.dataset.ok === '1') o.classList.add('ok');
+        });
+        if (!ok) b.classList.add('bad');
+        const why = q.querySelector('.why');
+        why.textContent = (ok ? '✅ ถูกต้อง — ' : '❌ ยังไม่ใช่ — ') + (b.dataset.why || '');
+        const correct = q.querySelector('.opt[data-ok="1"]');
+        if (!ok && correct && correct.dataset.why) why.textContent += '  ➜ คำตอบที่ถูก: ' + correct.dataset.why;
+        why.classList.add('show');
+        answered++; if (ok) right++;
+        const sc = document.getElementById('quiz-score');
+        if (sc) sc.textContent = 'คะแนน ' + right + '/' + quizzes.length + (answered === quizzes.length ? (right === quizzes.length ? ' 🎉 เต็ม!' : ' — ลองอ่านข้อที่พลาดอีกรอบนะคะ') : '');
+      });
+    });
+  });
+
+  // ---------- checklist ----------
+  const boxes = document.querySelectorAll('.chk input[data-key]');
+  function paintChk() {
+    const n = Array.from(boxes).filter(function (b) { return b.checked; }).length;
+    const out = document.getElementById('chk-count');
+    if (out) out.textContent = n + '/' + boxes.length;
+    const bar = document.getElementById('chk-bar'); if (bar) bar.style.width = (boxes.length ? n / boxes.length * 100 : 0) + '%';
+  }
+  boxes.forEach(function (b) {
+    b.checked = !!state.chk[b.dataset.key];
+    b.addEventListener('change', function () { state.chk[b.dataset.key] = b.checked ? 1 : 0; save(state); paintChk(); });
+  });
+  paintChk();
+
+  onScroll();
+})();
+
+/* Lab: playground แก้โค้ด HTML/CSS/JS แล้วดูผลใน iframe
+ * data-mode="locator" : ไม่รันสคริปต์ของหน้า แต่ทดสอบ CSS/XPath ได้ (iframe allow-same-origin)
+ * data-mode="run"     : รันสคริปต์ได้ (iframe allow-scripts, แยก origin) + ปุ่มเปลี่ยนความกว้างจอ */
+(function () {
+  'use strict';
+  function decode(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  document.querySelectorAll('.lab[data-src]').forEach(function (lab) {
+    const original = decode(lab.dataset.src);
+    const area = lab.querySelector('.lab-area');
+    const frame = lab.querySelector('.lab-frame');
+    const res = lab.querySelector('.lab-res');
+    const query = lab.querySelector('.lab-query');
+    const mode = lab.querySelector('.lab-mode');
+    const isLocator = lab.dataset.mode === 'locator';
+
+    function render() {
+      frame.dataset.ready = '0';
+      frame.srcdoc = area.value;
+    }
+    frame.addEventListener('load', function () { frame.dataset.ready = '1'; });
+
+    lab.querySelector('.lab-run').addEventListener('click', render);
+    lab.querySelector('.lab-reset').addEventListener('click', function () { area.value = original; render(); });
+
+    lab.querySelectorAll('[data-vp]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        lab.querySelectorAll('[data-vp]').forEach(function (x) { x.classList.toggle('on', x === b); });
+        frame.style.width = b.dataset.vp === 'full' ? '100%' : b.dataset.vp + 'px';
+      });
+    });
+
+    function show(text, pre) {
+      res.textContent = '';
+      const d = document.createElement('div');
+      d.textContent = text;
+      if (pre) { const p = document.createElement('pre'); p.textContent = pre; d.appendChild(p); }
+      res.appendChild(d);
+    }
+
+    function clearHighlights(doc) {
+      doc.querySelectorAll('[data-lab-hl]').forEach(function (el) {
+        el.style.outline = el.getAttribute('data-lab-old') || '';
+        el.style.outlineOffset = '';
+        el.removeAttribute('data-lab-hl');
+        el.removeAttribute('data-lab-old');
+      });
+    }
+
+    function test() {
+      const doc = frame.contentDocument;
+      if (!doc || frame.dataset.ready !== '1') { show('ตัวอย่างยังโหลดไม่เสร็จ รอสักครู่แล้วกดทดสอบอีกครั้ง'); return; }
+      clearHighlights(doc);
+      const q = query.value.trim();
+      if (!q) { show('ยังไม่ได้พิมพ์ selector'); return; }
+      let nodes = [];
+      try {
+        if (mode.value === 'css') {
+          nodes = Array.from(doc.querySelectorAll(q));
+        } else {
+          const snap = doc.evaluate(q, doc, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
+          for (let i = 0; i < snap.snapshotLength; i++) nodes.push(snap.snapshotItem(i));
+        }
+      } catch (err) { show('❌ selector ไม่ถูกต้อง: ' + err.message); return; }
+
+      const els = nodes.filter(function (n) { return n.nodeType === 1; });
+      const preview = els.slice(0, 3).map(function (el) {
+        const s = el.outerHTML.replace(/\s+/g, ' ');
+        return s.length > 170 ? s.slice(0, 170) + '…' : s;
+      }).join('\n');
+      els.forEach(function (el) {
+        el.setAttribute('data-lab-hl', '1');
+        el.setAttribute('data-lab-old', el.style.outline || '');
+        el.style.outline = '3px solid #e11d48';
+        el.style.outlineOffset = '2px';
+      });
+      let verdict;
+      if (nodes.length === 0) verdict = '❌ ไม่พบ element (0 ตัว): locator นี้จะหาไม่เจอ';
+      else if (nodes.length === 1) {
+        const el = els[0];
+        const hidden = el && (el.hidden || el.getClientRects().length === 0);
+        verdict = '✅ พบ 1 element (unique)' + (hidden ? ' แต่ element นี้ไม่แสดงผล (มีใน DOM แต่ผู้ใช้มองไม่เห็น)' : '');
+      } else verdict = '⚠️ พบ ' + nodes.length + ' elements: ถ้าเป็น Playwright locator จะฟ้อง strict mode violation';
+      show(verdict, preview);
+    }
+
+    if (isLocator) {
+      lab.querySelector('.lab-test').addEventListener('click', test);
+      query.addEventListener('keydown', function (e) { if (e.key === 'Enter') test(); });
+      const chips = lab.querySelector('.chips');
+      let examples = [];
+      try { examples = JSON.parse(lab.dataset.chips || '[]'); } catch (e) { examples = []; }
+      examples.forEach(function (ex) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = (ex[0] === 'xpath' ? 'xp ' : 'css ') + ex[1];
+        b.addEventListener('click', function () { mode.value = ex[0]; query.value = ex[1]; test(); });
+        chips.appendChild(b);
+      });
+    }
+
+    area.value = original;
+    render();
+  });
+})();
+
+</script>
+</body>
+</html>

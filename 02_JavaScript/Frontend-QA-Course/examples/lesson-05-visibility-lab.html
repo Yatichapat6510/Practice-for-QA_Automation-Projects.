@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visibility Lab | บทที่ 5</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 16px; color: #1e293b; line-height: 1.5; }
+    fieldset { border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 12px; }
+    fieldset label { display: inline-block; margin: 2px 10px 2px 0; }
+    .stage { position: relative; height: 90px; border: 2px dashed #94a3b8; border-radius: 8px; padding: 20px; overflow: hidden; }
+    #target { font: inherit; padding: 8px 16px; background: #2563eb; color: #fff; border: 0; border-radius: 6px; position: relative; }
+    #overlay { position: absolute; inset: 0; background: rgba(255, 255, 255, 0.01); display: none; }
+    #cover { position: absolute; left: 10px; top: 10px; width: 220px; height: 70px; background: #fde68a; z-index: 2; display: none; }
+
+    /* เทคนิคการซ่อนแต่ละแบบ ใส่เป็น class ให้ #target */
+    .t-display-none { display: none; }
+    .t-visibility-hidden { visibility: hidden; }
+    .t-opacity-0 { opacity: 0; }
+    .t-zero-size { width: 0; height: 0; padding: 0 !important; overflow: hidden; }
+    .t-offscreen { position: absolute !important; left: -9999px; }
+    .t-sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0 !important; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .t-pointer-none { pointer-events: none; }
+
+    table { border-collapse: collapse; margin-top: 10px; }
+    td, th { border: 1px solid #e2e8f0; padding: 4px 10px; text-align: left; }
+    .yes { color: #15803d; font-weight: 700; } .no { color: #b91c1c; font-weight: 700; }
+
+    .box-demo { margin-top: 18px; }
+    #box { background: #dbeafe; border: solid #1d4ed8; margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <h1>Visibility Lab</h1>
+
+  <fieldset id="techniques">
+    <legend>เลือกวิธีซ่อน/บังปุ่ม "สั่งซื้อ"</legend>
+    <label><input type="radio" name="t" value="" checked> ปกติ</label>
+    <label><input type="radio" name="t" value="t-display-none"> display:none</label>
+    <label><input type="radio" name="t" value="t-visibility-hidden"> visibility:hidden</label>
+    <label><input type="radio" name="t" value="t-opacity-0"> opacity:0</label>
+    <label><input type="radio" name="t" value="attr-hidden"> hidden attribute</label>
+    <label><input type="radio" name="t" value="t-zero-size"> width/height 0</label>
+    <label><input type="radio" name="t" value="t-offscreen"> นอกจอ (left:-9999px)</label>
+    <label><input type="radio" name="t" value="t-sr-only"> sr-only (1px)</label>
+    <label><input type="radio" name="t" value="t-pointer-none"> pointer-events:none</label>
+    <label><input type="radio" name="t" value="overlay"> มี overlay ใส ๆ ทับ</label>
+    <label><input type="radio" name="t" value="cover"> element อื่นทับ (z-index)</label>
+    <label><input type="radio" name="t" value="aria-hidden"> aria-hidden="true"</label>
+  </fieldset>
+
+  <div class="stage" id="stage">
+    <button id="target" type="button" data-testid="buy">สั่งซื้อ</button>
+    <div id="cover">กล่องโปรโมชันที่ลอยทับ</div>
+    <div id="overlay"></div>
+  </div>
+  <p id="clicked" data-testid="clicked">ยังไม่มีการคลิก</p>
+
+  <table aria-label="ผลการตรวจ">
+    <tbody id="report"></tbody>
+  </table>
+
+  <section class="box-demo">
+    <h2>Box Model</h2>
+    <label>width <input id="w" type="number" value="200" min="0" style="width:70px"></label>
+    <label>padding <input id="p" type="number" value="20" min="0" style="width:60px"></label>
+    <label>border <input id="b" type="number" value="5" min="0" style="width:60px"></label>
+    <label><input id="bb" type="checkbox"> box-sizing: border-box</label>
+    <div id="box">กล่องตัวอย่าง</div>
+    <p id="box-report"></p>
+  </section>
+
+<script>
+  const target = document.getElementById('target');
+  const stage = document.getElementById('stage');
+  const report = document.getElementById('report');
+
+  target.addEventListener('click', () => {
+    document.getElementById('clicked').textContent = 'ปุ่มถูกคลิกแล้ว (' + new Date().toLocaleTimeString('th-TH') + ')';
+  });
+
+  function apply(value) {
+    target.className = '';
+    target.hidden = false;
+    target.removeAttribute('aria-hidden');
+    document.getElementById('overlay').style.display = 'none';
+    document.getElementById('cover').style.display = 'none';
+    if (value === 'attr-hidden') target.hidden = true;
+    else if (value === 'overlay') document.getElementById('overlay').style.display = 'block';
+    else if (value === 'cover') document.getElementById('cover').style.display = 'block';
+    else if (value === 'aria-hidden') target.setAttribute('aria-hidden', 'true');
+    else if (value) target.classList.add(value);
+    inspect();
+  }
+
+  // ตรวจแบบเดียวกับที่ test tool คิด
+  function inspect() {
+    const rect = target.getBoundingClientRect();
+    const style = getComputedStyle(target);
+    const hasBox = rect.width > 0 && rect.height > 0;
+    // นิยามของ Playwright: กล่องไม่ว่าง และ visibility ไม่ใช่ hidden
+    const pwVisible = hasBox && style.visibility !== 'hidden';
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const inViewport = cx >= 0 && cy >= 0 && cx <= innerWidth && cy <= innerHeight;
+    const hit = inViewport ? document.elementFromPoint(cx, cy) : null;
+    const receivesClick = !!hit && (hit === target || target.contains(hit));
+    const rows = [
+      ['อยู่ใน DOM', target.isConnected],
+      ['ขนาดกล่อง', Math.round(rect.width) + ' × ' + Math.round(rect.height)],
+      ['display / visibility / opacity', style.display + ' / ' + style.visibility + ' / ' + style.opacity],
+      ['Playwright toBeVisible() น่าจะ', pwVisible],
+      ['จุดกึ่งกลางอยู่ในจอ', inViewport],
+      ['elementFromPoint ที่จุดกึ่งกลาง', hit ? (hit.id ? '#' + hit.id : hit.tagName.toLowerCase()) : '(ไม่มี)'],
+      ['คลิกแล้วถึงปุ่มจริง', receivesClick],
+      ['screen reader เห็นปุ่ม', style.display !== 'none' && style.visibility !== 'hidden' && !target.hidden && target.getAttribute('aria-hidden') !== 'true'],
+    ];
+    report.textContent = '';
+    rows.forEach(([k, v]) => {
+      const tr = document.createElement('tr');
+      const th = document.createElement('th'); th.textContent = k;
+      const td = document.createElement('td');
+      if (typeof v === 'boolean') { td.textContent = v ? 'ใช่' : 'ไม่'; td.className = v ? 'yes' : 'no'; }
+      else td.textContent = v;
+      tr.append(th, td);
+      report.appendChild(tr);
+    });
+  }
+
+  document.getElementById('techniques').addEventListener('change', (e) => apply(e.target.value));
+
+  // Box model: content-box (ค่าเริ่มต้น) vs border-box
+  function box() {
+    const el = document.getElementById('box');
+    const w = +document.getElementById('w').value, p = +document.getElementById('p').value, b = +document.getElementById('b').value;
+    el.style.width = w + 'px';
+    el.style.padding = p + 'px';
+    el.style.borderWidth = b + 'px';
+    el.style.boxSizing = document.getElementById('bb').checked ? 'border-box' : 'content-box';
+    document.getElementById('box-report').textContent =
+      'ความกว้างที่เห็นจริง (getBoundingClientRect) = ' + el.getBoundingClientRect().width + 'px  ' +
+      '(box-sizing: ' + el.style.boxSizing + ')';
+  }
+  document.querySelector('.box-demo').addEventListener('input', box);
+
+  apply('');
+  box();
+</script>
+</body>
+</html>

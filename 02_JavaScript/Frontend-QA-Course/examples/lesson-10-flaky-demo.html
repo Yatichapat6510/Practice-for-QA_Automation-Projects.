@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orders | Flaky Demo (บทที่ 10)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 16px; color: #1e293b; }
+    button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #94a3b8; background: #fff; cursor: pointer; }
+    table { border-collapse: collapse; margin-top: 10px; min-width: 320px; }
+    th, td { border: 1px solid #e2e8f0; padding: 4px 10px; text-align: left; }
+    .promo { background: #fef3c7; padding: 6px 10px; border-radius: 6px; display: inline-block; }
+    .toast { position: fixed; left: 16px; right: 16px; bottom: 16px; padding: 12px; background: #0f172a; color: #fff; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>คำสั่งซื้อวันนี้</h1>
+  <p class="promo" data-testid="promo"></p>
+  <p>
+    <button type="button" data-testid="load-orders">โหลดคำสั่งซื้อ</button>
+    <button type="button" data-testid="export">Export CSV</button>
+  </p>
+  <p role="status" data-testid="status">ยังไม่ได้โหลด</p>
+  <table>
+    <thead><tr><th>Order</th><th>ลูกค้า</th><th>ยอด</th></tr></thead>
+    <tbody data-testid="order-rows"></tbody>
+  </table>
+  <p>ยอดรวม: <strong data-testid="total">-</strong></p>
+  <div class="toast" data-testid="toast" hidden></div>
+
+<script>
+  // หน้าเว็บนี้ "ทำงานถูกต้อง" ทุกอย่าง แต่มีความไม่แน่นอนแบบที่ระบบจริงมี:
+  // เวลาตอบสนองไม่คงที่, ลำดับข้อมูลไม่คงที่, งานคำนวณที่ตามมาทีหลัง และเนื้อหาที่ขึ้นกับวันที่
+  const ORDERS = [
+    { id: 'ORD-1001', customer: 'Aom', amount: 2490 },
+    { id: 'ORD-1002', customer: 'Bee', amount: 890 },
+    { id: 'ORD-1003', customer: 'Chai', amount: 1290 },
+    { id: 'ORD-1004', customer: 'Dao', amount: 1990 },
+    { id: 'ORD-1005', customer: 'Eak', amount: 450 },
+  ];
+  const $ = (id) => document.querySelector('[data-testid="' + id + '"]');
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const shuffle = (arr) => arr.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  const baht = (n) => '฿' + n.toLocaleString('en-US');
+
+  // โปรโมชันขึ้นกับวันในสัปดาห์
+  $('promo').textContent = new Date().getDay() === 5 ? 'Flash Sale วันศุกร์ ลด 20%' : 'สมัครสมาชิกรับส่วนลด 5%';
+
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.hidden = false;
+    setTimeout(() => { t.hidden = true; }, 1200);
+  }
+
+  $('load-orders').addEventListener('click', async () => {
+    $('status').textContent = 'กำลังโหลด...';
+    $('order-rows').replaceChildren();
+    $('total').textContent = '-';
+    await wait(200 + Math.random() * 1300);            // API ตอบช้า-เร็วไม่เท่ากัน
+    const orders = shuffle(ORDERS);                     // API ไม่ได้รับประกันลำดับ
+    $('order-rows').replaceChildren(...orders.map((o) => {
+      const tr = document.createElement('tr');
+      tr.dataset.testid = 'order-row';
+      tr.dataset.orderId = o.id;
+      [o.id, o.customer, baht(o.amount)].forEach((text) => {
+        const td = document.createElement('td'); td.textContent = text; tr.append(td);
+      });
+      return tr;
+    }));
+    $('status').textContent = 'โหลดแล้ว ' + orders.length + ' รายการ';
+    toast('โหลดคำสั่งซื้อเรียบร้อย');
+    await wait(Math.random() * 900);                    // ยอดรวมคำนวณตามมาทีหลัง
+    $('total').textContent = baht(orders.reduce((sum, o) => sum + o.amount, 0));
+  });
+
+  $('export').addEventListener('click', () => toast('กำลังสร้างไฟล์ CSV...'));
+</script>
+</body>
+</html>
