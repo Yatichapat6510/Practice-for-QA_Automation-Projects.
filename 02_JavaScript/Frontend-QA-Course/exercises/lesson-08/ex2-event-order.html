@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ทายลำดับ Event | ex2</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 16px; }
+    .box { border: 2px solid #94a3b8; padding: 10px; border-radius: 8px; margin: 4px 0; }
+    #log { font-family: ui-monospace, monospace; background: #f1f5f9; padding: 8px; white-space: pre-wrap; min-height: 3em; }
+  </style>
+</head>
+<body>
+  <h1>ทายผลใน log ก่อนคลิก</h1>
+  <p>ทำทีละข้อ: กด "ล้าง log" ก่อนเริ่มแต่ละข้อ</p>
+
+  <div class="box" id="card">card
+    <div class="box" id="actions">actions
+      <button type="button" id="buy">ข้อ 1: คลิก "ซื้อ"</button>
+      <a href="https://example.com" id="more">ข้อ 2: คลิกลิงก์ "ดูเพิ่ม"</a>
+      <button type="button" id="fav">ข้อ 3: คลิก "ถูกใจ" 2 ครั้ง</button>
+    </div>
+  </div>
+  <button type="button" id="clear">ล้าง log</button>
+  <p id="log" data-testid="log"></p>
+
+<script>
+  const out = document.getElementById('log');
+  const log = (m) => { out.textContent += m + '\n'; };
+  const card = document.getElementById('card');
+  const actions = document.getElementById('actions');
+
+  card.addEventListener('click', (e) => log('card bubble: ' + e.target.id));
+  card.addEventListener('click', () => log('card capture'), true);
+  actions.addEventListener('click', (e) => {
+    log('actions bubble');
+    if (e.target.id === 'more') e.stopPropagation();
+  });
+
+  document.getElementById('buy').addEventListener('click', () => log('buy handler'));
+  document.getElementById('more').addEventListener('click', (e) => {
+    e.preventDefault();
+    log('more handler, defaultPrevented=' + e.defaultPrevented);
+  });
+  document.getElementById('fav').addEventListener('click', () => log('fav once'), { once: true });
+  document.getElementById('fav').addEventListener('click', () => log('fav always'));
+
+  document.getElementById('clear').addEventListener('click', (e) => { e.stopPropagation(); out.textContent = ''; });
+</script>
+</body>
+</html>

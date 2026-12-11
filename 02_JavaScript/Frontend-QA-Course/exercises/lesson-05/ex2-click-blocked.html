@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ชำระเงิน | Mini Shop</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; color: #1e293b; }
+    header { position: sticky; top: 0; background: #0f172a; color: #fff; padding: 12px 16px; z-index: 10; }
+    main { padding: 16px; max-width: 560px; margin: 0 auto; }
+    section { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; position: relative; }
+    button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid #94a3b8; background: #fff; cursor: pointer; }
+    .primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+    /* A */
+    .cookie { position: fixed; inset: 0; background: rgba(255, 255, 255, 0.01); }
+    .cookie p { position: absolute; bottom: 0; left: 0; right: 0; margin: 0; padding: 10px 16px; background: #fef3c7; }
+
+    /* B */
+    .actions { pointer-events: none; }
+    .actions.ready { opacity: 1; }
+
+    /* C */
+    .badge-sale { position: absolute; left: 200px; top: 40px; width: 160px; height: 80px; background: #fecaca; z-index: 1; display: grid; place-items: center; }
+
+    /* D */
+    .coupon { height: 40px; overflow: hidden; }
+    .coupon button { margin-top: 48px; }
+
+    .spacer { height: 700px; }
+    #log { font-family: ui-monospace, monospace; background: #f1f5f9; padding: 8px; }
+  </style>
+</head>
+<body>
+  <header>Mini Shop · ชำระเงิน</header>
+  <main>
+    <section>
+      <h2>A) ยืนยันคำสั่งซื้อ</h2>
+      <button class="primary" data-testid="pay-a">ชำระเงิน</button>
+    </section>
+
+    <section>
+      <h2>B) ที่อยู่จัดส่ง</h2>
+      <div class="actions ready">
+        <button data-testid="save-address">บันทึกที่อยู่</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>C) โค้ดโปรโมชัน</h2>
+      <button data-testid="apply-promo" style="margin-left:150px">ใช้โค้ดโปรโมชัน</button>
+      <div class="badge-sale">ลด 20% วันนี้!</div>
+    </section>
+
+    <section>
+      <h2>D) คูปองของฉัน</h2>
+      <div class="coupon">
+        <p style="margin:0">คูปองที่ใช้ได้: 1 ใบ</p>
+        <button data-testid="use-coupon">ใช้คูปอง</button>
+      </div>
+    </section>
+
+    <p id="log" data-testid="log">ยังไม่มีการคลิก</p>
+    <div class="spacer"></div>
+  </main>
+
+  <div class="cookie">
+    <p>เว็บไซต์นี้ใช้คุกกี้ (แบนเนอร์นี้ปิดไม่ได้ในตัวอย่าง)</p>
+  </div>
+
+<script>
+  document.querySelectorAll('button[data-testid]').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.getElementById('log').textContent = 'คลิก: ' + b.dataset.testid;
+    });
+  });
+</script>
+</body>
+</html>

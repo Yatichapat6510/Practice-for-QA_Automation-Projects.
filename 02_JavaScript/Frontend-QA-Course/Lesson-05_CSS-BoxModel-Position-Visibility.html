@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 5 · Box Model, Position & Visibility</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1117; --surface:#161b27; --surface2:#1d2433; --border:#2a3347;
+  --text:#e6e9f0; --muted:#8b95a9;
+  --gold:#e8b84b; --teal:#2dd4aa; --blue:#4b91f7; --red:#f06b6b; --purple:#9b72f7;
+  --font-th:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif;
+  --font-serif:'Fraunces',Georgia,serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-th);font-size:16px;line-height:1.75}
+a{color:var(--blue)}
+code{font-family:var(--font-mono);font-size:.88em;background:var(--surface2);border:1px solid var(--border);padding:1px 6px;border-radius:5px;color:var(--teal)}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:13.5px}
+
+#topbar{position:fixed;top:0;left:0;right:0;height:3px;background:transparent;z-index:50}
+#topbar-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--teal));transition:width .1s}
+
+#sidebar{position:fixed;top:0;left:0;bottom:0;width:272px;background:var(--surface);border-right:1px solid var(--border);padding:22px 16px;overflow:auto;z-index:40}
+#sidebar .brand{font-family:var(--font-serif);font-size:19px;color:var(--gold);line-height:1.3;margin-bottom:4px}
+#sidebar .sub{font-size:12.5px;color:var(--muted);margin-bottom:18px}
+#toc{list-style:none;margin:0;padding:0}
+#toc a{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--muted);padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.45;border:1px solid transparent}
+#toc a:hover{background:var(--surface2);color:var(--text)}
+#toc a.active{background:var(--surface2);color:var(--text);border-color:var(--border)}
+#toc .num{flex:0 0 22px;height:22px;border-radius:50%;border:1.5px solid var(--border);font-size:11.5px;display:grid;place-items:center;font-family:var(--font-mono);margin-top:1px}
+#toc a.active .num{border-color:var(--gold);color:var(--gold)}
+#toc a.done .num{background:var(--teal);border-color:var(--teal);color:#06231b;font-weight:700}
+.side-progress{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted)}
+.bar{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+#menu-btn{display:none;position:fixed;top:12px;right:12px;z-index:60;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+
+main{margin-left:272px;padding:0 40px 80px}
+.wrap{max-width:860px;margin:0 auto}
+.hero{padding:64px 0 24px}
+.eyebrow{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-family:var(--font-serif);font-size:clamp(30px,4.4vw,46px);line-height:1.2;margin:10px 0 14px;font-weight:600}
+.hero p.lead{font-size:18px;color:#c4cad8;max-width:680px;margin:0 0 18px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-size:12.5px;border:1px solid var(--border);background:var(--surface);border-radius:99px;padding:3px 12px;color:var(--muted)}
+.pill b{color:var(--text);font-weight:600}
+
+#stepper{position:sticky;top:0;z-index:30;background:rgba(14,17,23,.92);backdrop-filter:blur(8px);padding:10px 0;margin-bottom:8px;border-bottom:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap}
+#stepper a{font-size:12.5px;text-decoration:none;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:2px 12px;background:var(--surface)}
+#stepper a.active{color:#1a1405;background:var(--gold);border-color:var(--gold);font-weight:600}
+#stepper a.done{color:var(--teal);border-color:var(--teal)}
+
+section.sec{padding:34px 0 8px;border-top:1px solid var(--border);margin-top:26px}
+section.sec:first-of-type{border-top:0;margin-top:0}
+section.sec>h2{font-family:var(--font-serif);font-size:28px;line-height:1.3;margin:0 0 6px;font-weight:600}
+section.sec>h2 .n{font-family:var(--font-mono);font-size:14px;color:var(--gold);margin-right:10px;vertical-align:middle}
+h3{font-size:19px;margin:28px 0 6px;color:#fff}
+p{margin:10px 0}
+ul,ol{padding-left:22px}
+li{margin:4px 0}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin:16px 0}
+.note{border-left:4px solid var(--blue);background:rgba(75,145,247,.08);border-radius:0 12px 12px 0;padding:12px 18px;margin:16px 0}
+.note.qa{border-color:var(--teal);background:rgba(45,212,170,.08)}
+.note.warn{border-color:var(--gold);background:rgba(232,184,75,.08)}
+.note.bad{border-color:var(--red);background:rgba(240,107,107,.08)}
+.note.ex{border-color:var(--purple);background:rgba(155,114,247,.09)}
+.note>b:first-child{display:block;margin-bottom:2px}
+.note.qa>b:first-child{color:var(--teal)} .note.warn>b:first-child{color:var(--gold)} .note.bad>b:first-child{color:var(--red)} .note.ex>b:first-child{color:var(--purple)} .note>b:first-child{color:var(--blue)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface2);color:var(--gold);font-weight:600;white-space:nowrap}
+td{background:var(--surface)}
+td code,th code{white-space:nowrap}
+.tag{display:inline-block;font-size:11.5px;border-radius:99px;padding:0 9px;border:1px solid var(--border);margin-right:4px;font-family:var(--font-mono)}
+.tag.g{color:var(--teal);border-color:var(--teal)} .tag.y{color:var(--gold);border-color:var(--gold)} .tag.r{color:var(--red);border-color:var(--red)} .tag.b{color:var(--blue);border-color:var(--blue)} .tag.p{color:var(--purple);border-color:var(--purple)}
+
+details{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin:12px 0;overflow:hidden}
+details>summary{cursor:pointer;padding:12px 18px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:'▸';color:var(--gold);transition:transform .15s;font-size:13px}
+details[open]>summary::before{transform:rotate(90deg)}
+details>.inner{padding:2px 20px 16px;border-top:1px solid var(--border)}
+details>summary:hover{background:var(--surface2)}
+
+.code{background:#0a0d14;border:1px solid var(--border);border-radius:12px;margin:14px 0;overflow:hidden}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:var(--surface2);border-bottom:1px solid var(--border);font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.copy{font:inherit;font-size:12px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:2px 10px;cursor:pointer}
+.copy:hover{border-color:var(--gold);color:var(--gold)} .copy.ok{border-color:var(--teal);color:var(--teal)}
+.code pre{margin:0;padding:14px 16px;overflow:auto;line-height:1.6;color:#d6dbe6;max-height:560px}
+
+.quiz{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin:16px 0}
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:9px 14px;margin:6px 0;cursor:pointer}
+.quiz .opt:hover:not(:disabled){border-color:var(--blue)}
+.quiz .opt.ok{border-color:var(--teal);background:rgba(45,212,170,.14)}
+.quiz .opt.bad{border-color:var(--red);background:rgba(240,107,107,.14)}
+.quiz .opt:disabled{cursor:default;color:var(--text);opacity:1}
+.quiz .why{display:none;margin-top:8px;font-size:14.5px;color:#c4cad8;padding:8px 12px;border-radius:8px;background:var(--bg)}
+.quiz .why.show{display:block}
+#quiz-score{font-family:var(--font-mono);color:var(--gold);margin:8px 0}
+
+.chk{display:flex;gap:12px;align-items:flex-start;padding:8px 12px;border:1px solid var(--border);background:var(--surface);border-radius:10px;margin:8px 0;cursor:pointer}
+.chk input{margin-top:6px;accent-color:var(--teal);width:16px;height:16px}
+.chk:has(input:checked){border-color:var(--teal);background:rgba(45,212,170,.08)}
+
+.timeline{position:relative;margin:20px 0 6px;padding-left:26px;border-left:2px solid var(--border)}
+.phase{position:relative;margin-bottom:22px}
+.phase::before{content:'';position:absolute;left:-35px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--gold)}
+.phase.p2::before{border-color:var(--teal)} .phase.p3::before{border-color:var(--blue)} .phase.p4::before{border-color:var(--purple)}
+.phase h3{margin:0 0 2px}
+.phase .when{font-family:var(--font-mono);font-size:12.5px;color:var(--muted)}
+
+.foot{display:flex;justify-content:space-between;gap:14px;margin-top:56px;padding-top:22px;border-top:1px solid var(--border)}
+.foot a{flex:1;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px}
+.foot a:hover{border-color:var(--gold)} .foot small{display:block;color:var(--muted);font-size:12px}
+.foot a.next{text-align:right}
+.foot span.ghost{flex:1}
+
+/* locator lab */
+.lab{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin:16px 0}
+.lab textarea{width:100%;height:300px;background:#0a0d14;color:#d6dbe6;border:1px solid var(--border);border-radius:10px;padding:10px;font-family:var(--font-mono);font-size:12.5px;line-height:1.55;resize:vertical}
+.lab iframe{width:100%;height:300px;border:1px solid var(--border);border-radius:10px;background:#fff}
+.lab .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.lab select,.lab input[type=text]{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-family:var(--font-mono);font-size:13px}
+.lab input[type=text]{flex:1;min-width:220px}
+.lab button{font:inherit;font-size:13.5px;background:var(--gold);color:#1a1405;border:0;border-radius:8px;padding:7px 16px;font-weight:600;cursor:pointer}
+.lab button.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-weight:400}
+.lab .res{font-size:14px;margin-top:6px}
+.lab .res pre{margin:6px 0 0;background:#0a0d14;border:1px solid var(--border);border-radius:8px;padding:8px 10px;white-space:pre-wrap;font-size:12px;max-height:150px;overflow:auto;font-family:var(--font-mono);color:#d6dbe6}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{font-family:var(--font-mono);font-size:12px;background:var(--surface2);color:var(--teal);border:1px solid var(--border);border-radius:99px;padding:2px 10px;font-weight:400}
+.chips button:hover{border-color:var(--teal)}
+
+@media(max-width:900px){
+  #sidebar{transform:translateX(-100%);transition:transform .2s}
+  #sidebar.open{transform:none}
+  main{margin-left:0;padding:0 18px 60px}
+  #menu-btn{display:block}
+}
+@media print{#sidebar,#topbar,#stepper,#menu-btn{display:none}main{margin:0}}
+.grid2>*,.grid3>*{min-width:0}
+.wrap{min-width:0}
+main{min-width:0}
+.tag{white-space:nowrap}
+/* lab: run mode (stacked) */
+.lab[data-mode="run"] .lab-area{height:240px}
+.lab .frame-wrap{overflow-x:auto;border-radius:10px}
+.lab[data-mode="run"] .lab-frame{height:460px;width:100%;display:block;margin:0 auto;transition:width .2s}
+.lab .vp{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.lab .vp button{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-weight:400;padding:4px 12px}
+.lab .vp button.on{border-color:var(--gold);color:var(--gold)}
+.lab .lab-title{font-family:var(--font-mono);font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.lab .lab-title b{color:var(--gold);font-weight:500}
+
+</style>
+</head>
+<body data-page="lesson05">
+<div id="topbar"><div id="topbar-fill"></div></div>
+<button id="menu-btn" type="button" aria-label="เปิดเมนูสารบัญ">☰ สารบัญ</button>
+
+<aside id="sidebar" aria-label="สารบัญ">
+  <div class="brand">Lesson 5<br>Box Model, Position &amp; Visibility</div>
+  <div class="sub">Frontend + QA · HTML / CSS / JS</div>
+  <nav id="toc" aria-label="หัวข้อในหน้านี้"></nav>
+  <div class="side-progress">
+    <div id="side-read">อ่านแล้ว 0/0 ส่วน</div>
+    <div class="bar"><i id="side-read-bar"></i></div>
+  </div>
+</aside>
+
+<main>
+<div class="wrap">
+<header class="hero">
+  <div class="eyebrow">Lesson 5 · CSS</div>
+  <h1>Box Model, Position &amp; Visibility</h1>
+  <p class="lead">กล่องของทุก element, position และ z-index, ความหมายของ "มองเห็น" ในสายตาผู้ใช้ vs test tool และสาเหตุของ element click intercepted</p>
+  <div class="pills"><span class="pill">เวลาแนะนำ <b>~3 ชม.</b></span><span class="pill">แบบฝึกหัด <b>3 ข้อ + โบนัส</b></span><span class="pill">บทที่ <b>5 / 10</b></span></div>
+</header>
+<nav id="stepper" aria-label="ขั้นตอนบทเรียน"></nav>
+<section class="sec" data-title="แนวคิด: ทุก element คือกล่อง" data-short="Box Model">
+  <h2>แนวคิด: ทุก element คือกล่อง (Box Model)</h2>
+  <p>เบราว์เซอร์วาดทุก element เป็นกล่องสี่เหลี่ยม 4 ชั้น จากในออกนอก:</p>
+  <table>
+    <tr><th>ชั้น</th><th>คืออะไร</th><th>มีสีพื้นหลังไหม</th><th>รับคลิกไหม</th></tr>
+    <tr><td><b>content</b></td><td>เนื้อหา (ข้อความ, รูป)</td><td>มี</td><td>รับ</td></tr>
+    <tr><td><b>padding</b></td><td>ช่องว่างด้านใน</td><td>มี (สีเดียวกับพื้นหลัง)</td><td>รับ</td></tr>
+    <tr><td><b>border</b></td><td>เส้นขอบ</td><td>สีของเส้น</td><td>รับ</td></tr>
+    <tr><td><b>margin</b></td><td>ระยะห่างด้านนอก</td><td>โปร่งใส</td><td>ไม่รับ (คลิกโดน element ข้างหลัง)</td></tr>
+  </table>
+  <h3><code>box-sizing</code></h3>
+  <ul>
+    <li><code>content-box</code> (ค่าเริ่มต้น): <code>width</code> = เฉพาะ content ความกว้างจริง = width + padding×2 + border×2</li>
+    <li><code>border-box</code>: <code>width</code> = รวม padding และ border แล้ว (คำนวณง่ายกว่า จึงนิยมตั้งให้ทุก element: <code>* { box-sizing: border-box }</code> แบบที่ <code>CSS/style.css</code> ของพี่นิวทำไว้)</li>
+  </ul>
+  <h3>Margin collapsing</h3>
+  <p>margin <b>แนวตั้ง</b> ของ block ที่อยู่ติดกันจะ "ยุบรวม" เหลือค่าที่มากกว่า (20px + 30px = ห่าง 30px ไม่ใช่ 50px) เกิดเฉพาะแนวตั้ง และไม่เกิดใน flex/grid</p>
+  <h3>overflow</h3>
+  <p>เมื่อเนื้อหาใหญ่กว่ากล่อง: <code>visible</code> (ล้นออกมา), <code>hidden</code> (ตัดทิ้ง), <code>auto</code> / <code>scroll</code> (มีแถบเลื่อน) ข้อความยาวบรรทัดเดียวตัดเป็น … ด้วย <code>text-overflow: ellipsis</code> + <code>white-space: nowrap</code> + <code>overflow: hidden</code></p>
+  <div class="note qa"><b>มุมมอง QA</b>ข้อความที่ถูกตัดด้วย ellipsis ยังอยู่ครบใน DOM เทสต์ที่ตรวจ <code>toHaveText</code> จะผ่าน แต่ผู้ใช้เห็นไม่ครบ ต้องทดสอบด้วยข้อความยาว/ภาษาไทยจริง และตรวจด้วยสายตาหรือ screenshot</div>
+</section>
+
+<section class="sec" data-title="display และ position" data-short="Position">
+  <h2><code>display</code> และ <code>position</code></h2>
+  <table>
+    <tr><th>display</th><th>พฤติกรรม</th></tr>
+    <tr><td><code>block</code></td><td>เต็มความกว้าง ขึ้นบรรทัดใหม่ (div, p, h1, section)</td></tr>
+    <tr><td><code>inline</code></td><td>อยู่ในบรรทัด ตั้ง width/height ไม่ได้ (span, a, strong)</td></tr>
+    <tr><td><code>inline-block</code></td><td>อยู่ในบรรทัด แต่ตั้ง width/height/padding ได้</td></tr>
+    <tr><td><code>none</code></td><td>ไม่ถูกวาดเลย ไม่กินพื้นที่</td></tr>
+    <tr><td><code>flex</code> / <code>grid</code></td><td>จัด layout ให้ลูก (บทที่ 6)</td></tr>
+  </table>
+  <div class="code"><div class="code-head"><span>position และ z-index · css</span><button type="button" class="copy">คัดลอก</button></div><pre><code>.card     { position: relative; }          /* อยู่ที่เดิม แต่เป็น "ฐาน" ให้ลูกที่เป็น absolute */
+.badge    { position: absolute; top: 8px; right: 8px; }   /* อิงกับบรรพบุรุษตัวแรกที่ไม่ใช่ static */
+.toast    { position: fixed; bottom: 16px; right: 16px; } /* อิงกับหน้าจอ ไม่เลื่อนตาม scroll */
+.header   { position: sticky; top: 0; }    /* เลื่อนตามปกติ แล้ว "ติด" เมื่อถึงขอบบน */
+
+.modal    { position: fixed; inset: 0; z-index: 100; }    /* z-index มากกว่า = อยู่บนกว่า */
+/* z-index เทียบกันได้เฉพาะใน stacking context เดียวกัน
+   (position + z-index, opacity &lt; 1, transform ฯลฯ สร้าง context ใหม่) */</code></pre></div>
+  <div class="note qa"><b>ต้นเหตุยอดฮิตของ "element click intercepted"</b>toast, cookie banner, modal backdrop, sticky header หรือ badge ที่ใช้ <code>position: fixed/absolute</code> และ <code>z-index</code> สูง ลอยทับปุ่มที่จะคลิก ผู้ใช้อาจมองไม่เห็นด้วยซ้ำถ้า overlay โปร่งใส</div>
+</section>
+
+<section class="sec" data-title="Visibility: 'มองเห็น' มีหลายความหมาย" data-short="Visibility">
+  <h2>Visibility: "มองเห็น" มีหลายความหมาย</h2>
+  <p>ผลด้านล่างได้จากการรันจริงด้วย Playwright กับไฟล์ตัวอย่างของบทนี้ คอลัมน์ "Playwright" ใช้นิยามของ <code>toBeVisible()</code>: กล่องมีขนาดไม่เป็นศูนย์ และ <code>visibility</code> ไม่ใช่ <code>hidden</code></p>
+  <table>
+    <tr><th>วิธีซ่อน</th><th>ผู้ใช้เห็น</th><th>กินพื้นที่</th><th>Playwright toBeVisible</th><th>Screen reader</th><th>Playwright click()</th></tr>
+    <tr><td><code>display:none</code> / <code>hidden</code></td><td>ไม่</td><td>ไม่</td><td>hidden</td><td>ไม่อ่าน</td><td>รอจน timeout</td></tr>
+    <tr><td><code>visibility:hidden</code></td><td>ไม่</td><td>กิน</td><td>hidden</td><td>ไม่อ่าน</td><td>รอจน timeout</td></tr>
+    <tr><td><code>opacity:0</code></td><td>ไม่</td><td>กิน</td><td><b>visible</b></td><td>อ่าน</td><td><b>คลิกผ่าน</b> (ผู้ใช้มองไม่เห็นปุ่ม)</td></tr>
+    <tr><td>width/height 0</td><td>ไม่</td><td>ไม่</td><td>hidden</td><td>มักยังอ่าน</td><td>รอจน timeout</td></tr>
+    <tr><td>อยู่นอกจอ (<code>left:-9999px</code>)</td><td>ไม่</td><td>ไม่</td><td><b>visible</b></td><td>อ่าน</td><td>ล้มเหลว (เลื่อนไปไม่ถึง)</td></tr>
+    <tr><td>sr-only (1px + clip)</td><td>ไม่</td><td>แทบไม่</td><td><b>visible</b></td><td>อ่าน</td><td>ล้มเหลว</td></tr>
+    <tr><td><code>pointer-events:none</code></td><td>เห็น</td><td>กิน</td><td>visible</td><td>อ่าน</td><td>ล้มเหลว (แต่ Tab + Enter ยังกดได้)</td></tr>
+    <tr><td>มี element อื่นทับ</td><td>เห็นหรือไม่เห็นก็ได้</td><td>กิน</td><td>visible</td><td>อ่าน</td><td>ล้มเหลว: "... intercepts pointer events"</td></tr>
+    <tr><td><code>aria-hidden="true"</code></td><td>เห็น</td><td>กิน</td><td>visible</td><td><b>ไม่อ่าน</b></td><td>คลิกผ่าน แต่ <code>getByRole</code> หาไม่เจอ</td></tr>
+  </table>
+  <div class="note bad"><b>บทเรียนที่สำคัญที่สุด</b><code>toBeVisible()</code> ผ่าน ไม่ได้แปลว่าผู้ใช้เห็น และ <code>click()</code> ผ่าน ไม่ได้แปลว่าผู้ใช้กดได้ (เช่น <code>opacity:0</code> หรือปุ่มที่ถูกซ่อนใน container ที่ <code>overflow:hidden</code> ซึ่ง Playwright เลื่อน container ให้เองได้) ถ้าความ "มองเห็นได้จริง" สำคัญ ให้เพิ่ม <code>toBeInViewport()</code> ก่อนคลิก หรือใช้ visual comparison</div>
+</section>
+
+<section class="sec" data-title="ตัวอย่าง: Visibility Lab" data-short="ลองเลย">
+  <h2>ตัวอย่างที่รันได้: Visibility Lab</h2>
+  <p>ไฟล์ <code>examples/lesson-05-visibility-lab.html</code> ให้เลือกวิธีซ่อนปุ่มทีละแบบ แล้วตารางจะตรวจแบบเดียวกับที่ test tool คิด (ขนาดกล่อง, <code>elementFromPoint</code> ที่จุดกึ่งกลาง) ส่วนล่างเป็นเครื่องคิดเลข Box Model</p>
+  <div class="lab" data-mode="run" data-src="PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9InRoIj4KPGhlYWQ+CiAgPG1ldGEgY2hhcnNldD0iVVRGLTgiPgogIDxtZXRhIG5hbWU9InZpZXdwb3J0IiBjb250ZW50PSJ3aWR0aD1kZXZpY2Utd2lkdGgsIGluaXRpYWwtc2NhbGU9MS4wIj4KICA8dGl0bGU+VmlzaWJpbGl0eSBMYWIgfCDguJrguJfguJfguLXguYggNTwvdGl0bGU+CiAgPHN0eWxlPgogICAgYm9keSB7IGZvbnQtZmFtaWx5OiBzeXN0ZW0tdWksIHNhbnMtc2VyaWY7IG1hcmdpbjogMTZweDsgY29sb3I6ICMxZTI5M2I7IGxpbmUtaGVpZ2h0OiAxLjU7IH0KICAgIGZpZWxkc2V0IHsgYm9yZGVyOiAxcHggc29saWQgI2NiZDVlMTsgYm9yZGVyLXJhZGl1czogOHB4OyBtYXJnaW4tYm90dG9tOiAxMnB4OyB9CiAgICBmaWVsZHNldCBsYWJlbCB7IGRpc3BsYXk6IGlubGluZS1ibG9jazsgbWFyZ2luOiAycHggMTBweCAycHggMDsgfQogICAgLnN0YWdlIHsgcG9zaXRpb246IHJlbGF0aXZlOyBoZWlnaHQ6IDkwcHg7IGJvcmRlcjogMnB4IGRhc2hlZCAjOTRhM2I4OyBib3JkZXItcmFkaXVzOiA4cHg7IHBhZGRpbmc6IDIwcHg7IG92ZXJmbG93OiBoaWRkZW47IH0KICAgICN0YXJnZXQgeyBmb250OiBpbmhlcml0OyBwYWRkaW5nOiA4cHggMTZweDsgYmFja2dyb3VuZDogIzI1NjNlYjsgY29sb3I6ICNmZmY7IGJvcmRlcjogMDsgYm9yZGVyLXJhZGl1czogNnB4OyBwb3NpdGlvbjogcmVsYXRpdmU7IH0KICAgICNvdmVybGF5IHsgcG9zaXRpb246IGFic29sdXRlOyBpbnNldDogMDsgYmFja2dyb3VuZDogcmdiYSgyNTUsIDI1NSwgMjU1LCAwLjAxKTsgZGlzcGxheTogbm9uZTsgfQogICAgI2NvdmVyIHsgcG9zaXRpb246IGFic29sdXRlOyBsZWZ0OiAxMHB4OyB0b3A6IDEwcHg7IHdpZHRoOiAyMjBweDsgaGVpZ2h0OiA3MHB4OyBiYWNrZ3JvdW5kOiAjZmRlNjhhOyB6LWluZGV4OiAyOyBkaXNwbGF5OiBub25lOyB9CgogICAgLyog4LmA4LiX4LiE4LiZ4Li04LiE4LiB4Liy4Lij4LiL4LmI4Lit4LiZ4LmB4LiV4LmI4Lil4Liw4LmB4Lia4LiaIOC5g+C4quC5iOC5gOC4m+C5h+C4mSBjbGFzcyDguYPguKvguYkgI3RhcmdldCAqLwogICAgLnQtZGlzcGxheS1ub25lIHsgZGlzcGxheTogbm9uZTsgfQogICAgLnQtdmlzaWJpbGl0eS1oaWRkZW4geyB2aXNpYmlsaXR5OiBoaWRkZW47IH0KICAgIC50LW9wYWNpdHktMCB7IG9wYWNpdHk6IDA7IH0KICAgIC50LXplcm8tc2l6ZSB7IHdpZHRoOiAwOyBoZWlnaHQ6IDA7IHBhZGRpbmc6IDAgIWltcG9ydGFudDsgb3ZlcmZsb3c6IGhpZGRlbjsgfQogICAgLnQtb2Zmc2NyZWVuIHsgcG9zaXRpb246IGFic29sdXRlICFpbXBvcnRhbnQ7IGxlZnQ6IC05OTk5cHg7IH0KICAgIC50LXNyLW9ubHkgeyBwb3NpdGlvbjogYWJzb2x1dGUgIWltcG9ydGFudDsgd2lkdGg6IDFweDsgaGVpZ2h0OiAxcHg7IHBhZGRpbmc6IDAgIWltcG9ydGFudDsgb3ZlcmZsb3c6IGhpZGRlbjsgY2xpcC1wYXRoOiBpbnNldCg1MCUpOyB3aGl0ZS1zcGFjZTogbm93cmFwOyB9CiAgICAudC1wb2ludGVyLW5vbmUgeyBwb2ludGVyLWV2ZW50czogbm9uZTsgfQoKICAgIHRhYmxlIHsgYm9yZGVyLWNvbGxhcHNlOiBjb2xsYXBzZTsgbWFyZ2luLXRvcDogMTBweDsgfQogICAgdGQsIHRoIHsgYm9yZGVyOiAxcHggc29saWQgI2UyZThmMDsgcGFkZGluZzogNHB4IDEwcHg7IHRleHQtYWxpZ246IGxlZnQ7IH0KICAgIC55ZXMgeyBjb2xvcjogIzE1ODAzZDsgZm9udC13ZWlnaHQ6IDcwMDsgfSAubm8geyBjb2xvcjogI2I5MWMxYzsgZm9udC13ZWlnaHQ6IDcwMDsgfQoKICAgIC5ib3gtZGVtbyB7IG1hcmdpbi10b3A6IDE4cHg7IH0KICAgICNib3ggeyBiYWNrZ3JvdW5kOiAjZGJlYWZlOyBib3JkZXI6IHNvbGlkICMxZDRlZDg7IG1hcmdpbjogMTBweCAwOyB9CiAgPC9zdHlsZT4KPC9oZWFkPgo8Ym9keT4KICA8aDE+VmlzaWJpbGl0eSBMYWI8L2gxPgoKICA8ZmllbGRzZXQgaWQ9InRlY2huaXF1ZXMiPgogICAgPGxlZ2VuZD7guYDguKXguLfguK3guIHguKfguLTguJjguLXguIvguYjguK3guJkv4Lia4Lix4LiH4Lib4Li44LmI4LihICLguKrguLHguYjguIfguIvguLfguYnguK0iPC9sZWdlbmQ+CiAgICA8bGFiZWw+PGlucHV0IHR5cGU9InJhZGlvIiBuYW1lPSJ0IiB2YWx1ZT0iIiBjaGVja2VkPiDguJvguIHguJXguLQ8L2xhYmVsPgogICAgPGxhYmVsPjxpbnB1dCB0eXBlPSJyYWRpbyIgbmFtZT0idCIgdmFsdWU9InQtZGlzcGxheS1ub25lIj4gZGlzcGxheTpub25lPC9sYWJlbD4KICAgIDxsYWJlbD48aW5wdXQgdHlwZT0icmFkaW8iIG5hbWU9InQiIHZhbHVlPSJ0LXZpc2liaWxpdHktaGlkZGVuIj4gdmlzaWJpbGl0eTpoaWRkZW48L2xhYmVsPgogICAgPGxhYmVsPjxpbnB1dCB0eXBlPSJyYWRpbyIgbmFtZT0idCIgdmFsdWU9InQtb3BhY2l0eS0wIj4gb3BhY2l0eTowPC9sYWJlbD4KICAgIDxsYWJlbD48aW5wdXQgdHlwZT0icmFkaW8iIG5hbWU9InQiIHZhbHVlPSJhdHRyLWhpZGRlbiI+IGhpZGRlbiBhdHRyaWJ1dGU8L2xhYmVsPgogICAgPGxhYmVsPjxpbnB1dCB0eXBlPSJyYWRpbyIgbmFtZT0idCIgdmFsdWU9InQtemVyby1zaXplIj4gd2lkdGgvaGVpZ2h0IDA8L2xhYmVsPgogICAgPGxhYmVsPjxpbnB1dCB0eXBlPSJyYWRpbyIgbmFtZT0idCIgdmFsdWU9InQtb2Zmc2NyZWVuIj4g4LiZ4Lit4LiB4LiI4LitIChsZWZ0Oi05OTk5cHgpPC9sYWJlbD4KICAgIDxsYWJlbD48aW5wdXQgdHlwZT0icmFkaW8iIG5hbWU9InQiIHZhbHVlPSJ0LXNyLW9ubHkiPiBzci1vbmx5ICgxcHgpPC9sYWJlbD4KICAgIDxsYWJlbD48aW5wdXQgdHlwZT0icmFkaW8iIG5hbWU9InQiIHZhbHVlPSJ0LXBvaW50ZXItbm9uZSI+IHBvaW50ZXItZXZlbnRzOm5vbmU8L2xhYmVsPgogICAgPGxhYmVsPjxpbnB1dCB0eXBlPSJyYWRpbyIgbmFtZT0idCIgdmFsdWU9Im92ZXJsYXkiPiDguKHguLUgb3ZlcmxheSDguYPguKog4LmGIOC4l+C4seC4mjwvbGFiZWw+CiAgICA8bGFiZWw+PGlucHV0IHR5cGU9InJhZGlvIiBuYW1lPSJ0IiB2YWx1ZT0iY292ZXIiPiBlbGVtZW50IOC4reC4t+C5iOC4meC4l+C4seC4miAoei1pbmRleCk8L2xhYmVsPgogICAgPGxhYmVsPjxpbnB1dCB0eXBlPSJyYWRpbyIgbmFtZT0idCIgdmFsdWU9ImFyaWEtaGlkZGVuIj4gYXJpYS1oaWRkZW49InRydWUiPC9sYWJlbD4KICA8L2ZpZWxkc2V0PgoKICA8ZGl2IGNsYXNzPSJzdGFnZSIgaWQ9InN0YWdlIj4KICAgIDxidXR0b24gaWQ9InRhcmdldCIgdHlwZT0iYnV0dG9uIiBkYXRhLXRlc3RpZD0iYnV5Ij7guKrguLHguYjguIfguIvguLfguYnguK08L2J1dHRvbj4KICAgIDxkaXYgaWQ9ImNvdmVyIj7guIHguKXguYjguK3guIfguYLguJvguKPguYLguKHguIrguLHguJnguJfguLXguYjguKXguK3guKLguJfguLHguJo8L2Rpdj4KICAgIDxkaXYgaWQ9Im92ZXJsYXkiPjwvZGl2PgogIDwvZGl2PgogIDxwIGlkPSJjbGlja2VkIiBkYXRhLXRlc3RpZD0iY2xpY2tlZCI+4Lii4Lix4LiH4LmE4Lih4LmI4Lih4Li14LiB4Liy4Lij4LiE4Lil4Li04LiBPC9wPgoKICA8dGFibGUgYXJpYS1sYWJlbD0i4Lic4Lil4LiB4Liy4Lij4LiV4Lij4Lin4LiIIj4KICAgIDx0Ym9keSBpZD0icmVwb3J0Ij48L3Rib2R5PgogIDwvdGFibGU+CgogIDxzZWN0aW9uIGNsYXNzPSJib3gtZGVtbyI+CiAgICA8aDI+Qm94IE1vZGVsPC9oMj4KICAgIDxsYWJlbD53aWR0aCA8aW5wdXQgaWQ9InciIHR5cGU9Im51bWJlciIgdmFsdWU9IjIwMCIgbWluPSIwIiBzdHlsZT0id2lkdGg6NzBweCI+PC9sYWJlbD4KICAgIDxsYWJlbD5wYWRkaW5nIDxpbnB1dCBpZD0icCIgdHlwZT0ibnVtYmVyIiB2YWx1ZT0iMjAiIG1pbj0iMCIgc3R5bGU9IndpZHRoOjYwcHgiPjwvbGFiZWw+CiAgICA8bGFiZWw+Ym9yZGVyIDxpbnB1dCBpZD0iYiIgdHlwZT0ibnVtYmVyIiB2YWx1ZT0iNSIgbWluPSIwIiBzdHlsZT0id2lkdGg6NjBweCI+PC9sYWJlbD4KICAgIDxsYWJlbD48aW5wdXQgaWQ9ImJiIiB0eXBlPSJjaGVja2JveCI+IGJveC1zaXppbmc6IGJvcmRlci1ib3g8L2xhYmVsPgogICAgPGRpdiBpZD0iYm94Ij7guIHguKXguYjguK3guIfguJXguLHguKfguK3guKLguYjguLLguIc8L2Rpdj4KICAgIDxwIGlkPSJib3gtcmVwb3J0Ij48L3A+CiAgPC9zZWN0aW9uPgoKPHNjcmlwdD4KICBjb25zdCB0YXJnZXQgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgndGFyZ2V0Jyk7CiAgY29uc3Qgc3RhZ2UgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnc3RhZ2UnKTsKICBjb25zdCByZXBvcnQgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgncmVwb3J0Jyk7CgogIHRhcmdldC5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsICgpID0+IHsKICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdjbGlja2VkJykudGV4dENvbnRlbnQgPSAn4Lib4Li44LmI4Lih4LiW4Li54LiB4LiE4Lil4Li04LiB4LmB4Lil4LmJ4LinICgnICsgbmV3IERhdGUoKS50b0xvY2FsZVRpbWVTdHJpbmcoJ3RoLVRIJykgKyAnKSc7CiAgfSk7CgogIGZ1bmN0aW9uIGFwcGx5KHZhbHVlKSB7CiAgICB0YXJnZXQuY2xhc3NOYW1lID0gJyc7CiAgICB0YXJnZXQuaGlkZGVuID0gZmFsc2U7CiAgICB0YXJnZXQucmVtb3ZlQXR0cmlidXRlKCdhcmlhLWhpZGRlbicpOwogICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ292ZXJsYXknKS5zdHlsZS5kaXNwbGF5ID0gJ25vbmUnOwogICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2NvdmVyJykuc3R5bGUuZGlzcGxheSA9ICdub25lJzsKICAgIGlmICh2YWx1ZSA9PT0gJ2F0dHItaGlkZGVuJykgdGFyZ2V0LmhpZGRlbiA9IHRydWU7CiAgICBlbHNlIGlmICh2YWx1ZSA9PT0gJ292ZXJsYXknKSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnb3ZlcmxheScpLnN0eWxlLmRpc3BsYXkgPSAnYmxvY2snOwogICAgZWxzZSBpZiAodmFsdWUgPT09ICdjb3ZlcicpIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdjb3ZlcicpLnN0eWxlLmRpc3BsYXkgPSAnYmxvY2snOwogICAgZWxzZSBpZiAodmFsdWUgPT09ICdhcmlhLWhpZGRlbicpIHRhcmdldC5zZXRBdHRyaWJ1dGUoJ2FyaWEtaGlkZGVuJywgJ3RydWUnKTsKICAgIGVsc2UgaWYgKHZhbHVlKSB0YXJnZXQuY2xhc3NMaXN0LmFkZCh2YWx1ZSk7CiAgICBpbnNwZWN0KCk7CiAgfQoKICAvLyDguJXguKPguKfguIjguYHguJrguJrguYDguJTguLXguKLguKfguIHguLHguJrguJfguLXguYggdGVzdCB0b29sIOC4hOC4tOC4lAogIGZ1bmN0aW9uIGluc3BlY3QoKSB7CiAgICBjb25zdCByZWN0ID0gdGFyZ2V0LmdldEJvdW5kaW5nQ2xpZW50UmVjdCgpOwogICAgY29uc3Qgc3R5bGUgPSBnZXRDb21wdXRlZFN0eWxlKHRhcmdldCk7CiAgICBjb25zdCBoYXNCb3ggPSByZWN0LndpZHRoID4gMCAmJiByZWN0LmhlaWdodCA+IDA7CiAgICAvLyDguJnguLTguKLguLLguKHguILguK3guIcgUGxheXdyaWdodDog4LiB4Lil4LmI4Lit4LiH4LmE4Lih4LmI4Lin4LmI4Liy4LiHIOC5geC4peC4sCB2aXNpYmlsaXR5IOC5hOC4oeC5iOC5g+C4iuC5iCBoaWRkZW4KICAgIGNvbnN0IHB3VmlzaWJsZSA9IGhhc0JveCAmJiBzdHlsZS52aXNpYmlsaXR5ICE9PSAnaGlkZGVuJzsKICAgIGNvbnN0IGN4ID0gcmVjdC5sZWZ0ICsgcmVjdC53aWR0aCAvIDI7CiAgICBjb25zdCBjeSA9IHJlY3QudG9wICsgcmVjdC5oZWlnaHQgLyAyOwogICAgY29uc3QgaW5WaWV3cG9ydCA9IGN4ID49IDAgJiYgY3kgPj0gMCAmJiBjeCA8PSBpbm5lcldpZHRoICYmIGN5IDw9IGlubmVySGVpZ2h0OwogICAgY29uc3QgaGl0ID0gaW5WaWV3cG9ydCA/IGRvY3VtZW50LmVsZW1lbnRGcm9tUG9pbnQoY3gsIGN5KSA6IG51bGw7CiAgICBjb25zdCByZWNlaXZlc0NsaWNrID0gISFoaXQgJiYgKGhpdCA9PT0gdGFyZ2V0IHx8IHRhcmdldC5jb250YWlucyhoaXQpKTsKICAgIGNvbnN0IHJvd3MgPSBbCiAgICAgIFsn4Lit4Lii4Li54LmI4LmD4LiZIERPTScsIHRhcmdldC5pc0Nvbm5lY3RlZF0sCiAgICAgIFsn4LiC4LiZ4Liy4LiU4LiB4Lil4LmI4Lit4LiHJywgTWF0aC5yb3VuZChyZWN0LndpZHRoKSArICcgw5cgJyArIE1hdGgucm91bmQocmVjdC5oZWlnaHQpXSwKICAgICAgWydkaXNwbGF5IC8gdmlzaWJpbGl0eSAvIG9wYWNpdHknLCBzdHlsZS5kaXNwbGF5ICsgJyAvICcgKyBzdHlsZS52aXNpYmlsaXR5ICsgJyAvICcgKyBzdHlsZS5vcGFjaXR5XSwKICAgICAgWydQbGF5d3JpZ2h0IHRvQmVWaXNpYmxlKCkg4LiZ4LmI4Liy4LiI4LiwJywgcHdWaXNpYmxlXSwKICAgICAgWyfguIjguLjguJTguIHguLbguYjguIfguIHguKXguLLguIfguK3guKLguLnguYjguYPguJnguIjguK0nLCBpblZpZXdwb3J0XSwKICAgICAgWydlbGVtZW50RnJvbVBvaW50IOC4l+C4teC5iOC4iOC4uOC4lOC4geC4tuC5iOC4h+C4geC4peC4suC4hycsIGhpdCA/IChoaXQuaWQgPyAnIycgKyBoaXQuaWQgOiBoaXQudGFnTmFtZS50b0xvd2VyQ2FzZSgpKSA6ICco4LmE4Lih4LmI4Lih4Li1KSddLAogICAgICBbJ+C4hOC4peC4tOC4geC5geC4peC5ieC4p+C4luC4tuC4h+C4m+C4uOC5iOC4oeC4iOC4o+C4tOC4hycsIHJlY2VpdmVzQ2xpY2tdLAogICAgICBbJ3NjcmVlbiByZWFkZXIg4LmA4Lir4LmH4LiZ4Lib4Li44LmI4LihJywgc3R5bGUuZGlzcGxheSAhPT0gJ25vbmUnICYmIHN0eWxlLnZpc2liaWxpdHkgIT09ICdoaWRkZW4nICYmICF0YXJnZXQuaGlkZGVuICYmIHRhcmdldC5nZXRBdHRyaWJ1dGUoJ2FyaWEtaGlkZGVuJykgIT09ICd0cnVlJ10sCiAgICBdOwogICAgcmVwb3J0LnRleHRDb250ZW50ID0gJyc7CiAgICByb3dzLmZvckVhY2goKFtrLCB2XSkgPT4gewogICAgICBjb25zdCB0ciA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ3RyJyk7CiAgICAgIGNvbnN0IHRoID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgndGgnKTsgdGgudGV4dENvbnRlbnQgPSBrOwogICAgICBjb25zdCB0ZCA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ3RkJyk7CiAgICAgIGlmICh0eXBlb2YgdiA9PT0gJ2Jvb2xlYW4nKSB7IHRkLnRleHRDb250ZW50ID0gdiA/ICfguYPguIrguYgnIDogJ+C5hOC4oeC5iCc7IHRkLmNsYXNzTmFtZSA9IHYgPyAneWVzJyA6ICdubyc7IH0KICAgICAgZWxzZSB0ZC50ZXh0Q29udGVudCA9IHY7CiAgICAgIHRyLmFwcGVuZCh0aCwgdGQpOwogICAgICByZXBvcnQuYXBwZW5kQ2hpbGQodHIpOwogICAgfSk7CiAgfQoKICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgndGVjaG5pcXVlcycpLmFkZEV2ZW50TGlzdGVuZXIoJ2NoYW5nZScsIChlKSA9PiBhcHBseShlLnRhcmdldC52YWx1ZSkpOwoKICAvLyBCb3ggbW9kZWw6IGNvbnRlbnQtYm94ICjguITguYjguLLguYDguKPguLTguYjguKHguJXguYnguJkpIHZzIGJvcmRlci1ib3gKICBmdW5jdGlvbiBib3goKSB7CiAgICBjb25zdCBlbCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdib3gnKTsKICAgIGNvbnN0IHcgPSArZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3cnKS52YWx1ZSwgcCA9ICtkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgncCcpLnZhbHVlLCBiID0gK2RvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdiJykudmFsdWU7CiAgICBlbC5zdHlsZS53aWR0aCA9IHcgKyAncHgnOwogICAgZWwuc3R5bGUucGFkZGluZyA9IHAgKyAncHgnOwogICAgZWwuc3R5bGUuYm9yZGVyV2lkdGggPSBiICsgJ3B4JzsKICAgIGVsLnN0eWxlLmJveFNpemluZyA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdiYicpLmNoZWNrZWQgPyAnYm9yZGVyLWJveCcgOiAnY29udGVudC1ib3gnOwogICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2JveC1yZXBvcnQnKS50ZXh0Q29udGVudCA9CiAgICAgICfguITguKfguLLguKHguIHguKfguYnguLLguIfguJfguLXguYjguYDguKvguYfguJnguIjguKPguLTguIcgKGdldEJvdW5kaW5nQ2xpZW50UmVjdCkgPSAnICsgZWwuZ2V0Qm91bmRpbmdDbGllbnRSZWN0KCkud2lkdGggKyAncHggICcgKwogICAgICAnKGJveC1zaXppbmc6ICcgKyBlbC5zdHlsZS5ib3hTaXppbmcgKyAnKSc7CiAgfQogIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoJy5ib3gtZGVtbycpLmFkZEV2ZW50TGlzdGVuZXIoJ2lucHV0JywgYm94KTsKCiAgYXBwbHkoJycpOwogIGJveCgpOwo8L3NjcmlwdD4KPC9ib2R5Pgo8L2h0bWw+Cg==" data-chips="[]"><div class="lab-title">Lab · <b>lesson-05-visibility-lab.html</b> · รันโค้ดได้จริง แก้แล้วกด "แสดงผลโค้ดนี้"</div><textarea class="lab-area" spellcheck="false" aria-label="โค้ดสำหรับทดลอง"></textarea><div class="row"><button type="button" class="lab-run">แสดงผลโค้ดนี้</button><button type="button" class="lab-reset ghost">คืนค่าตัวอย่างเดิม</button><span class="vp">ความกว้าง: <button type="button" data-vp="360">360</button><button type="button" data-vp="768">768</button><button type="button" data-vp="full" class="on">เต็ม</button></span></div><div class="frame-wrap"><iframe class="lab-frame" title="ผลลัพธ์ของโค้ด" sandbox="allow-scripts allow-forms allow-modals"></iframe></div></div>
+  <div class="note ex"><b>ลองทำ</b>เลือกทีละแบบ แล้วลองคลิกปุ่ม "สั่งซื้อ" ด้วยเมาส์จริง จากนั้นกด Tab ไปที่ปุ่มแล้วกด Enter เทียบผลกับตาราง แบบไหนที่เมาส์กดไม่ได้แต่คีย์บอร์ดกดได้?</div>
+  <h3>หาตัวการที่บังปุ่ม</h3>
+  <div class="code"><div class="code-head"><span>Console: element ไหนอยู่บนสุดที่จุดคลิก · js</span><button type="button" class="copy">คัดลอก</button></div><pre><code>// Console: ใครอยู่ "บนสุด" ที่จุดกึ่งกลางของปุ่ม? (หาตัวการ element click intercepted)
+const btn = document.querySelector('[data-testid="pay-a"]');
+const r = btn.getBoundingClientRect();
+const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+
+top === btn || btn.contains(top)  // true = คลิกถึงปุ่มจริง
+top                                // ถ้าไม่ใช่ปุ่ม: นี่คือตัวที่บังอยู่ (คลิกขวา &gt; Reveal in Elements panel)</code></pre></div>
+  <p>หรือใช้ DevTools: วางเมาส์บน element ใน Elements panel จะเห็นกล่อง content (ฟ้า) padding (เขียว) border (เหลือง) margin (ส้ม) และแท็บ <b>Computed</b> แสดงไดอะแกรม box model พร้อมตัวเลข</p>
+</section>
+
+<section class="sec" data-title="มุมมอง QA: อ่าน error ของ test tool" data-short="มุมมอง QA">
+  <h2>มุมมอง QA: อ่าน error ของ test tool แล้วรู้ทันทีว่าเป็นเรื่อง CSS</h2>
+  <table>
+    <tr><th>ข้อความ error (Playwright)</th><th>สาเหตุที่เป็นไปได้</th><th>วิธีตรวจ</th></tr>
+    <tr><td><code>element is not visible</code></td><td>display:none, visibility:hidden, ขนาด 0, ยังไม่ได้เปิด (เมนู/accordion)</td><td>Computed ของ element และ parent</td></tr>
+    <tr><td><code>&lt;div class="..."&gt; intercepts pointer events</code></td><td>overlay, toast, sticky header, badge ที่ z-index สูงกว่า</td><td><code>elementFromPoint</code> / ข้อความ error บอกชื่อ element มาให้แล้ว</td></tr>
+    <tr><td><code>element is outside of the viewport</code></td><td>ตำแหน่งติดลบ, ถูกตัดใน container</td><td>ดู <code>getBoundingClientRect()</code></td></tr>
+    <tr><td><code>element is not stable</code></td><td>กำลังมี animation/transition</td><td>ปิด animation ในโหมดเทสต์ หรือรอให้นิ่ง</td></tr>
+    <tr><td><code>element is not enabled</code></td><td><code>disabled</code> หรือ <code>aria-disabled</code></td><td>ดู attribute</td></tr>
+  </table>
+  <div class="note warn"><b>อย่ารีบใช้ <code>force: true</code></b>การบังคับคลิกทะลุ overlay ทำให้เทสต์ผ่าน แต่ซ่อนบั๊กจริงที่ผู้ใช้เจอ ใช้เฉพาะเมื่อพิสูจน์แล้วว่าเป็นเรื่องของเทสต์ ไม่ใช่ของผลิตภัณฑ์</div>
+</section>
+
+<section class="sec" data-title="เช็กความเข้าใจ (Quiz)" data-short="Quiz">
+  <h2>เช็กความเข้าใจ (Quiz)</h2>
+  <div id="quiz-score">คะแนน 0/6</div>
+
+  <div class="quiz"><p class="q">1) <code>width: 300px; padding: 10px; border: 2px solid</code> (content-box) กล่องกว้างจริงเท่าไร?</p>
+    <button type="button" class="opt" data-ok="0" data-why="content-box ไม่รวม padding และ border ใน width">300px</button>
+    <button type="button" class="opt" data-ok="1" data-why="300 + 10×2 + 2×2 = 324px (margin อยู่นอกกล่อง ไม่นับ)">324px</button>
+    <button type="button" class="opt" data-ok="0" data-why="นับ border ไปข้างละ 2 ไม่ใช่ 4 ข้าง">328px</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">2) block A มี <code>margin-bottom: 20px</code> และ block B ถัดไปมี <code>margin-top: 30px</code> ห่างกันเท่าไร?</p>
+    <button type="button" class="opt" data-ok="0" data-why="margin แนวตั้งของ block ที่ติดกันยุบรวมกัน">50px</button>
+    <button type="button" class="opt" data-ok="1" data-why="margin collapsing: เหลือค่าที่มากกว่าคือ 30px">30px</button>
+    <button type="button" class="opt" data-ok="0" data-why="ไม่ได้ใช้ค่าที่น้อยกว่า">20px</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">3) ปุ่มที่มี <code>opacity: 0</code> Playwright จะ...</p>
+    <button type="button" class="opt" data-ok="1" data-why="opacity:0 ยังมีกล่องและไม่ใช่ visibility:hidden จึงถือว่า visible และคลิกได้ ทั้งที่ผู้ใช้มองไม่เห็น">ถือว่า visible และคลิกได้</button>
+    <button type="button" class="opt" data-ok="0" data-why="Playwright ไม่ได้ดูค่า opacity ในนิยาม visible">ถือว่า hidden</button>
+    <button type="button" class="opt" data-ok="0" data-why="ไม่ได้โยน error เฉพาะสำหรับ opacity">โยน error ว่า transparent</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">4) error <code>&lt;div class="toast"&gt; intercepts pointer events</code> หมายความว่า?</p>
+    <button type="button" class="opt" data-ok="0" data-why="ปุ่มอาจมองเห็นได้ แต่มีของทับ">ปุ่มถูกซ่อนด้วย display:none</button>
+    <button type="button" class="opt" data-ok="1" data-why="ที่จุดคลิกมี div.toast อยู่บนสุด การคลิกจะโดน toast แทน ต้องรอให้ toast หายหรือปิดก่อน">มี toast อยู่บนสุดที่ตำแหน่งปุ่ม การคลิกจะโดน toast แทน</button>
+    <button type="button" class="opt" data-ok="0" data-why="ไม่เกี่ยวกับ event listener ของปุ่ม">ปุ่มไม่มี event listener</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">5) <code>position: absolute</code> อิงตำแหน่งกับอะไร?</p>
+    <button type="button" class="opt" data-ok="0" data-why="นั่นคือ fixed">หน้าจอ (viewport) เสมอ</button>
+    <button type="button" class="opt" data-ok="1" data-why="อิงกับบรรพบุรุษตัวแรกที่ position ไม่ใช่ static (ถ้าไม่มี จะอิงกับหน้าเอกสาร)">บรรพบุรุษตัวแรกที่ position ไม่ใช่ static</button>
+    <button type="button" class="opt" data-ok="0" data-why="ไม่ได้อิงกับ parent ตรง ๆ ถ้า parent เป็น static">parent ตรงเสมอ</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">6) container ของปุ่มมี <code>pointer-events: none</code> ผู้ใช้คีย์บอร์ดกด Tab ไปที่ปุ่มแล้วกด Enter ได้ไหม?</p>
+    <button type="button" class="opt" data-ok="1" data-why="pointer-events มีผลกับเมาส์/นิ้ว ไม่ได้ปิดการโฟกัสและคีย์บอร์ด ปุ่มจึงยังกดด้วยคีย์บอร์ดได้ (เทสต์ที่ใช้ press('Enter') อาจผ่านทั้งที่เมาส์กดไม่ได้)">ได้ เพราะ pointer-events มีผลกับเมาส์เท่านั้น</button>
+    <button type="button" class="opt" data-ok="0" data-why="ไม่ได้ปิดการโฟกัส">ไม่ได้ ปุ่มถูกปิดทั้งหมด</button>
+    <div class="why"></div></div>
+</section>
+
+<section class="sec" data-title="แบบฝึกหัด (ส่งให้รีวิว)" data-short="แบบฝึกหัด">
+  <h2>แบบฝึกหัด</h2>
+  <div class="note warn"><b>กติกา</b>ยังไม่เฉลยจนกว่าจะส่งงาน เก็บงานที่ <code>Frontend-QA-Course/exercises/lesson-05/</code></div>
+
+  <details open><summary>แบบฝึกหัด 1: ทำนายแล้วตรวจ — <code>ex1-visibility-predict.html</code></summary><div class="inner">
+    <p><b>อ่านโค้ดก่อน ห้ามเปิดในเบราว์เซอร์</b> แล้วกรอกตารางของ E1–E8 ลง <code>ex1-predict.md</code>:</p>
+    <p><code>id · ผู้ใช้เห็นไหม · กินพื้นที่ไหม · toBeVisible ผ่านไหม · screen reader อ่านไหม · Playwright click() สำเร็จไหม</code></p>
+    <p>จากนั้นเขียน Playwright test ตรวจคำตอบของตัวเอง (<code>isVisible()</code>, <code>click({ timeout: 1000 })</code> ใน try/catch) แล้วสรุปข้อที่ทายผิดพร้อมเหตุผล</p>
+  </div></details>
+
+  <details><summary>แบบฝึกหัด 2: ทำไมคลิกไม่ได้ — <code>ex2-click-blocked.html</code></summary><div class="inner">
+    <p>หน้าชำระเงินมีปุ่ม 4 ปุ่ม (A–D) ที่ผู้ใช้กดไม่ได้หรือมองไม่เห็นด้วยสาเหตุต่างกัน</p>
+    <ol>
+      <li>หาสาเหตุของแต่ละปุ่มด้วย DevTools และ <code>elementFromPoint</code> (ระวัง: สาเหตุหนึ่งกระทบทุกปุ่ม ต้องแก้อันนั้นก่อนถึงจะเห็นสาเหตุอื่น)</li>
+      <li>เขียน Playwright test คลิกทั้ง 4 ปุ่ม บันทึก error ที่ได้ และหาว่า <b>ข้อไหนเทสต์ผ่านทั้งที่ผู้ใช้จริงกดไม่ได้</b> พร้อมเสนอ assertion ที่จับได้</li>
+      <li>เขียน bug report ทั้ง 4 ข้อ (<code>ex2-findings.md</code>) และทำไฟล์ที่แก้แล้ว <code>ex2-fixed.html</code></li>
+    </ol>
+  </div></details>
+
+  <details><summary>แบบฝึกหัด 3: คำนวณ Box Model — <code>ex3-box-model.html</code></summary><div class="inner">
+    <p>คำนวณความกว้างที่แสดงจริงของ B1–B4 และระยะห่างระหว่าง M1–M2 <b>ด้วยมือก่อน</b> พร้อมแสดงวิธีคิด แล้วเปิดไฟล์ตรวจด้วยแท็บ Computed หรือ <code>getBoundingClientRect().width</code> บันทึกลง <code>ex3-box.md</code></p>
+  </div></details>
+
+  <details><summary>โบนัส: ฟังก์ชัน <code>isReallyClickable(el)</code></summary><div class="inner">
+    <p>เขียนฟังก์ชันที่คืน object <code>{ clickable, reason }</code> โดยตรวจ: อยู่ใน DOM, กล่องไม่ว่าง, visibility, อยู่ใน viewport และ <code>elementFromPoint</code> ที่จุดกึ่งกลางคือ element นี้หรือลูกของมัน ทดสอบกับทุกปุ่มใน ex1 และ ex2</p>
+  </div></details>
+</section>
+
+<section class="sec" data-title="เช็กลิสต์จบบทที่ 5" data-short="เช็กลิสต์">
+  <h2>เช็กลิสต์จบบทที่ 5</h2>
+  <div class="card" style="padding:12px 20px">
+    <div style="display:flex;justify-content:space-between"><span>ความคืบหน้า</span><span id="chk-count" style="font-family:var(--font-mono);color:var(--teal)">0/0</span></div>
+    <div class="bar"><i id="chk-bar"></i></div>
+  </div>
+  <label class="chk"><input type="checkbox" data-key="l5-1"><span>คำนวณขนาดกล่องได้ทั้ง content-box และ border-box รวมถึง margin collapsing</span></label>
+  <label class="chk"><input type="checkbox" data-key="l5-2"><span>อธิบาย position ทั้ง 5 แบบ และ z-index ได้</span></label>
+  <label class="chk"><input type="checkbox" data-key="l5-3"><span>บอกได้ว่าการซ่อนแต่ละแบบ ผู้ใช้ / screen reader / Playwright เห็นต่างกันอย่างไร</span></label>
+  <label class="chk"><input type="checkbox" data-key="l5-4"><span>อ่าน error ของ Playwright แล้วหาตัวการที่บังได้</span></label>
+  <label class="chk"><input type="checkbox" data-key="l5-5"><span>ส่งแบบฝึกหัด 1–3 ให้รีวิว</span></label>
+</section>
+
+<footer class="foot">
+<a class="prev" href="Lesson-04_CSS-Selectors-Specificity.html"><small>← ก่อนหน้า</small>Lesson 4 · Selectors, Specificity &amp; Cascade</a>
+<a class="next" href="Lesson-06_CSS-Flex-Grid-Responsive-States.html"><small>บทถัดไป</small>Lesson 6 · Flexbox, Grid, Responsive &amp; States →</a>
+</footer>
+</div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  const PAGE = document.body.dataset.page || 'page';
+  const KEY = 'fqa:' + PAGE;
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* ใช้ได้โดยไม่ต้องจำค่า */ } }
+  const state = Object.assign({ seen: {}, chk: {} }, load());
+
+  // ---------- TOC + stepper ----------
+  const secs = Array.from(document.querySelectorAll('section.sec[data-title]'));
+  const toc = document.getElementById('toc');
+  const stepper = document.getElementById('stepper');
+  secs.forEach(function (s, i) {
+    s.id = s.id || 's' + (i + 1);
+    const h = s.querySelector('h2');
+    if (h && !h.querySelector('.n')) {
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = String(i + 1).padStart(2, '0');
+      h.prepend(n);
+    }
+    const a = document.createElement('a'); a.href = '#' + s.id; a.dataset.for = s.id;
+    a.innerHTML = '<span class="num">' + (i + 1) + '</span><span>' + s.dataset.title + '</span>';
+    toc.appendChild(a);
+    const c = document.createElement('a'); c.href = '#' + s.id; c.dataset.for = s.id;
+    c.textContent = (i + 1) + '. ' + (s.dataset.short || s.dataset.title);
+    stepper.appendChild(c);
+  });
+  document.querySelectorAll('[data-for]').forEach(function (a) {
+    a.addEventListener('click', function () { document.getElementById('sidebar').classList.remove('open'); });
+  });
+
+  function paintNav(activeId) {
+    document.querySelectorAll('[data-for]').forEach(function (a) {
+      const id = a.dataset.for;
+      a.classList.toggle('active', id === activeId);
+      const done = !!state.seen[id] && id !== activeId;
+      a.classList.toggle('done', done);
+      const num = a.querySelector('.num');
+      if (num) num.textContent = done ? '✓' : String(secs.findIndex(function (s) { return s.id === id; }) + 1);
+    });
+    const total = secs.length, n = Object.keys(state.seen).length;
+    document.getElementById('side-read').textContent = 'อ่านแล้ว ' + Math.min(n, total) + '/' + total + ' ส่วน';
+    document.getElementById('side-read-bar').style.width = Math.round(Math.min(n, total) / total * 100) + '%';
+  }
+
+  function onScroll() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    document.getElementById('topbar-fill').style.width = (max > 0 ? window.scrollY / max * 100 : 0) + '%';
+    let active = secs[0] && secs[0].id;
+    const line = window.innerHeight * 0.35;
+    secs.forEach(function (s) {
+      const r = s.getBoundingClientRect();
+      if (r.top <= line) active = s.id;
+      if (r.bottom < window.innerHeight * 0.6 || (r.top <= line && r.bottom > 0 && r.top < 0)) {
+        if (r.bottom < window.innerHeight * 0.6) state.seen[s.id] = 1;
+      }
+    });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4 && secs.length) {
+      state.seen[secs[secs.length - 1].id] = 1;
+    }
+    save(state); paintNav(active);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+
+  document.getElementById('menu-btn').addEventListener('click', function () {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  // ---------- copy buttons ----------
+  document.querySelectorAll('.code').forEach(function (box) {
+    const btn = box.querySelector('.copy'); if (!btn) return;
+    btn.addEventListener('click', function () {
+      const txt = box.querySelector('pre').innerText;
+      function ok() { btn.textContent = 'คัดลอกแล้ว ✓'; btn.classList.add('ok'); setTimeout(function () { btn.textContent = 'คัดลอก'; btn.classList.remove('ok'); }, 1400); }
+      if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(txt).then(ok, fallback); } else { fallback(); }
+      function fallback() {
+        const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); ok(); } catch (e) { btn.textContent = 'คัดลอกไม่ได้'; }
+        t.remove();
+      }
+    });
+  });
+
+  // ---------- quiz ----------
+  let right = 0, answered = 0;
+  const quizzes = document.querySelectorAll('.quiz');
+  quizzes.forEach(function (q) {
+    q.querySelectorAll('.opt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const ok = b.dataset.ok === '1';
+        q.querySelectorAll('.opt').forEach(function (o) {
+          o.disabled = true;
+          if (o.dataset.ok === '1') o.classList.add('ok');
+        });
+        if (!ok) b.classList.add('bad');
+        const why = q.querySelector('.why');
+        why.textContent = (ok ? '✅ ถูกต้อง — ' : '❌ ยังไม่ใช่ — ') + (b.dataset.why || '');
+        const correct = q.querySelector('.opt[data-ok="1"]');
+        if (!ok && correct && correct.dataset.why) why.textContent += '  ➜ คำตอบที่ถูก: ' + correct.dataset.why;
+        why.classList.add('show');
+        answered++; if (ok) right++;
+        const sc = document.getElementById('quiz-score');
+        if (sc) sc.textContent = 'คะแนน ' + right + '/' + quizzes.length + (answered === quizzes.length ? (right === quizzes.length ? ' 🎉 เต็ม!' : ' — ลองอ่านข้อที่พลาดอีกรอบนะคะ') : '');
+      });
+    });
+  });
+
+  // ---------- checklist ----------
+  const boxes = document.querySelectorAll('.chk input[data-key]');
+  function paintChk() {
+    const n = Array.from(boxes).filter(function (b) { return b.checked; }).length;
+    const out = document.getElementById('chk-count');
+    if (out) out.textContent = n + '/' + boxes.length;
+    const bar = document.getElementById('chk-bar'); if (bar) bar.style.width = (boxes.length ? n / boxes.length * 100 : 0) + '%';
+  }
+  boxes.forEach(function (b) {
+    b.checked = !!state.chk[b.dataset.key];
+    b.addEventListener('change', function () { state.chk[b.dataset.key] = b.checked ? 1 : 0; save(state); paintChk(); });
+  });
+  paintChk();
+
+  onScroll();
+})();
+
+/* Lab: playground แก้โค้ด HTML/CSS/JS แล้วดูผลใน iframe
+ * data-mode="locator" : ไม่รันสคริปต์ของหน้า แต่ทดสอบ CSS/XPath ได้ (iframe allow-same-origin)
+ * data-mode="run"     : รันสคริปต์ได้ (iframe allow-scripts, แยก origin) + ปุ่มเปลี่ยนความกว้างจอ */
+(function () {
+  'use strict';
+  function decode(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  document.querySelectorAll('.lab[data-src]').forEach(function (lab) {
+    const original = decode(lab.dataset.src);
+    const area = lab.querySelector('.lab-area');
+    const frame = lab.querySelector('.lab-frame');
+    const res = lab.querySelector('.lab-res');
+    const query = lab.querySelector('.lab-query');
+    const mode = lab.querySelector('.lab-mode');
+    const isLocator = lab.dataset.mode === 'locator';
+
+    function render() {
+      frame.dataset.ready = '0';
+      frame.srcdoc = area.value;
+    }
+    frame.addEventListener('load', function () { frame.dataset.ready = '1'; });
+
+    lab.querySelector('.lab-run').addEventListener('click', render);
+    lab.querySelector('.lab-reset').addEventListener('click', function () { area.value = original; render(); });
+
+    lab.querySelectorAll('[data-vp]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        lab.querySelectorAll('[data-vp]').forEach(function (x) { x.classList.toggle('on', x === b); });
+        frame.style.width = b.dataset.vp === 'full' ? '100%' : b.dataset.vp + 'px';
+      });
+    });
+
+    function show(text, pre) {
+      res.textContent = '';
+      const d = document.createElement('div');
+      d.textContent = text;
+      if (pre) { const p = document.createElement('pre'); p.textContent = pre; d.appendChild(p); }
+      res.appendChild(d);
+    }
+
+    function clearHighlights(doc) {
+      doc.querySelectorAll('[data-lab-hl]').forEach(function (el) {
+        el.style.outline = el.getAttribute('data-lab-old') || '';
+        el.style.outlineOffset = '';
+        el.removeAttribute('data-lab-hl');
+        el.removeAttribute('data-lab-old');
+      });
+    }
+
+    function test() {
+      const doc = frame.contentDocument;
+      if (!doc || frame.dataset.ready !== '1') { show('ตัวอย่างยังโหลดไม่เสร็จ รอสักครู่แล้วกดทดสอบอีกครั้ง'); return; }
+      clearHighlights(doc);
+      const q = query.value.trim();
+      if (!q) { show('ยังไม่ได้พิมพ์ selector'); return; }
+      let nodes = [];
+      try {
+        if (mode.value === 'css') {
+          nodes = Array.from(doc.querySelectorAll(q));
+        } else {
+          const snap = doc.evaluate(q, doc, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
+          for (let i = 0; i < snap.snapshotLength; i++) nodes.push(snap.snapshotItem(i));
+        }
+      } catch (err) { show('❌ selector ไม่ถูกต้อง: ' + err.message); return; }
+
+      const els = nodes.filter(function (n) { return n.nodeType === 1; });
+      const preview = els.slice(0, 3).map(function (el) {
+        const s = el.outerHTML.replace(/\s+/g, ' ');
+        return s.length > 170 ? s.slice(0, 170) + '…' : s;
+      }).join('\n');
+      els.forEach(function (el) {
+        el.setAttribute('data-lab-hl', '1');
+        el.setAttribute('data-lab-old', el.style.outline || '');
+        el.style.outline = '3px solid #e11d48';
+        el.style.outlineOffset = '2px';
+      });
+      let verdict;
+      if (nodes.length === 0) verdict = '❌ ไม่พบ element (0 ตัว): locator นี้จะหาไม่เจอ';
+      else if (nodes.length === 1) {
+        const el = els[0];
+        const hidden = el && (el.hidden || el.getClientRects().length === 0);
+        verdict = '✅ พบ 1 element (unique)' + (hidden ? ' แต่ element นี้ไม่แสดงผล (มีใน DOM แต่ผู้ใช้มองไม่เห็น)' : '');
+      } else verdict = '⚠️ พบ ' + nodes.length + ' elements: ถ้าเป็น Playwright locator จะฟ้อง strict mode violation';
+      show(verdict, preview);
+    }
+
+    if (isLocator) {
+      lab.querySelector('.lab-test').addEventListener('click', test);
+      query.addEventListener('keydown', function (e) { if (e.key === 'Enter') test(); });
+      const chips = lab.querySelector('.chips');
+      let examples = [];
+      try { examples = JSON.parse(lab.dataset.chips || '[]'); } catch (e) { examples = []; }
+      examples.forEach(function (ex) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = (ex[0] === 'xpath' ? 'xp ' : 'css ') + ex[1];
+        b.addEventListener('click', function () { mode.value = ex[0]; query.value = ex[1]; test(); });
+        chips.appendChild(b);
+      });
+    }
+
+    area.value = original;
+    render();
+  });
+})();
+
+</script>
+</body>
+</html>

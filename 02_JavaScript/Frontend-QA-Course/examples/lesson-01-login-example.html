@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เข้าสู่ระบบ | Mini Shop</title>
+</head>
+<body>
+
+  <header>
+    <img src="logo.png" alt="โลโก้ Mini Shop" width="120" height="40">
+    <nav aria-label="เมนูหลัก">
+      <ul>
+        <li><a href="/">หน้าแรก</a></li>
+        <li><a href="/register">สมัครสมาชิก</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h1>เข้าสู่ระบบ</h1>
+
+    <form id="login-form" data-testid="login-form" action="/login" method="post" novalidate>
+
+      <div class="field">
+        <label for="username">ชื่อผู้ใช้</label>
+        <input id="username" name="username" type="text"
+               autocomplete="username" required
+               data-testid="username">
+      </div>
+
+      <div class="field">
+        <label for="password">รหัสผ่าน</label>
+        <input id="password" name="password" type="password"
+               autocomplete="current-password" required
+               data-testid="password">
+      </div>
+
+      <p id="error-message" role="alert" data-testid="error-message" hidden>
+        ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง
+      </p>
+
+      <button type="submit" data-testid="login-button">เข้าสู่ระบบ</button>
+    </form>
+  </main>
+
+  <footer>
+    <p><small>&copy; 2026 Mini Shop</small></p>
+  </footer>
+
+</body>
+</html>

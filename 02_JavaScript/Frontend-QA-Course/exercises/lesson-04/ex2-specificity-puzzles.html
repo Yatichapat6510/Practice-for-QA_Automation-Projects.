@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Specificity Puzzles</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 16px; }
+    .puzzle { border: 1px dashed #94a3b8; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: 20px; font-weight: 700; }
+
+    /* Puzzle 1 */
+    .box p { color: blue; }
+    p.note { color: red; }
+
+    /* Puzzle 2 */
+    #p2 { color: green; }
+    .box .note.important { color: orange; }
+
+    /* Puzzle 3 */
+    .p3 { color: purple !important; }
+    #p3 { color: teal; }
+
+    /* Puzzle 4 */
+    .wrap4 { color: brown; }
+    * { color: gray; }
+
+    /* Puzzle 5 */
+    :where(#wrap5) .x { color: red; }
+    .box5 .x { color: navy; }
+    :is(#wrap5) p { color: olive; }
+  </style>
+</head>
+<body>
+  <h1>ทายสีของข้อความแต่ละข้อ ก่อนเปิด DevTools</h1>
+
+  <div class="box puzzle"><p class="note" id="p1">Puzzle 1</p></div>
+
+  <div class="box puzzle"><p class="note important" id="p2">Puzzle 2</p></div>
+
+  <div class="puzzle"><p id="p3" class="p3" style="color: black">Puzzle 3</p></div>
+
+  <div class="wrap4 puzzle"><p><span id="p4">Puzzle 4</span></p></div>
+
+  <div id="wrap5" class="box5 puzzle"><p class="x" id="p5">Puzzle 5</p></div>
+</body>
+</html>

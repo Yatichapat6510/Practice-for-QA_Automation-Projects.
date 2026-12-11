@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 3 · Attributes, data-* & Accessibility / ARIA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1117; --surface:#161b27; --surface2:#1d2433; --border:#2a3347;
+  --text:#e6e9f0; --muted:#8b95a9;
+  --gold:#e8b84b; --teal:#2dd4aa; --blue:#4b91f7; --red:#f06b6b; --purple:#9b72f7;
+  --font-th:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif;
+  --font-serif:'Fraunces',Georgia,serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-th);font-size:16px;line-height:1.75}
+a{color:var(--blue)}
+code{font-family:var(--font-mono);font-size:.88em;background:var(--surface2);border:1px solid var(--border);padding:1px 6px;border-radius:5px;color:var(--teal)}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:13.5px}
+
+#topbar{position:fixed;top:0;left:0;right:0;height:3px;background:transparent;z-index:50}
+#topbar-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--teal));transition:width .1s}
+
+#sidebar{position:fixed;top:0;left:0;bottom:0;width:272px;background:var(--surface);border-right:1px solid var(--border);padding:22px 16px;overflow:auto;z-index:40}
+#sidebar .brand{font-family:var(--font-serif);font-size:19px;color:var(--gold);line-height:1.3;margin-bottom:4px}
+#sidebar .sub{font-size:12.5px;color:var(--muted);margin-bottom:18px}
+#toc{list-style:none;margin:0;padding:0}
+#toc a{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--muted);padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.45;border:1px solid transparent}
+#toc a:hover{background:var(--surface2);color:var(--text)}
+#toc a.active{background:var(--surface2);color:var(--text);border-color:var(--border)}
+#toc .num{flex:0 0 22px;height:22px;border-radius:50%;border:1.5px solid var(--border);font-size:11.5px;display:grid;place-items:center;font-family:var(--font-mono);margin-top:1px}
+#toc a.active .num{border-color:var(--gold);color:var(--gold)}
+#toc a.done .num{background:var(--teal);border-color:var(--teal);color:#06231b;font-weight:700}
+.side-progress{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted)}
+.bar{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+#menu-btn{display:none;position:fixed;top:12px;right:12px;z-index:60;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+
+main{margin-left:272px;padding:0 40px 80px}
+.wrap{max-width:860px;margin:0 auto}
+.hero{padding:64px 0 24px}
+.eyebrow{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-family:var(--font-serif);font-size:clamp(30px,4.4vw,46px);line-height:1.2;margin:10px 0 14px;font-weight:600}
+.hero p.lead{font-size:18px;color:#c4cad8;max-width:680px;margin:0 0 18px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-size:12.5px;border:1px solid var(--border);background:var(--surface);border-radius:99px;padding:3px 12px;color:var(--muted)}
+.pill b{color:var(--text);font-weight:600}
+
+#stepper{position:sticky;top:0;z-index:30;background:rgba(14,17,23,.92);backdrop-filter:blur(8px);padding:10px 0;margin-bottom:8px;border-bottom:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap}
+#stepper a{font-size:12.5px;text-decoration:none;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:2px 12px;background:var(--surface)}
+#stepper a.active{color:#1a1405;background:var(--gold);border-color:var(--gold);font-weight:600}
+#stepper a.done{color:var(--teal);border-color:var(--teal)}
+
+section.sec{padding:34px 0 8px;border-top:1px solid var(--border);margin-top:26px}
+section.sec:first-of-type{border-top:0;margin-top:0}
+section.sec>h2{font-family:var(--font-serif);font-size:28px;line-height:1.3;margin:0 0 6px;font-weight:600}
+section.sec>h2 .n{font-family:var(--font-mono);font-size:14px;color:var(--gold);margin-right:10px;vertical-align:middle}
+h3{font-size:19px;margin:28px 0 6px;color:#fff}
+p{margin:10px 0}
+ul,ol{padding-left:22px}
+li{margin:4px 0}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin:16px 0}
+.note{border-left:4px solid var(--blue);background:rgba(75,145,247,.08);border-radius:0 12px 12px 0;padding:12px 18px;margin:16px 0}
+.note.qa{border-color:var(--teal);background:rgba(45,212,170,.08)}
+.note.warn{border-color:var(--gold);background:rgba(232,184,75,.08)}
+.note.bad{border-color:var(--red);background:rgba(240,107,107,.08)}
+.note.ex{border-color:var(--purple);background:rgba(155,114,247,.09)}
+.note>b:first-child{display:block;margin-bottom:2px}
+.note.qa>b:first-child{color:var(--teal)} .note.warn>b:first-child{color:var(--gold)} .note.bad>b:first-child{color:var(--red)} .note.ex>b:first-child{color:var(--purple)} .note>b:first-child{color:var(--blue)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface2);color:var(--gold);font-weight:600;white-space:nowrap}
+td{background:var(--surface)}
+td code,th code{white-space:nowrap}
+.tag{display:inline-block;font-size:11.5px;border-radius:99px;padding:0 9px;border:1px solid var(--border);margin-right:4px;font-family:var(--font-mono)}
+.tag.g{color:var(--teal);border-color:var(--teal)} .tag.y{color:var(--gold);border-color:var(--gold)} .tag.r{color:var(--red);border-color:var(--red)} .tag.b{color:var(--blue);border-color:var(--blue)} .tag.p{color:var(--purple);border-color:var(--purple)}
+
+details{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin:12px 0;overflow:hidden}
+details>summary{cursor:pointer;padding:12px 18px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:'▸';color:var(--gold);transition:transform .15s;font-size:13px}
+details[open]>summary::before{transform:rotate(90deg)}
+details>.inner{padding:2px 20px 16px;border-top:1px solid var(--border)}
+details>summary:hover{background:var(--surface2)}
+
+.code{background:#0a0d14;border:1px solid var(--border);border-radius:12px;margin:14px 0;overflow:hidden}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:var(--surface2);border-bottom:1px solid var(--border);font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.copy{font:inherit;font-size:12px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:2px 10px;cursor:pointer}
+.copy:hover{border-color:var(--gold);color:var(--gold)} .copy.ok{border-color:var(--teal);color:var(--teal)}
+.code pre{margin:0;padding:14px 16px;overflow:auto;line-height:1.6;color:#d6dbe6;max-height:560px}
+
+.quiz{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin:16px 0}
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:9px 14px;margin:6px 0;cursor:pointer}
+.quiz .opt:hover:not(:disabled){border-color:var(--blue)}
+.quiz .opt.ok{border-color:var(--teal);background:rgba(45,212,170,.14)}
+.quiz .opt.bad{border-color:var(--red);background:rgba(240,107,107,.14)}
+.quiz .opt:disabled{cursor:default;color:var(--text);opacity:1}
+.quiz .why{display:none;margin-top:8px;font-size:14.5px;color:#c4cad8;padding:8px 12px;border-radius:8px;background:var(--bg)}
+.quiz .why.show{display:block}
+#quiz-score{font-family:var(--font-mono);color:var(--gold);margin:8px 0}
+
+.chk{display:flex;gap:12px;align-items:flex-start;padding:8px 12px;border:1px solid var(--border);background:var(--surface);border-radius:10px;margin:8px 0;cursor:pointer}
+.chk input{margin-top:6px;accent-color:var(--teal);width:16px;height:16px}
+.chk:has(input:checked){border-color:var(--teal);background:rgba(45,212,170,.08)}
+
+.timeline{position:relative;margin:20px 0 6px;padding-left:26px;border-left:2px solid var(--border)}
+.phase{position:relative;margin-bottom:22px}
+.phase::before{content:'';position:absolute;left:-35px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--gold)}
+.phase.p2::before{border-color:var(--teal)} .phase.p3::before{border-color:var(--blue)} .phase.p4::before{border-color:var(--purple)}
+.phase h3{margin:0 0 2px}
+.phase .when{font-family:var(--font-mono);font-size:12.5px;color:var(--muted)}
+
+.foot{display:flex;justify-content:space-between;gap:14px;margin-top:56px;padding-top:22px;border-top:1px solid var(--border)}
+.foot a{flex:1;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px}
+.foot a:hover{border-color:var(--gold)} .foot small{display:block;color:var(--muted);font-size:12px}
+.foot a.next{text-align:right}
+.foot span.ghost{flex:1}
+
+/* locator lab */
+.lab{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin:16px 0}
+.lab textarea{width:100%;height:300px;background:#0a0d14;color:#d6dbe6;border:1px solid var(--border);border-radius:10px;padding:10px;font-family:var(--font-mono);font-size:12.5px;line-height:1.55;resize:vertical}
+.lab iframe{width:100%;height:300px;border:1px solid var(--border);border-radius:10px;background:#fff}
+.lab .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.lab select,.lab input[type=text]{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-family:var(--font-mono);font-size:13px}
+.lab input[type=text]{flex:1;min-width:220px}
+.lab button{font:inherit;font-size:13.5px;background:var(--gold);color:#1a1405;border:0;border-radius:8px;padding:7px 16px;font-weight:600;cursor:pointer}
+.lab button.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-weight:400}
+.lab .res{font-size:14px;margin-top:6px}
+.lab .res pre{margin:6px 0 0;background:#0a0d14;border:1px solid var(--border);border-radius:8px;padding:8px 10px;white-space:pre-wrap;font-size:12px;max-height:150px;overflow:auto;font-family:var(--font-mono);color:#d6dbe6}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{font-family:var(--font-mono);font-size:12px;background:var(--surface2);color:var(--teal);border:1px solid var(--border);border-radius:99px;padding:2px 10px;font-weight:400}
+.chips button:hover{border-color:var(--teal)}
+
+@media(max-width:900px){
+  #sidebar{transform:translateX(-100%);transition:transform .2s}
+  #sidebar.open{transform:none}
+  main{margin-left:0;padding:0 18px 60px}
+  #menu-btn{display:block}
+}
+@media print{#sidebar,#topbar,#stepper,#menu-btn{display:none}main{margin:0}}
+.grid2>*,.grid3>*{min-width:0}
+.wrap{min-width:0}
+main{min-width:0}
+.tag{white-space:nowrap}
+/* lab: run mode (stacked) */
+.lab[data-mode="run"] .lab-area{height:240px}
+.lab .frame-wrap{overflow-x:auto;border-radius:10px}
+.lab[data-mode="run"] .lab-frame{height:460px;width:100%;display:block;margin:0 auto;transition:width .2s}
+.lab .vp{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.lab .vp button{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-weight:400;padding:4px 12px}
+.lab .vp button.on{border-color:var(--gold);color:var(--gold)}
+.lab .lab-title{font-family:var(--font-mono);font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.lab .lab-title b{color:var(--gold);font-weight:500}
+
+</style>
+</head>
+<body data-page="lesson03">
+<div id="topbar"><div id="topbar-fill"></div></div>
+<button id="menu-btn" type="button" aria-label="เปิดเมนูสารบัญ">☰ สารบัญ</button>
+
+<aside id="sidebar" aria-label="สารบัญ">
+  <div class="brand">Lesson 3<br>Attributes, data-* &amp; Accessibility / ARIA</div>
+  <div class="sub">Frontend + QA · HTML / CSS / JS</div>
+  <nav id="toc" aria-label="หัวข้อในหน้านี้"></nav>
+  <div class="side-progress">
+    <div id="side-read">อ่านแล้ว 0/0 ส่วน</div>
+    <div class="bar"><i id="side-read-bar"></i></div>
+  </div>
+</aside>
+
+<main>
+<div class="wrap">
+<header class="hero">
+  <div class="eyebrow">Lesson 3 · HTML</div>
+  <h1>Attributes, data-* &amp; Accessibility / ARIA</h1>
+  <p class="lead">Accessibility tree, accessible name, ARIA ที่ใช้บ่อย, การออกแบบ test-id contract และการทดสอบด้วยคีย์บอร์ด</p>
+  <div class="pills"><span class="pill">เวลาแนะนำ <b>~3 ชม.</b></span><span class="pill">แบบฝึกหัด <b>3 ข้อ + โบนัส</b></span><span class="pill">บทที่ <b>3 / 10</b></span></div>
+</header>
+<nav id="stepper" aria-label="ขั้นตอนบทเรียน"></nav>
+<section class="sec" data-title="แนวคิด: Accessibility tree" data-short="แนวคิด">
+  <h2>แนวคิด: เบราว์เซอร์สร้าง "ต้นไม้ที่สอง"</h2>
+  <p>นอกจาก DOM tree แล้ว เบราว์เซอร์สร้าง <b>Accessibility tree</b> ให้ screen reader และเครื่องมืออื่นอ่าน แต่ละ node มี 4 อย่าง:</p>
+  <table>
+    <tr><th>ส่วน</th><th>ความหมาย</th><th>ตัวอย่าง</th></tr>
+    <tr><td><b>Role</b></td><td>มันคืออะไร</td><td>button, link, checkbox, heading, dialog</td></tr>
+    <tr><td><b>Name</b></td><td>มันชื่ออะไร</td><td>"เพิ่มลงตะกร้า"</td></tr>
+    <tr><td><b>State</b></td><td>ตอนนี้เป็นอย่างไร</td><td>expanded, checked, pressed, disabled, invalid</td></tr>
+    <tr><td><b>Value / Description</b></td><td>ค่าปัจจุบัน / คำอธิบายเพิ่ม</td><td>ค่าในช่องกรอก, ข้อความ error</td></tr>
+  </table>
+  <div class="note qa"><b>ทำไม QA ต้องสนใจ</b><code>getByRole</code>, <code>getByLabel</code> และ assertion อย่าง <code>toHaveAccessibleName</code> ของ Playwright อ่านจาก accessibility tree นี้ ถ้า tree ผิด (ปุ่มไม่มีชื่อ, state ไม่อัปเดต) ทั้งผู้ใช้ที่ใช้ screen reader และ locator ของเราได้รับผลพร้อมกัน</div>
+  <p><b>ดูใน DevTools:</b> Elements → เลือก element → แท็บ <b>Accessibility</b> (ด้านขวา) จะเห็น Computed Properties: Name, Role และ state ต่าง ๆ</p>
+
+  <h3>Accessible name มาจากไหน (ฉบับย่อ เรียงตามลำดับความสำคัญ)</h3>
+  <ol>
+    <li><code>aria-labelledby</code> (ชี้ไป id ของ element ที่เป็นชื่อ)</li>
+    <li><code>aria-label</code></li>
+    <li>ชื่อจาก HTML เอง: <code>&lt;label&gt;</code> ของ input, <code>alt</code> ของรูป, <code>&lt;legend&gt;</code> ของ fieldset, ข้อความข้างในของ button/link</li>
+    <li><code>title</code> และ <code>placeholder</code> (ทางเลือกสุดท้าย ไม่ควรพึ่ง)</li>
+  </ol>
+  <p>ผลข้างเคียงสำคัญ: ถ้าใส่ <code>aria-label</code> ให้ปุ่มที่มีข้อความอยู่แล้ว ชื่อจาก aria-label จะ<b>ทับ</b>ข้อความที่เห็น ทำให้ <code>getByRole('button', { name: ข้อความที่เห็น })</code> หาไม่เจอ</p>
+</section>
+
+<section class="sec" data-title="ARIA ที่ใช้บ่อย" data-short="ARIA">
+  <h2>ARIA ที่ใช้บ่อย</h2>
+  <div class="note warn"><b>กฎข้อแรกของ ARIA</b>ถ้ามี HTML element ที่ทำหน้าที่นั้นได้อยู่แล้ว ให้ใช้ HTML ก่อน (<code>&lt;button&gt;</code> ดีกว่า <code>&lt;div role="button"&gt;</code> เพราะ ARIA เปลี่ยนแค่ "คำอธิบาย" ไม่ได้เพิ่มพฤติกรรม เช่น Tab หรือ Enter ให้)</div>
+  <table>
+    <tr><th>Attribute</th><th>ใช้เมื่อ</th><th>สิ่งที่ QA ทดสอบ</th></tr>
+    <tr><td><code>aria-label</code></td><td>ปุ่มไอคอนที่ไม่มีข้อความ</td><td>ทุกปุ่มต้องมีชื่อ; ชื่อตรงกับความหมาย</td></tr>
+    <tr><td><code>aria-expanded</code></td><td>ปุ่มเปิด/ปิดเนื้อหา (เมนู, accordion)</td><td>ค่าเปลี่ยนตามการเปิด/ปิดจริงทุกครั้ง</td></tr>
+    <tr><td><code>aria-pressed</code></td><td>ปุ่ม toggle (ถูกใจ, ตัวหนา)</td><td>ค่า true/false ตรงกับหน้าตา</td></tr>
+    <tr><td><code>aria-controls</code></td><td>บอกว่าปุ่มควบคุม element ไหน</td><td>id ที่ชี้ไปมีอยู่จริง</td></tr>
+    <tr><td><code>aria-describedby</code></td><td>ผูกคำอธิบาย/ข้อความ error กับช่อง</td><td>id ตรงกัน; ข้อความ error ถูกอ่านเมื่อโฟกัสช่อง</td></tr>
+    <tr><td><code>aria-invalid</code></td><td>ช่องที่กรอกผิด</td><td>ตั้งเมื่อผิด และลบออกเมื่อแก้ถูกแล้ว</td></tr>
+    <tr><td><code>role="status"</code> / <code>role="alert"</code></td><td>ข้อความที่อัปเดตเองต้องประกาศ (status = สุภาพ รอพูดจบ, alert = แทรกทันที)</td><td>element ต้องอยู่ในหน้าก่อนที่ข้อความจะเปลี่ยน</td></tr>
+    <tr><td><code>aria-disabled="true"</code></td><td>ปุ่มที่ต้องการให้โฟกัสได้แต่กดไม่ได้</td><td><b>ไม่ได้กันการคลิกจริง</b> JS ต้องกันเอง (ทดสอบด้วยการคลิกจริง)</td></tr>
+    <tr><td><code>aria-hidden="true"</code></td><td>ซ่อนของตกแต่งจาก screen reader</td><td>ห้ามใส่กับ element ที่โฟกัสได้ (คีย์บอร์ดไปถึงแต่ไม่มีเสียงพูด)</td></tr>
+    <tr><td><code>aria-current="page"</code></td><td>ลิงก์เมนูของหน้าปัจจุบัน</td><td>มีแค่ลิงก์เดียวที่เป็น current</td></tr>
+  </table>
+  <div class="note qa"><b>กับดักของ test tool</b>Playwright เวอร์ชันใหม่ถือว่า element ที่มี <code>aria-disabled="true"</code> เป็น disabled (<code>toBeDisabled()</code> ผ่าน และ <code>click()</code> จะรอจน timeout) แต่ผู้ใช้จริงยังคลิกได้ ถ้าโค้ดไม่กันไว้ บั๊กนี้จะหลุดเทสต์ ให้ตรวจพฤติกรรมด้วยการคลิกแบบ <code>force: true</code> หรือ <code>dispatchEvent('click')</code> แล้วยืนยันว่า "ไม่มีอะไรเกิดขึ้น"</div>
+
+  <h3>คีย์บอร์ดและ focus</h3>
+  <ul>
+    <li><code>tabindex="0"</code>: ให้ element ที่ปกติโฟกัสไม่ได้ เข้าลำดับ Tab ตามตำแหน่งใน DOM</li>
+    <li><code>tabindex="-1"</code>: โฟกัสได้ด้วย JS (<code>el.focus()</code>) แต่ไม่อยู่ในลำดับ Tab</li>
+    <li><code>tabindex</code> เป็นบวก (1, 5): บังคับลำดับใหม่ ทำให้ลำดับสับสน <b>ไม่ควรใช้</b></li>
+    <li><code>:focus { outline: none }</code> โดยไม่มีสไตล์แทน = ผู้ใช้คีย์บอร์ดไม่รู้ว่าอยู่ตรงไหน</li>
+    <li><code>&lt;dialog&gt;</code> + <code>showModal()</code>: ย้าย focus เข้ากล่อง, ส่วนอื่นของหน้ากดไม่ได้, กด Esc ปิดได้ (ได้มาฟรีจาก HTML)</li>
+  </ul>
+</section>
+
+<section class="sec" data-title="data-* และ Test ID Contract" data-short="data-*">
+  <h2><code>data-*</code> และ Test ID Contract</h2>
+  <p>attribute ที่ขึ้นต้นด้วย <code>data-</code> ตั้งชื่อเองได้ ไม่กระทบหน้าตาและการทำงาน JS อ่าน/เขียนผ่าน <code>element.dataset</code></p>
+  <div class="code"><div class="code-head"><span>dataset API · js</span><button type="button" class="copy">คัดลอก</button></div><pre><code>// HTML:  &lt;li data-testid="product-card" data-product-id="101" data-in-stock="true"&gt;
+const card = document.querySelector('[data-product-id="101"]');
+
+card.dataset.productId;      // "101"   (data-product-id  -&gt;  productId : kebab-case กลายเป็น camelCase)
+card.dataset.inStock;        // "true"  (ค่าใน dataset เป็น string เสมอ)
+card.dataset.inStock === 'true';  // แปลงเป็น boolean เอง
+
+card.dataset.selected = 'yes';    // เพิ่ม attribute data-selected="yes" ให้ element
+delete card.dataset.selected;     // ลบ attribute ออก
+
+// CSS / locator ใช้ attribute ตรง ๆ
+document.querySelectorAll('[data-testid="product-card"][data-in-stock="true"]');</code></pre></div>
+  <h3>ออกแบบ Test ID ให้ทีมใช้ร่วมกัน</h3>
+  <p>เมื่อ QA กับ Dev ตกลงกันเป็นเอกสาร test id จะไม่ถูกเปลี่ยนแบบเงียบ ๆ ตัวอย่างรูปแบบเอกสาร:</p>
+  <div class="code"><div class="code-head"><span>test-id-contract.md · markdown</span><button type="button" class="copy">คัดลอก</button></div><pre><code># Test ID Contract : หน้า Product List (ตัวอย่างรูปแบบเอกสาร)
+
+| data-testid        | element                         | หน้าที่                         | หมายเหตุ                                   |
+|--------------------|---------------------------------|---------------------------------|--------------------------------------------|
+| product-list       | &lt;ul&gt;                            | รายการสินค้าทั้งหมด            | มี 1 ตัวต่อหน้า                            |
+| product-card       | &lt;li&gt; (ซ้ำได้)                   | การ์ดสินค้า 1 ชิ้น              | ระบุตัวด้วย data-product-id="&lt;id&gt;"         |
+| product-name       | &lt;h2&gt; ในการ์ด                    | ชื่อสินค้า                      | หาภายในการ์ดเท่านั้น                       |
+| add-to-cart        | &lt;button&gt; ในการ์ด                | เพิ่มลงตะกร้า                   | หมดสต็อก: aria-disabled="true"             |
+| cart-badge         | &lt;span&gt; ใน header                | จำนวนชิ้นในตะกร้า               | ซ่อน (hidden) เมื่อเป็น 0                  |
+
+กติกา
+1. ชื่อเป็น kebab-case, บอก "อะไร" ไม่ใช่ "หน้าตา" (add-to-cart ไม่ใช่ blue-button)
+2. element ที่ซ้ำในรายการใช้ testid เดียวกัน + attribute ระบุตัว (ห้ามใส่ลำดับเช่น product-card-3)
+3. เปลี่ยน/ลบ testid = breaking change ต้องแจ้ง QA ใน PR</code></pre></div>
+  <div class="note qa"><b>ทำไมไม่ใส่ลำดับใน testid</b><code>product-card-3</code> พังทันทีที่ลำดับสินค้าเปลี่ยน ให้ใช้ <code>data-testid="product-card"</code> ซ้ำได้ แล้วเจาะจงด้วย attribute ที่มีความหมาย เช่น <code>data-product-id</code> หรือ <code>.filter({ hasText: 'Aero Run' })</code></div>
+</section>
+
+<section class="sec" data-title="ตัวอย่างที่รันได้ + Lab" data-short="ลองเลย">
+  <h2>ตัวอย่างที่รันได้: คอมโพเนนต์ที่เข้าถึงได้</h2>
+  <p>ไฟล์ <code>examples/lesson-03-a11y-components.html</code> มีปุ่มไอคอน, disclosure, ปุ่ม aria-disabled, ช่องกรอกที่ผูก error, live region และ <code>&lt;dialog&gt;</code></p>
+  <div class="lab" data-mode="run" data-src="PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9InRoIj4KPGhlYWQ+CiAgPG1ldGEgY2hhcnNldD0iVVRGLTgiPgogIDxtZXRhIG5hbWU9InZpZXdwb3J0IiBjb250ZW50PSJ3aWR0aD1kZXZpY2Utd2lkdGgsIGluaXRpYWwtc2NhbGU9MS4wIj4KICA8dGl0bGU+4Lij4Lit4LiH4LmA4LiX4LmJ4Liy4Lin4Li04LmI4LiHIEFlcm8gfCBNaW5pIFNob3A8L3RpdGxlPgogIDxzdHlsZT4KICAgIGJvZHkgeyBmb250LWZhbWlseTogc3lzdGVtLXVpLCBzYW5zLXNlcmlmOyBtYXgtd2lkdGg6IDYyMHB4OyBtYXJnaW46IDIwcHggYXV0bzsgcGFkZGluZzogMCAxNHB4OyBsaW5lLWhlaWdodDogMS41OyB9CiAgICBidXR0b24geyBwYWRkaW5nOiA2cHggMTJweDsgY3Vyc29yOiBwb2ludGVyOyB9CiAgICBidXR0b246Zm9jdXMtdmlzaWJsZSwgYTpmb2N1cy12aXNpYmxlLCBpbnB1dDpmb2N1cy12aXNpYmxlIHsgb3V0bGluZTogM3B4IHNvbGlkICMyNTYzZWI7IG91dGxpbmUtb2Zmc2V0OiAycHg7IH0KICAgIC5jYXJkIHsgYm9yZGVyOiAxcHggc29saWQgI2NiZDVlMTsgYm9yZGVyLXJhZGl1czogMTBweDsgcGFkZGluZzogMTJweCAxNnB4OyBtYXJnaW4tYm90dG9tOiAxMnB4OyB9CiAgICAucm93IHsgZGlzcGxheTogZmxleDsgZ2FwOiA4cHg7IGFsaWduLWl0ZW1zOiBjZW50ZXI7IGZsZXgtd3JhcDogd3JhcDsgfQogICAgW2FyaWEtcHJlc3NlZD0idHJ1ZSJdIHsgYmFja2dyb3VuZDogI2ZlZTJlMjsgfQogICAgLmVycm9yIHsgY29sb3I6ICNiOTFjMWM7IH0KICAgIC5zdG9jazo6YmVmb3JlIHsgY29udGVudDogIuKXjyAiOyB9CiAgICAuc3RvY2tbZGF0YS1zdG9jaz0iaW4iXSB7IGNvbG9yOiAjMTU4MDNkOyB9CiAgICAuc3RvY2tbZGF0YS1zdG9jaz0ib3V0Il0geyBjb2xvcjogI2I5MWMxYzsgfQogICAgLnZpc3VhbGx5LWhpZGRlbiB7IHBvc2l0aW9uOiBhYnNvbHV0ZTsgd2lkdGg6IDFweDsgaGVpZ2h0OiAxcHg7IG92ZXJmbG93OiBoaWRkZW47IGNsaXA6IHJlY3QoMCAwIDAgMCk7IHdoaXRlLXNwYWNlOiBub3dyYXA7IH0KICA8L3N0eWxlPgo8L2hlYWQ+Cjxib2R5Pgo8bWFpbj4KICA8aDE+4Lij4Lit4LiH4LmA4LiX4LmJ4Liy4Lin4Li04LmI4LiHIEFlcm88L2gxPgoKICA8dWwgYXJpYS1sYWJlbD0i4Liq4Li04LiZ4LiE4LmJ4Liy4LmB4LiZ4Liw4LiZ4LizIiBzdHlsZT0ibGlzdC1zdHlsZTpub25lO3BhZGRpbmc6MCI+CiAgICA8bGkgY2xhc3M9ImNhcmQiIGRhdGEtdGVzdGlkPSJwcm9kdWN0LWNhcmQiIGRhdGEtcHJvZHVjdC1pZD0iMTAxIj4KICAgICAgPGgyPkFlcm8gUnVuPC9oMj4KICAgICAgPHAgY2xhc3M9InN0b2NrIiBkYXRhLXN0b2NrPSJpbiI+4Lih4Li14Liq4Li04LiZ4LiE4LmJ4LiyPC9wPgogICAgICA8ZGl2IGNsYXNzPSJyb3ciPgogICAgICAgIDwhLS0g4Lib4Li44LmI4Lih4LmE4Lit4LiE4Lit4LiZOiDguJXguYnguK3guIfguKHguLXguIrguLfguYjguK3guJfguLXguYggdGVjaG5vbG9neSDguIrguYjguKfguKLguYDguKvguKXguLfguK3guK3guYjguLLguJnguYTguJTguYkgLS0+CiAgICAgICAgPGJ1dHRvbiB0eXBlPSJidXR0b24iIGFyaWEtbGFiZWw9IuC5gOC4nuC4tOC5iOC4oeC5g+C4meC4o+C4suC4ouC4geC4suC4o+C5guC4m+C4o+C4lCIgYXJpYS1wcmVzc2VkPSJmYWxzZSIgZGF0YS10ZXN0aWQ9ImZhdm9yaXRlIj7imaE8L2J1dHRvbj4KCiAgICAgICAgPCEtLSBkaXNjbG9zdXJlOiDguJrguK3guIHguKrguJbguLLguJnguLAg4LmA4Lib4Li04LiUL+C4m+C4tOC4lCDguJTguYnguKfguKIgYXJpYS1leHBhbmRlZCAtLT4KICAgICAgICA8YnV0dG9uIHR5cGU9ImJ1dHRvbiIgYXJpYS1leHBhbmRlZD0iZmFsc2UiIGFyaWEtY29udHJvbHM9ImRldGFpbC0xMDEiIGRhdGEtdGVzdGlkPSJ0b2dnbGUtZGV0YWlsIj7guKPguLLguKLguKXguLDguYDguK3guLXguKLguJTguKrguLTguJnguITguYnguLI8L2J1dHRvbj4KICAgICAgPC9kaXY+CiAgICAgIDxkaXYgaWQ9ImRldGFpbC0xMDEiIGhpZGRlbj4KICAgICAgICA8cD7guJnguYnguLPguKvguJnguLHguIEgMjIwIOC4geC4o+C4seC4oSDguJ7guLfguYnguJnguYLguJ/guKHguJnguLjguYjguKEg4LmA4Lir4Lih4Liy4Liw4LiB4Lix4Lia4Lin4Li04LmI4LiH4Lij4Liw4Lii4Liw4LmE4LiB4LilPC9wPgogICAgICA8L2Rpdj4KICAgIDwvbGk+CgogICAgPGxpIGNsYXNzPSJjYXJkIiBkYXRhLXRlc3RpZD0icHJvZHVjdC1jYXJkIiBkYXRhLXByb2R1Y3QtaWQ9IjEwMiI+CiAgICAgIDxoMj5BZXJvIFRyYWlsPC9oMj4KICAgICAgPHAgY2xhc3M9InN0b2NrIiBkYXRhLXN0b2NrPSJvdXQiPuC4quC4tOC4meC4hOC5ieC4suC4q+C4oeC4lDwvcD4KICAgICAgPGJ1dHRvbiB0eXBlPSJidXR0b24iIGFyaWEtZGlzYWJsZWQ9InRydWUiIGRhdGEtdGVzdGlkPSJhZGQtdG8tY2FydCI+4LmA4Lie4Li04LmI4Lih4Lil4LiH4LiV4Liw4LiB4Lij4LmJ4LiyPC9idXR0b24+CiAgICA8L2xpPgogIDwvdWw+CgogIDxmb3JtIGNsYXNzPSJjYXJkIiBpZD0icXR5LWZvcm0iIGRhdGEtdGVzdGlkPSJxdHktZm9ybSIgbm92YWxpZGF0ZT4KICAgIDxsYWJlbCBmb3I9InF0eSI+4LiI4Liz4LiZ4Lin4LiZICgx4oCTNSk8L2xhYmVsPgogICAgPGlucHV0IGlkPSJxdHkiIG5hbWU9InF0eSIgaW5wdXRtb2RlPSJudW1lcmljIiBhcmlhLWRlc2NyaWJlZGJ5PSJxdHktZXJyb3IiIGRhdGEtdGVzdGlkPSJxdHkiPgogICAgPHAgaWQ9InF0eS1lcnJvciIgY2xhc3M9ImVycm9yIiBkYXRhLXRlc3RpZD0icXR5LWVycm9yIj48L3A+CiAgICA8YnV0dG9uIHR5cGU9InN1Ym1pdCIgZGF0YS10ZXN0aWQ9ImFkZC1xdHkiPuC5gOC4nuC4tOC5iOC4oeC4peC4h+C4leC4sOC4geC4o+C5ieC4sjwvYnV0dG9uPgogIDwvZm9ybT4KCiAgPCEtLSBsaXZlIHJlZ2lvbjog4Lit4Lix4Lib4LmA4LiU4LiV4LmB4Lil4LmJ4LinIHNjcmVlbiByZWFkZXIg4Lit4LmI4Liy4LiZ4LmD4Lir4LmJ4LmA4Lit4LiH4LmC4LiU4Lii4LmE4Lih4LmI4Lii4LmJ4Liy4LiiIGZvY3VzIC0tPgogIDxwIHJvbGU9InN0YXR1cyIgZGF0YS10ZXN0aWQ9ImNhcnQtc3RhdHVzIj48L3A+CgogIDxidXR0b24gdHlwZT0iYnV0dG9uIiBkYXRhLXRlc3RpZD0ib3Blbi1yZW1vdmUiPuC4peC4muC4quC4tOC4meC4hOC5ieC4suC4l+C4seC5ieC4h+C4q+C4oeC4lOC5g+C4meC4leC4sOC4geC4o+C5ieC4sjwvYnV0dG9uPgoKICA8ZGlhbG9nIGlkPSJjb25maXJtIiBhcmlhLWxhYmVsbGVkYnk9ImNvbmZpcm0tdGl0bGUiIGRhdGEtdGVzdGlkPSJjb25maXJtLWRpYWxvZyI+CiAgICA8aDIgaWQ9ImNvbmZpcm0tdGl0bGUiPuC4ouC4t+C4meC4ouC4seC4meC4geC4suC4o+C4peC4mj88L2gyPgogICAgPHA+4Liq4Li04LiZ4LiE4LmJ4Liy4LiX4Lix4LmJ4LiH4Lir4Lih4LiU4LmD4LiZ4LiV4Liw4LiB4Lij4LmJ4Liy4LiI4Liw4LiW4Li54LiB4Lil4LiaPC9wPgogICAgPGZvcm0gbWV0aG9kPSJkaWFsb2ciIGNsYXNzPSJyb3ciPgogICAgICA8YnV0dG9uIHZhbHVlPSJjYW5jZWwiIGRhdGEtdGVzdGlkPSJjb25maXJtLWNhbmNlbCI+4Lii4LiB4LmA4Lil4Li04LiBPC9idXR0b24+CiAgICAgIDxidXR0b24gdmFsdWU9Im9rIiBkYXRhLXRlc3RpZD0iY29uZmlybS1vayI+4Lil4LiaPC9idXR0b24+CiAgICA8L2Zvcm0+CiAgPC9kaWFsb2c+CjwvbWFpbj4KCjxzY3JpcHQ+CiAgLy8gMSkg4Lib4Li44LmI4Lih4Lij4Liy4Lii4LiB4Liy4Lij4LmC4Lib4Lij4LiUOiB0b2dnbGUgYXJpYS1wcmVzc2VkICsg4LmA4Lib4Lil4Li14LmI4Lii4LiZ4LmE4Lit4LiE4Lit4LiZCiAgY29uc3QgZmF2ID0gZG9jdW1lbnQucXVlcnlTZWxlY3RvcignW2RhdGEtdGVzdGlkPSJmYXZvcml0ZSJdJyk7CiAgZmF2LmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4gewogICAgY29uc3QgcHJlc3NlZCA9IGZhdi5nZXRBdHRyaWJ1dGUoJ2FyaWEtcHJlc3NlZCcpID09PSAndHJ1ZSc7CiAgICBmYXYuc2V0QXR0cmlidXRlKCdhcmlhLXByZXNzZWQnLCBTdHJpbmcoIXByZXNzZWQpKTsKICAgIGZhdi50ZXh0Q29udGVudCA9IHByZXNzZWQgPyAn4pmhJyA6ICfimaUnOwogIH0pOwoKICAvLyAyKSBkaXNjbG9zdXJlOiBhcmlhLWV4cGFuZGVkIOC4leC5ieC4reC4h+C4leC4o+C4h+C4geC4seC4muC4quC4tOC5iOC4h+C4l+C4teC5iOC5gOC4q+C5h+C4meC5gOC4quC4oeC4rQogIGNvbnN0IHRvZ2dsZSA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoJ1tkYXRhLXRlc3RpZD0idG9nZ2xlLWRldGFpbCJdJyk7CiAgdG9nZ2xlLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4gewogICAgY29uc3Qgb3BlbiA9IHRvZ2dsZS5nZXRBdHRyaWJ1dGUoJ2FyaWEtZXhwYW5kZWQnKSA9PT0gJ3RydWUnOwogICAgdG9nZ2xlLnNldEF0dHJpYnV0ZSgnYXJpYS1leHBhbmRlZCcsIFN0cmluZyghb3BlbikpOwogICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQodG9nZ2xlLmdldEF0dHJpYnV0ZSgnYXJpYS1jb250cm9scycpKS5oaWRkZW4gPSBvcGVuOwogIH0pOwoKICAvLyAzKSBhcmlhLWRpc2FibGVkIOC5hOC4oeC5iOC5hOC4lOC5ieC4geC4seC4meC4geC4suC4o+C4hOC4peC4tOC4geC4iOC4o+C4tOC4hyBKUyDguJXguYnguK3guIfguIHguLHguJnguYDguK3guIcKICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKCdbZGF0YS10ZXN0aWQ9ImFkZC10by1jYXJ0Il0nKS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsIChlKSA9PiB7CiAgICBpZiAoZS5jdXJyZW50VGFyZ2V0LmdldEF0dHJpYnV0ZSgnYXJpYS1kaXNhYmxlZCcpID09PSAndHJ1ZScpIHJldHVybjsKICAgIHN0YXR1cy50ZXh0Q29udGVudCA9ICfguYDguJ7guLTguYjguKEgQWVybyBUcmFpbCDguKXguIfguJXguLDguIHguKPguYnguLLguYHguKXguYnguKcnOwogIH0pOwoKICAvLyA0KSBlcnJvciBtZXNzYWdlIOC4nOC4ueC4geC4geC4seC4muC4iuC5iOC4reC4h+C4lOC5ieC4p+C4oiBhcmlhLWRlc2NyaWJlZGJ5ICsgYXJpYS1pbnZhbGlkCiAgY29uc3Qgc3RhdHVzID0gZG9jdW1lbnQucXVlcnlTZWxlY3RvcignW2RhdGEtdGVzdGlkPSJjYXJ0LXN0YXR1cyJdJyk7CiAgY29uc3QgcXR5ID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3F0eScpOwogIGNvbnN0IHF0eUVycm9yID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3F0eS1lcnJvcicpOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdxdHktZm9ybScpLmFkZEV2ZW50TGlzdGVuZXIoJ3N1Ym1pdCcsIChlKSA9PiB7CiAgICBlLnByZXZlbnREZWZhdWx0KCk7CiAgICBjb25zdCBuID0gTnVtYmVyKHF0eS52YWx1ZSk7CiAgICBpZiAoIU51bWJlci5pc0ludGVnZXIobikgfHwgbiA8IDEgfHwgbiA+IDUpIHsKICAgICAgcXR5LnNldEF0dHJpYnV0ZSgnYXJpYS1pbnZhbGlkJywgJ3RydWUnKTsKICAgICAgcXR5RXJyb3IudGV4dENvbnRlbnQgPSAn4LiB4Lij4Li44LiT4Liy4LmD4Liq4LmI4LiI4Liz4LiZ4Lin4LiZ4LmA4LiV4LmH4LihIDEg4LiW4Li24LiHIDUnOwogICAgICBxdHkuZm9jdXMoKTsKICAgICAgcmV0dXJuOwogICAgfQogICAgcXR5LnJlbW92ZUF0dHJpYnV0ZSgnYXJpYS1pbnZhbGlkJyk7CiAgICBxdHlFcnJvci50ZXh0Q29udGVudCA9ICcnOwogICAgc3RhdHVzLnRleHRDb250ZW50ID0gJ+C5gOC4nuC4tOC5iOC4oSBBZXJvIFJ1biDguIjguLPguJnguKfguJkgJyArIG4gKyAnIOC4iuC4tOC5ieC4meC4peC4h+C4leC4sOC4geC4o+C5ieC4suC5geC4peC5ieC4pyc7CiAgfSk7CgogIC8vIDUpIDxkaWFsb2c+ICsgc2hvd01vZGFsKCk6IOC4peC5h+C4reC4gSBmb2N1cyDguYPguJnguIHguKXguYjguK3guIcg4LiB4LiUIEVzYyDguJvguLTguJTguYTguJTguYkg4Liq4LmI4Lin4LiZ4Lit4Li34LmI4LiZ4LiC4Lit4LiH4Lir4LiZ4LmJ4Liy4LiB4LiU4LmE4Lih4LmI4LmE4LiU4LmJCiAgY29uc3QgZGlhbG9nID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2NvbmZpcm0nKTsKICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKCdbZGF0YS10ZXN0aWQ9Im9wZW4tcmVtb3ZlIl0nKS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsICgpID0+IGRpYWxvZy5zaG93TW9kYWwoKSk7CiAgZGlhbG9nLmFkZEV2ZW50TGlzdGVuZXIoJ2Nsb3NlJywgKCkgPT4gewogICAgaWYgKGRpYWxvZy5yZXR1cm5WYWx1ZSA9PT0gJ29rJykgc3RhdHVzLnRleHRDb250ZW50ID0gJ+C4peC4muC4quC4tOC4meC4hOC5ieC4suC4l+C4seC5ieC4h+C4q+C4oeC4lOC5geC4peC5ieC4pyc7CiAgfSk7Cjwvc2NyaXB0Pgo8L2JvZHk+CjwvaHRtbD4K" data-chips="[]"><div class="lab-title">Lab · <b>lesson-03-a11y-components.html</b> · รันโค้ดได้จริง แก้แล้วกด "แสดงผลโค้ดนี้"</div><textarea class="lab-area" spellcheck="false" aria-label="โค้ดสำหรับทดลอง"></textarea><div class="row"><button type="button" class="lab-run">แสดงผลโค้ดนี้</button><button type="button" class="lab-reset ghost">คืนค่าตัวอย่างเดิม</button><span class="vp">ความกว้าง: <button type="button" data-vp="360">360</button><button type="button" data-vp="768">768</button><button type="button" data-vp="full" class="on">เต็ม</button></span></div><div class="frame-wrap"><iframe class="lab-frame" title="ผลลัพธ์ของโค้ด" sandbox="allow-scripts allow-forms allow-modals"></iframe></div></div>
+  <div class="note ex"><b>ลองทำ (เปิดไฟล์ตัวอย่างในแท็บใหม่เพื่อใช้ DevTools ได้เต็มที่)</b>
+    <ol style="margin:4px 0 0">
+      <li>วางเมาส์ไว้ไกล ๆ แล้วใช้ <b>คีย์บอร์ดอย่างเดียว</b> ทำทุกอย่างในหน้า: Tab, Shift+Tab, Enter, Space, Esc</li>
+      <li>เลือกปุ่ม ♡ ใน Elements แล้วดูแท็บ Accessibility: Name คืออะไร, กดแล้ว pressed เปลี่ยนไหม</li>
+      <li>ใส่จำนวน 9 แล้วกดเพิ่ม ดูว่า aria-invalid และ Description ของช่องเปลี่ยนเป็นอะไร</li>
+      <li>ลองคลิกปุ่ม "เพิ่มลงตะกร้า" ของ Aero Trail (สินค้าหมด) ว่ามีอะไรเกิดขึ้นไหม</li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec" data-title="มุมมอง QA: ทดสอบ Accessibility" data-short="มุมมอง QA">
+  <h2>มุมมอง QA: ทดสอบ Accessibility อย่างเป็นระบบ</h2>
+  <table>
+    <tr><th>ชั้น</th><th>ทำอย่างไร</th><th>จับบั๊กแบบไหน</th></tr>
+    <tr><td>อัตโนมัติ</td><td>Lighthouse (DevTools) หรือ axe-core (<code>@axe-core/playwright</code>)</td><td>ชื่อหาย, contrast, alt, label, ARIA ผิดกติกา (จับได้ราว ๆ ส่วนหนึ่งของปัญหาทั้งหมดเท่านั้น)</td></tr>
+    <tr><td>คีย์บอร์ด</td><td>ใช้ Tab / Shift+Tab / Enter / Space / Esc / ลูกศร ทำทุก flow</td><td>กดไม่ได้, ลำดับสับสน, focus หาย, ติดใน modal</td></tr>
+    <tr><td>Accessibility tree</td><td>ดูแท็บ Accessibility หรือ assertion ใน Playwright</td><td>state ไม่อัปเดต, ชื่อผิด, description ไม่ผูก</td></tr>
+    <tr><td>มุมมองผู้ใช้</td><td>ซูม 200%, โหมดสีเข้ม, screen reader (NVDA ฟรีบน Windows)</td><td>ข้อความล้น, ข้อมูลสื่อด้วยสีอย่างเดียว</td></tr>
+  </table>
+  <div class="code"><div class="code-head"><span>Playwright: locator และ assertion ที่อิง accessibility · js</span><button type="button" class="copy">คัดลอก</button></div><pre><code>// Playwright กับ lesson-03-a11y-components.html : locator และ assertion ที่อิง accessibility
+
+// ปุ่มไอคอน: หาได้ด้วยชื่อจาก aria-label และตรวจ state ด้วย aria-pressed
+const fav = page.getByRole('button', { name: 'เพิ่มในรายการโปรด' });
+await fav.click();
+await expect(fav).toHaveAttribute('aria-pressed', 'true');
+
+// disclosure: state ต้องตรงกับสิ่งที่เห็น
+const toggle = page.getByRole('button', { name: 'รายละเอียดสินค้า' });
+await toggle.click();
+await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+await expect(page.getByText('น้ำหนัก 220 กรัม')).toBeVisible();
+
+// เจาะจงการ์ดด้วย data-product-id แทนการนับลำดับ
+const trail = page.locator('[data-testid="product-card"][data-product-id="102"]');
+await expect(trail.getByRole('button', { name: 'เพิ่มลงตะกร้า' })).toHaveAttribute('aria-disabled', 'true');
+
+// error ผูกกับช่อง: ตรวจ accessible description
+await page.getByLabel('จำนวน (1–5)').fill('9');
+await page.getByTestId('add-qty').click();
+await expect(page.getByLabel('จำนวน (1–5)')).toHaveAttribute('aria-invalid', 'true');
+await expect(page.getByLabel('จำนวน (1–5)')).toHaveAccessibleDescription('กรุณาใส่จำนวนเต็ม 1 ถึง 5');
+
+// dialog: เปิดแล้ว role=dialog ต้องมีชื่อ และกด Escape ปิดได้
+await page.getByRole('button', { name: 'ลบสินค้าทั้งหมดในตะกร้า' }).click();
+await expect(page.getByRole('dialog', { name: 'ยืนยันการลบ?' })).toBeVisible();
+await page.keyboard.press('Escape');
+await expect(page.getByRole('dialog')).toBeHidden();</code></pre></div>
+  <div class="note"><b>เชื่อมกับงานจริง</b>ใน <code>QA-Test-Tracker</code> ของพี่นิวมี <code>aria-</code> 30 จุดและใช้ <code>&lt;dialog&gt;</code> ลองเปิดหน้านั้นแล้วไล่ด้วยคีย์บอร์ดดูว่าทำงานตามที่บทนี้สอนไหม</div>
+</section>
+
+<section class="sec" data-title="เช็กความเข้าใจ (Quiz)" data-short="Quiz">
+  <h2>เช็กความเข้าใจ (Quiz)</h2>
+  <div id="quiz-score">คะแนน 0/6</div>
+
+  <div class="quiz"><p class="q">1) ปุ่ม <code>&lt;button aria-label="ปิด"&gt;ยกเลิก&lt;/button&gt;</code> มี accessible name อะไร?</p>
+    <button type="button" class="opt" data-ok="0" data-why="aria-label มีลำดับเหนือกว่าข้อความข้างใน">ยกเลิก</button>
+    <button type="button" class="opt" data-ok="1" data-why="aria-label ทับข้อความข้างใน ชื่อจึงเป็น 'ปิด' ซึ่งไม่ตรงกับที่ผู้ใช้เห็น (บั๊กที่พบบ่อย)">ปิด</button>
+    <button type="button" class="opt" data-ok="0" data-why="ไม่มีการรวมชื่อ">ปิด ยกเลิก</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">2) ใส่ <code>role="button"</code> ให้ <code>&lt;div&gt;</code> แล้ว ได้อะไรมาบ้าง?</p>
+    <button type="button" class="opt" data-ok="0" data-why="role ไม่ได้เพิ่มพฤติกรรมคีย์บอร์ด">กด Tab ถึงและกด Enter ได้ทันที</button>
+    <button type="button" class="opt" data-ok="1" data-why="ARIA เปลี่ยนแค่คำอธิบายใน accessibility tree ยังต้องเพิ่ม tabindex='0' และดัก Enter/Space เอง จึงควรใช้ button จริง">แค่ role ใน accessibility tree ส่วนคีย์บอร์ดต้องทำเอง</button>
+    <button type="button" class="opt" data-ok="0" data-why="ไม่ได้มีพฤติกรรมเพิ่มจาก role">กลายเป็น button ทุกประการ</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">3) <code>aria-hidden="true"</code> บนปุ่มที่โฟกัสได้ ทำให้เกิดอะไร?</p>
+    <button type="button" class="opt" data-ok="1" data-why="คีย์บอร์ดไปถึงปุ่มได้ แต่ screen reader ไม่อ่านอะไรเลย และ getByRole ของ Playwright จะไม่เจอปุ่มนี้">Tab ไปถึงได้ แต่ screen reader เงียบ และ getByRole หาไม่เจอ</button>
+    <button type="button" class="opt" data-ok="0" data-why="aria-hidden ไม่ได้ซ่อนจากสายตา">ปุ่มหายจากหน้าจอ</button>
+    <button type="button" class="opt" data-ok="0" data-why="aria-hidden ไม่ได้ปิดการคลิก">ปุ่มกดไม่ได้</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">4) testid ของการ์ดสินค้าในรายการ แบบไหนดีที่สุด?</p>
+    <button type="button" class="opt" data-ok="0" data-why="ลำดับเปลี่ยนเมื่อมีการเรียง/เพิ่มสินค้า">product-card-1, product-card-2, ...</button>
+    <button type="button" class="opt" data-ok="0" data-why="ชื่อสินค้าเปลี่ยนได้ และมีอักขระพิเศษ/ภาษาไทย">product-Aero-Run</button>
+    <button type="button" class="opt" data-ok="1" data-why="testid เดียวกันบอกชนิด และ data-product-id บอกตัวตนที่คงที่">data-testid="product-card" + data-product-id="101"</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">5) ข้อความ "เพิ่มลงตะกร้าแล้ว" ที่ JS ใส่ทีหลัง ควรอยู่ใน element แบบใด?</p>
+    <button type="button" class="opt" data-ok="1" data-why="live region (role=status) ที่มีอยู่ในหน้าตั้งแต่แรก แล้วเปลี่ยนแค่ข้อความ screen reader จะอ่านให้โดยไม่ต้องย้าย focus">element ที่มี <code>role="status"</code> อยู่ในหน้าตั้งแต่แรก</button>
+    <button type="button" class="opt" data-ok="0" data-why="alert() บล็อกหน้าและรบกวนผู้ใช้">ใช้ alert()</button>
+    <button type="button" class="opt" data-ok="0" data-why="สร้าง live region ใหม่พร้อมข้อความทันที มักไม่ถูกอ่าน">สร้าง div ใหม่พร้อม role="status" ทุกครั้ง</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">6) สถานะสินค้าแสดงเป็นจุดสีเขียว/แดงอย่างเดียว ปัญหาคืออะไร?</p>
+    <button type="button" class="opt" data-ok="0" data-why="ไม่ใช่เรื่องความสวย">สีไม่สวย</button>
+    <button type="button" class="opt" data-ok="1" data-why="ข้อมูลสื่อด้วยสีอย่างเดียว ผู้ที่ตาบอดสีหรือใช้ screen reader ไม่ได้รับข้อมูล และเทสต์ต้องไปตรวจ CSS ซึ่งเปราะ ควรมีข้อความด้วย">ผู้ใช้บางกลุ่มไม่ได้ข้อมูล และเทสต์ต้องตรวจสีซึ่งเปราะ</button>
+    <button type="button" class="opt" data-ok="0" data-why="ความเร็วไม่เกี่ยว">ทำให้หน้าโหลดช้า</button>
+    <div class="why"></div></div>
+</section>
+
+<section class="sec" data-title="แบบฝึกหัด (ส่งให้รีวิว)" data-short="แบบฝึกหัด">
+  <h2>แบบฝึกหัด</h2>
+  <div class="note warn"><b>กติกา</b>ยังไม่เฉลยจนกว่าจะส่งงาน เก็บงานที่ <code>Frontend-QA-Course/exercises/lesson-03/</code></div>
+
+  <details open><summary>แบบฝึกหัด 1: Audit แล้วซ่อมหน้า — <code>ex1-a11y-broken.html</code></summary><div class="inner">
+    <ol>
+      <li>เปิด <code>exercises/lesson-03/ex1-a11y-broken.html</code> ทดสอบด้วยคีย์บอร์ด, แท็บ Accessibility และ Lighthouse</li>
+      <li>เขียนรายงานลง <code>ex1-audit.md</code> (ปัญหามี <b>มากกว่า 12 จุด</b>): <code>ข้อที่ · element · ปัญหา · ใครได้รับผลกระทบ · วิธีแก้</code></li>
+      <li>สร้างไฟล์ใหม่ <code>ex1-a11y-fixed.html</code> ที่แก้ทุกข้อ (ห้ามแก้ไฟล์ต้นฉบับ) พร้อม data-testid ตาม contract ที่ออกแบบในข้อ 2</li>
+      <li>แนบคะแนน Lighthouse Accessibility ก่อนและหลังแก้</li>
+    </ol>
+  </div></details>
+
+  <details><summary>แบบฝึกหัด 2: ออกแบบ Test ID Contract — <code>ex2-testid-contract.md</code></summary><div class="inner">
+    <p>ออกแบบ contract สำหรับหน้า "รายการสินค้า + ตะกร้า" ของ Mini Shop ที่จะสร้างในบทที่ 10 ให้ครอบคลุม: header (โลโก้, ไอคอนตะกร้า + badge จำนวน, เมนู), ตัวเรียงสินค้า, การ์ดสินค้า (ชื่อ, ราคา, รูป, ปุ่มเพิ่ม/ลบ), หน้าตะกร้า (รายการ, จำนวน, ปุ่มลบ, ราคารวม, ปุ่ม checkout), ข้อความ empty state</p>
+    <ul>
+      <li>ใช้รูปแบบตารางเหมือนตัวอย่างในบทเรียน และเขียนกติกาการตั้งชื่ออย่างน้อย 4 ข้อ</li>
+      <li>ระบุว่า element ไหน <b>ไม่จำเป็น</b> ต้องมี testid เพราะใช้ role/label ได้ดีอยู่แล้ว พร้อมเหตุผล</li>
+    </ul>
+  </div></details>
+
+  <details><summary>แบบฝึกหัด 3: Locator และ Keyboard test plan — <code>ex3-locators-keyboard.md</code></summary><div class="inner">
+    <ul>
+      <li>จากไฟล์ตัวอย่างของบทนี้ เขียน <code>getByRole</code> พร้อม accessible name ที่คาดหวังของทุกปุ่ม ช่องกรอก และ dialog (อย่างน้อย 8 ตัว)</li>
+      <li>เขียน keyboard test plan สำหรับ flow "เปิด dialog ลบ → ยกเลิกด้วย Esc → เปิดใหม่ → ยืนยันลบ" ระบุปุ่มที่กดทีละขั้นและสิ่งที่ต้องตรวจ (focus อยู่ที่ไหน, ข้อความ status)</li>
+      <li>ระบุ 2 เคสที่ <code>aria-disabled</code> อาจทำให้เทสต์ผ่านทั้งที่ผู้ใช้เจอบั๊ก และเขียนวิธีทดสอบที่จับได้</li>
+    </ul>
+  </div></details>
+
+  <details><summary>โบนัส: axe-core กับ Playwright</summary><div class="inner">
+    <p>ในโปรเจกต์ Playwright ของพี่นิว ติดตั้ง <code>@axe-core/playwright</code> แล้วสแกนไฟล์ <code>ex1-a11y-broken.html</code> กับ <code>ex1-a11y-fixed.html</code> เทียบจำนวน violation และสรุปว่าข้อไหนในข้อ 1 ที่ axe <b>จับไม่ได้</b></p>
+  </div></details>
+</section>
+
+<section class="sec" data-title="เช็กลิสต์จบบทที่ 3" data-short="เช็กลิสต์">
+  <h2>เช็กลิสต์จบบทที่ 3</h2>
+  <div class="card" style="padding:12px 20px">
+    <div style="display:flex;justify-content:space-between"><span>ความคืบหน้า</span><span id="chk-count" style="font-family:var(--font-mono);color:var(--teal)">0/0</span></div>
+    <div class="bar"><i id="chk-bar"></i></div>
+  </div>
+  <label class="chk"><input type="checkbox" data-key="l3-1"><span>อธิบาย role / name / state ได้ และดูได้ในแท็บ Accessibility</span></label>
+  <label class="chk"><input type="checkbox" data-key="l3-2"><span>รู้ว่า accessible name มาจากไหน และ aria-label ทับข้อความที่เห็นได้</span></label>
+  <label class="chk"><input type="checkbox" data-key="l3-3"><span>ใช้ aria-expanded / pressed / describedby / invalid / live region ได้ถูก</span></label>
+  <label class="chk"><input type="checkbox" data-key="l3-4"><span>ออกแบบ test id contract ที่ไม่ขึ้นกับลำดับได้</span></label>
+  <label class="chk"><input type="checkbox" data-key="l3-5"><span>ทดสอบทั้งหน้าด้วยคีย์บอร์ดอย่างเดียวได้</span></label>
+  <label class="chk"><input type="checkbox" data-key="l3-6"><span>ส่งแบบฝึกหัด 1–3 ให้รีวิว</span></label>
+</section>
+
+<footer class="foot">
+<a class="prev" href="Lesson-02_HTML-Forms-Inputs.html"><small>← ก่อนหน้า</small>Lesson 2 · Forms &amp; Inputs</a>
+<a class="next" href="Lesson-04_CSS-Selectors-Specificity.html"><small>บทถัดไป</small>Lesson 4 · Selectors, Specificity &amp; Cascade →</a>
+</footer>
+</div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  const PAGE = document.body.dataset.page || 'page';
+  const KEY = 'fqa:' + PAGE;
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* ใช้ได้โดยไม่ต้องจำค่า */ } }
+  const state = Object.assign({ seen: {}, chk: {} }, load());
+
+  // ---------- TOC + stepper ----------
+  const secs = Array.from(document.querySelectorAll('section.sec[data-title]'));
+  const toc = document.getElementById('toc');
+  const stepper = document.getElementById('stepper');
+  secs.forEach(function (s, i) {
+    s.id = s.id || 's' + (i + 1);
+    const h = s.querySelector('h2');
+    if (h && !h.querySelector('.n')) {
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = String(i + 1).padStart(2, '0');
+      h.prepend(n);
+    }
+    const a = document.createElement('a'); a.href = '#' + s.id; a.dataset.for = s.id;
+    a.innerHTML = '<span class="num">' + (i + 1) + '</span><span>' + s.dataset.title + '</span>';
+    toc.appendChild(a);
+    const c = document.createElement('a'); c.href = '#' + s.id; c.dataset.for = s.id;
+    c.textContent = (i + 1) + '. ' + (s.dataset.short || s.dataset.title);
+    stepper.appendChild(c);
+  });
+  document.querySelectorAll('[data-for]').forEach(function (a) {
+    a.addEventListener('click', function () { document.getElementById('sidebar').classList.remove('open'); });
+  });
+
+  function paintNav(activeId) {
+    document.querySelectorAll('[data-for]').forEach(function (a) {
+      const id = a.dataset.for;
+      a.classList.toggle('active', id === activeId);
+      const done = !!state.seen[id] && id !== activeId;
+      a.classList.toggle('done', done);
+      const num = a.querySelector('.num');
+      if (num) num.textContent = done ? '✓' : String(secs.findIndex(function (s) { return s.id === id; }) + 1);
+    });
+    const total = secs.length, n = Object.keys(state.seen).length;
+    document.getElementById('side-read').textContent = 'อ่านแล้ว ' + Math.min(n, total) + '/' + total + ' ส่วน';
+    document.getElementById('side-read-bar').style.width = Math.round(Math.min(n, total) / total * 100) + '%';
+  }
+
+  function onScroll() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    document.getElementById('topbar-fill').style.width = (max > 0 ? window.scrollY / max * 100 : 0) + '%';
+    let active = secs[0] && secs[0].id;
+    const line = window.innerHeight * 0.35;
+    secs.forEach(function (s) {
+      const r = s.getBoundingClientRect();
+      if (r.top <= line) active = s.id;
+      if (r.bottom < window.innerHeight * 0.6 || (r.top <= line && r.bottom > 0 && r.top < 0)) {
+        if (r.bottom < window.innerHeight * 0.6) state.seen[s.id] = 1;
+      }
+    });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4 && secs.length) {
+      state.seen[secs[secs.length - 1].id] = 1;
+    }
+    save(state); paintNav(active);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+
+  document.getElementById('menu-btn').addEventListener('click', function () {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  // ---------- copy buttons ----------
+  document.querySelectorAll('.code').forEach(function (box) {
+    const btn = box.querySelector('.copy'); if (!btn) return;
+    btn.addEventListener('click', function () {
+      const txt = box.querySelector('pre').innerText;
+      function ok() { btn.textContent = 'คัดลอกแล้ว ✓'; btn.classList.add('ok'); setTimeout(function () { btn.textContent = 'คัดลอก'; btn.classList.remove('ok'); }, 1400); }
+      if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(txt).then(ok, fallback); } else { fallback(); }
+      function fallback() {
+        const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); ok(); } catch (e) { btn.textContent = 'คัดลอกไม่ได้'; }
+        t.remove();
+      }
+    });
+  });
+
+  // ---------- quiz ----------
+  let right = 0, answered = 0;
+  const quizzes = document.querySelectorAll('.quiz');
+  quizzes.forEach(function (q) {
+    q.querySelectorAll('.opt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const ok = b.dataset.ok === '1';
+        q.querySelectorAll('.opt').forEach(function (o) {
+          o.disabled = true;
+          if (o.dataset.ok === '1') o.classList.add('ok');
+        });
+        if (!ok) b.classList.add('bad');
+        const why = q.querySelector('.why');
+        why.textContent = (ok ? '✅ ถูกต้อง — ' : '❌ ยังไม่ใช่ — ') + (b.dataset.why || '');
+        const correct = q.querySelector('.opt[data-ok="1"]');
+        if (!ok && correct && correct.dataset.why) why.textContent += '  ➜ คำตอบที่ถูก: ' + correct.dataset.why;
+        why.classList.add('show');
+        answered++; if (ok) right++;
+        const sc = document.getElementById('quiz-score');
+        if (sc) sc.textContent = 'คะแนน ' + right + '/' + quizzes.length + (answered === quizzes.length ? (right === quizzes.length ? ' 🎉 เต็ม!' : ' — ลองอ่านข้อที่พลาดอีกรอบนะคะ') : '');
+      });
+    });
+  });
+
+  // ---------- checklist ----------
+  const boxes = document.querySelectorAll('.chk input[data-key]');
+  function paintChk() {
+    const n = Array.from(boxes).filter(function (b) { return b.checked; }).length;
+    const out = document.getElementById('chk-count');
+    if (out) out.textContent = n + '/' + boxes.length;
+    const bar = document.getElementById('chk-bar'); if (bar) bar.style.width = (boxes.length ? n / boxes.length * 100 : 0) + '%';
+  }
+  boxes.forEach(function (b) {
+    b.checked = !!state.chk[b.dataset.key];
+    b.addEventListener('change', function () { state.chk[b.dataset.key] = b.checked ? 1 : 0; save(state); paintChk(); });
+  });
+  paintChk();
+
+  onScroll();
+})();
+
+/* Lab: playground แก้โค้ด HTML/CSS/JS แล้วดูผลใน iframe
+ * data-mode="locator" : ไม่รันสคริปต์ของหน้า แต่ทดสอบ CSS/XPath ได้ (iframe allow-same-origin)
+ * data-mode="run"     : รันสคริปต์ได้ (iframe allow-scripts, แยก origin) + ปุ่มเปลี่ยนความกว้างจอ */
+(function () {
+  'use strict';
+  function decode(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  document.querySelectorAll('.lab[data-src]').forEach(function (lab) {
+    const original = decode(lab.dataset.src);
+    const area = lab.querySelector('.lab-area');
+    const frame = lab.querySelector('.lab-frame');
+    const res = lab.querySelector('.lab-res');
+    const query = lab.querySelector('.lab-query');
+    const mode = lab.querySelector('.lab-mode');
+    const isLocator = lab.dataset.mode === 'locator';
+
+    function render() {
+      frame.dataset.ready = '0';
+      frame.srcdoc = area.value;
+    }
+    frame.addEventListener('load', function () { frame.dataset.ready = '1'; });
+
+    lab.querySelector('.lab-run').addEventListener('click', render);
+    lab.querySelector('.lab-reset').addEventListener('click', function () { area.value = original; render(); });
+
+    lab.querySelectorAll('[data-vp]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        lab.querySelectorAll('[data-vp]').forEach(function (x) { x.classList.toggle('on', x === b); });
+        frame.style.width = b.dataset.vp === 'full' ? '100%' : b.dataset.vp + 'px';
+      });
+    });
+
+    function show(text, pre) {
+      res.textContent = '';
+      const d = document.createElement('div');
+      d.textContent = text;
+      if (pre) { const p = document.createElement('pre'); p.textContent = pre; d.appendChild(p); }
+      res.appendChild(d);
+    }
+
+    function clearHighlights(doc) {
+      doc.querySelectorAll('[data-lab-hl]').forEach(function (el) {
+        el.style.outline = el.getAttribute('data-lab-old') || '';
+        el.style.outlineOffset = '';
+        el.removeAttribute('data-lab-hl');
+        el.removeAttribute('data-lab-old');
+      });
+    }
+
+    function test() {
+      const doc = frame.contentDocument;
+      if (!doc || frame.dataset.ready !== '1') { show('ตัวอย่างยังโหลดไม่เสร็จ รอสักครู่แล้วกดทดสอบอีกครั้ง'); return; }
+      clearHighlights(doc);
+      const q = query.value.trim();
+      if (!q) { show('ยังไม่ได้พิมพ์ selector'); return; }
+      let nodes = [];
+      try {
+        if (mode.value === 'css') {
+          nodes = Array.from(doc.querySelectorAll(q));
+        } else {
+          const snap = doc.evaluate(q, doc, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
+          for (let i = 0; i < snap.snapshotLength; i++) nodes.push(snap.snapshotItem(i));
+        }
+      } catch (err) { show('❌ selector ไม่ถูกต้อง: ' + err.message); return; }
+
+      const els = nodes.filter(function (n) { return n.nodeType === 1; });
+      const preview = els.slice(0, 3).map(function (el) {
+        const s = el.outerHTML.replace(/\s+/g, ' ');
+        return s.length > 170 ? s.slice(0, 170) + '…' : s;
+      }).join('\n');
+      els.forEach(function (el) {
+        el.setAttribute('data-lab-hl', '1');
+        el.setAttribute('data-lab-old', el.style.outline || '');
+        el.style.outline = '3px solid #e11d48';
+        el.style.outlineOffset = '2px';
+      });
+      let verdict;
+      if (nodes.length === 0) verdict = '❌ ไม่พบ element (0 ตัว): locator นี้จะหาไม่เจอ';
+      else if (nodes.length === 1) {
+        const el = els[0];
+        const hidden = el && (el.hidden || el.getClientRects().length === 0);
+        verdict = '✅ พบ 1 element (unique)' + (hidden ? ' แต่ element นี้ไม่แสดงผล (มีใน DOM แต่ผู้ใช้มองไม่เห็น)' : '');
+      } else verdict = '⚠️ พบ ' + nodes.length + ' elements: ถ้าเป็น Playwright locator จะฟ้อง strict mode violation';
+      show(verdict, preview);
+    }
+
+    if (isLocator) {
+      lab.querySelector('.lab-test').addEventListener('click', test);
+      query.addEventListener('keydown', function (e) { if (e.key === 'Enter') test(); });
+      const chips = lab.querySelector('.chips');
+      let examples = [];
+      try { examples = JSON.parse(lab.dataset.chips || '[]'); } catch (e) { examples = []; }
+      examples.forEach(function (ex) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = (ex[0] === 'xpath' ? 'xp ' : 'css ') + ex[1];
+        b.addEventListener('click', function () { mode.value = ex[0]; query.value = ex[1]; test(); });
+        chips.appendChild(b);
+      });
+    }
+
+    area.value = original;
+    render();
+  });
+})();
+
+</script>
+</body>
+</html>

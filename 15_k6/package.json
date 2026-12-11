@@ -1,0 +1,10 @@
+{
+  "name": "k6-learning-lab",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "mock:api": "node tests/mock-server.js",
+    "mock:site": "node tests/site-mock.js",
+    "audit": "node tests/k6-v2-audit.js ."
+  }
+}

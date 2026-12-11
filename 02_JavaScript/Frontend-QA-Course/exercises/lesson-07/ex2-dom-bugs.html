@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOM Bugs | Mini Shop Admin</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 16px; color: #1e293b; }
+    button { font: inherit; padding: 4px 10px; margin: 2px; }
+    .item { padding: 4px 8px; border: 1px solid #e2e8f0; margin: 3px 0; }
+    .highlight { background: #fef08a; }
+    .first { outline: 3px solid #2563eb; }
+    table { border-collapse: collapse; margin-top: 8px; }
+    td, th { border: 1px solid #e2e8f0; padding: 4px 8px; }
+    #out { font-family: ui-monospace, monospace; background: #f1f5f9; padding: 6px; min-height: 1.5em; }
+  </style>
+</head>
+<body>
+  <h1>หลังบ้าน Mini Shop</h1>
+
+  <div class="toolbar">
+    <button id="clear-hl">A) ล้างไฮไลต์ทั้งหมด</button>
+    <button id="greet">B) ทักทายผู้ใช้</button>
+    <button id="reset-qty">C) รีเซ็ตจำนวนเป็น 1</button>
+    <button id="count">D) นับสินค้า</button>
+    <button id="hide-out">E) ซ่อนสินค้าหมด</button>
+    <button id="add-row">F) เพิ่มแถวคำสั่งซื้อ</button>
+    <button id="sort">G1) เรียงชื่อสินค้า</button>
+    <button id="mark-first">G2) ไฮไลต์สินค้าตัวแรก</button>
+  </div>
+
+  <p><label for="username">ชื่อผู้ใช้</label> <input id="username" value="Newyear"></p>
+  <p><label for="qty">จำนวน</label> <input id="qty" value="1"></p>
+  <p id="out" data-testid="out"></p>
+
+  <ul id="list">
+    <li class="item highlight" data-in-stock="true">Kids Sprint</li>
+    <li class="item highlight" data-in-stock="false">Aero Trail</li>
+    <li class="item highlight" data-in-stock="true">City Walk</li>
+    <li class="item highlight" data-in-stock="false">Aero Run</li>
+  </ul>
+
+  <table id="orders">
+    <thead><tr><th>Order</th><th>ยอด</th></tr></thead>
+    <tbody><tr><td>#1001</td><td>฿2,490</td></tr></tbody>
+  </table>
+
+<script>
+  const list = document.getElementById('list');
+  const out = document.getElementById('out');
+  const firstItem = list.firstElementChild;
+
+  // A
+  document.getElementById('clear-hl').addEventListener('click', () => {
+    const items = document.getElementsByClassName('highlight');
+    for (let i = 0; i < items.length; i++) {
+      items[i].classList.remove('highlight');
+    }
+  });
+
+  // B
+  document.getElementById('greet').addEventListener('click', () => {
+    out.innerHTML = 'สวัสดี ' + document.getElementById('username').value;
+  });
+
+  // C
+  document.getElementById('reset-qty').addEventListener('click', () => {
+    document.getElementById('qty').setAttribute('value', '1');
+  });
+
+  // D
+  document.getElementById('count').addEventListener('click', () => {
+    out.textContent = 'มีสินค้า ' + document.querySelector('.item').length + ' รายการ';
+  });
+
+  // E
+  document.getElementById('hide-out').addEventListener('click', () => {
+    document.querySelectorAll('.item').forEach((li) => {
+      if (li.dataset.inStock === false) li.hidden = true;
+    });
+  });
+
+  // F
+  document.getElementById('add-row').addEventListener('click', () => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>#1002</td><td>฿890</td>';
+    document.getElementById('orders').appendChild(tr);
+    out.textContent = 'จำนวนคำสั่งซื้อ: ' + document.querySelectorAll('#orders tbody tr').length;
+  });
+
+  // G1
+  document.getElementById('sort').addEventListener('click', () => {
+    const names = [...list.children].map((li) => ({ name: li.textContent, stock: li.dataset.inStock }));
+    names.sort((a, b) => a.name.localeCompare(b.name));
+    list.replaceChildren(...names.map((n) => {
+      const li = document.createElement('li');
+      li.className = 'item';
+      li.dataset.inStock = n.stock;
+      li.textContent = n.name;
+      return li;
+    }));
+  });
+
+  // G2
+  document.getElementById('mark-first').addEventListener('click', () => {
+    firstItem.classList.add('first');
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>สมัครสมาชิก</title>
+  <style>
+    body { font-family: sans-serif; max-width: 480px; margin: 24px auto; padding: 0 16px; }
+    .field { margin-bottom: 12px; }
+    .field input { display: block; width: 100%; padding: 8px; box-sizing: border-box; }
+    .btn { display: inline-block; padding: 10px 18px; background: #2563eb; color: #fff; cursor: pointer; border-radius: 6px; }
+    .error { color: #b91c1c; display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="top">
+    <img src="logo.png">
+    <h1>Mini Shop</h1>
+  </div>
+
+  <h1>สมัครสมาชิก</h1>
+  <h3>กรอกข้อมูลให้ครบถ้วน</h3>
+
+  <form action="/register" method="post">
+
+    <div class="field">
+      <label for="user-name">ชื่อผู้ใช้</label>
+      <input id="username" name="username" type="text">
+    </div>
+
+    <div class="field">
+      <label for="email">อีเมล</label>
+      <input id="email" name="email" type="text">
+    </div>
+
+    <div class="field">
+      <label for="email">ยืนยันอีเมล</label>
+      <input id="email" name="email_confirm" type="text">
+    </div>
+
+    <div class="field">
+      <label for="pw">รหัสผ่าน</label>
+      <input id="pw" name="password" type="text">
+    </div>
+
+    <div class="field">
+      <input id="pw2" name="password_confirm" type="password" placeholder="ยืนยันรหัสผ่าน">
+    </div>
+
+    <div class="field">
+      <label for="phone">เบอร์โทร</label>
+      <input id="phone" type="tel">
+    </div>
+
+    <div class="field">
+      <input id="agree" name="agree" type="checkbox"> ฉันยอมรับเงื่อนไขการใช้งาน
+    </div>
+
+    <span class="error">กรุณากรอกข้อมูลให้ครบ</span>
+
+    <div class="btn" onclick="document.forms[0].submit()">สมัครสมาชิก</div>
+  </form>
+
+</body>
+</html>

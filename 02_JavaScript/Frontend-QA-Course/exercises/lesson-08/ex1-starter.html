@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout: ข้อมูลการชำระเงิน | ex1</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 520px; margin: 20px auto; padding: 0 14px; color: #1e293b; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-weight: 600; }
+    .field input { width: 100%; padding: 6px; font: inherit; box-sizing: border-box; }
+    .row { display: flex; gap: 10px; } .row .field { flex: 1; }
+    .error { color: #b91c1c; margin: 2px 0 0; font-size: 14px; min-height: 1em; }
+    button { font: inherit; padding: 8px 14px; }
+  </style>
+</head>
+<body>
+  <h1>ข้อมูลการชำระเงิน</h1>
+
+  <!-- เพิ่ม attribute ที่จำเป็นเองได้ (เช่น required, pattern, aria-*) แต่ห้ามเปลี่ยน name และ data-testid -->
+  <form id="checkout" data-testid="checkout-form" novalidate>
+    <div class="row">
+      <div class="field">
+        <label for="first-name">ชื่อ</label>
+        <input id="first-name" name="firstName" data-testid="first-name">
+        <p class="error" id="first-name-error" data-testid="first-name-error"></p>
+      </div>
+      <div class="field">
+        <label for="last-name">นามสกุล</label>
+        <input id="last-name" name="lastName" data-testid="last-name">
+        <p class="error" id="last-name-error" data-testid="last-name-error"></p>
+      </div>
+    </div>
+    <div class="field">
+      <label for="postal">รหัสไปรษณีย์</label>
+      <input id="postal" name="postalCode" inputmode="numeric" data-testid="postal-code">
+      <p class="error" id="postal-error" data-testid="postal-code-error"></p>
+    </div>
+    <div class="field">
+      <label for="card">หมายเลขบัตร</label>
+      <input id="card" name="cardNumber" inputmode="numeric" autocomplete="cc-number" data-testid="card-number">
+      <p class="error" id="card-error" data-testid="card-number-error"></p>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="expiry">วันหมดอายุ (MM/YY)</label>
+        <input id="expiry" name="expiry" placeholder="MM/YY" autocomplete="cc-exp" data-testid="expiry">
+        <p class="error" id="expiry-error" data-testid="expiry-error"></p>
+      </div>
+      <div class="field">
+        <label for="cvv">CVV</label>
+        <input id="cvv" name="cvv" inputmode="numeric" autocomplete="cc-csc" data-testid="cvv">
+        <p class="error" id="cvv-error" data-testid="cvv-error"></p>
+      </div>
+    </div>
+    <button type="submit" data-testid="pay">ชำระเงิน</button>
+    <p role="status" data-testid="result"></p>
+  </form>
+
+<script>
+  // TODO: เขียน validation ของพี่นิวที่นี่
+</script>
+</body>
+</html>

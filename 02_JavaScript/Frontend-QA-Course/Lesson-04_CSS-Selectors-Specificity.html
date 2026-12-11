@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 4 · Selectors, Specificity & Cascade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1117; --surface:#161b27; --surface2:#1d2433; --border:#2a3347;
+  --text:#e6e9f0; --muted:#8b95a9;
+  --gold:#e8b84b; --teal:#2dd4aa; --blue:#4b91f7; --red:#f06b6b; --purple:#9b72f7;
+  --font-th:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif;
+  --font-serif:'Fraunces',Georgia,serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-th);font-size:16px;line-height:1.75}
+a{color:var(--blue)}
+code{font-family:var(--font-mono);font-size:.88em;background:var(--surface2);border:1px solid var(--border);padding:1px 6px;border-radius:5px;color:var(--teal)}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:13.5px}
+
+#topbar{position:fixed;top:0;left:0;right:0;height:3px;background:transparent;z-index:50}
+#topbar-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--teal));transition:width .1s}
+
+#sidebar{position:fixed;top:0;left:0;bottom:0;width:272px;background:var(--surface);border-right:1px solid var(--border);padding:22px 16px;overflow:auto;z-index:40}
+#sidebar .brand{font-family:var(--font-serif);font-size:19px;color:var(--gold);line-height:1.3;margin-bottom:4px}
+#sidebar .sub{font-size:12.5px;color:var(--muted);margin-bottom:18px}
+#toc{list-style:none;margin:0;padding:0}
+#toc a{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--muted);padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.45;border:1px solid transparent}
+#toc a:hover{background:var(--surface2);color:var(--text)}
+#toc a.active{background:var(--surface2);color:var(--text);border-color:var(--border)}
+#toc .num{flex:0 0 22px;height:22px;border-radius:50%;border:1.5px solid var(--border);font-size:11.5px;display:grid;place-items:center;font-family:var(--font-mono);margin-top:1px}
+#toc a.active .num{border-color:var(--gold);color:var(--gold)}
+#toc a.done .num{background:var(--teal);border-color:var(--teal);color:#06231b;font-weight:700}
+.side-progress{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted)}
+.bar{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+#menu-btn{display:none;position:fixed;top:12px;right:12px;z-index:60;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+
+main{margin-left:272px;padding:0 40px 80px}
+.wrap{max-width:860px;margin:0 auto}
+.hero{padding:64px 0 24px}
+.eyebrow{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-family:var(--font-serif);font-size:clamp(30px,4.4vw,46px);line-height:1.2;margin:10px 0 14px;font-weight:600}
+.hero p.lead{font-size:18px;color:#c4cad8;max-width:680px;margin:0 0 18px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-size:12.5px;border:1px solid var(--border);background:var(--surface);border-radius:99px;padding:3px 12px;color:var(--muted)}
+.pill b{color:var(--text);font-weight:600}
+
+#stepper{position:sticky;top:0;z-index:30;background:rgba(14,17,23,.92);backdrop-filter:blur(8px);padding:10px 0;margin-bottom:8px;border-bottom:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap}
+#stepper a{font-size:12.5px;text-decoration:none;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:2px 12px;background:var(--surface)}
+#stepper a.active{color:#1a1405;background:var(--gold);border-color:var(--gold);font-weight:600}
+#stepper a.done{color:var(--teal);border-color:var(--teal)}
+
+section.sec{padding:34px 0 8px;border-top:1px solid var(--border);margin-top:26px}
+section.sec:first-of-type{border-top:0;margin-top:0}
+section.sec>h2{font-family:var(--font-serif);font-size:28px;line-height:1.3;margin:0 0 6px;font-weight:600}
+section.sec>h2 .n{font-family:var(--font-mono);font-size:14px;color:var(--gold);margin-right:10px;vertical-align:middle}
+h3{font-size:19px;margin:28px 0 6px;color:#fff}
+p{margin:10px 0}
+ul,ol{padding-left:22px}
+li{margin:4px 0}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin:16px 0}
+.note{border-left:4px solid var(--blue);background:rgba(75,145,247,.08);border-radius:0 12px 12px 0;padding:12px 18px;margin:16px 0}
+.note.qa{border-color:var(--teal);background:rgba(45,212,170,.08)}
+.note.warn{border-color:var(--gold);background:rgba(232,184,75,.08)}
+.note.bad{border-color:var(--red);background:rgba(240,107,107,.08)}
+.note.ex{border-color:var(--purple);background:rgba(155,114,247,.09)}
+.note>b:first-child{display:block;margin-bottom:2px}
+.note.qa>b:first-child{color:var(--teal)} .note.warn>b:first-child{color:var(--gold)} .note.bad>b:first-child{color:var(--red)} .note.ex>b:first-child{color:var(--purple)} .note>b:first-child{color:var(--blue)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface2);color:var(--gold);font-weight:600;white-space:nowrap}
+td{background:var(--surface)}
+td code,th code{white-space:nowrap}
+.tag{display:inline-block;font-size:11.5px;border-radius:99px;padding:0 9px;border:1px solid var(--border);margin-right:4px;font-family:var(--font-mono)}
+.tag.g{color:var(--teal);border-color:var(--teal)} .tag.y{color:var(--gold);border-color:var(--gold)} .tag.r{color:var(--red);border-color:var(--red)} .tag.b{color:var(--blue);border-color:var(--blue)} .tag.p{color:var(--purple);border-color:var(--purple)}
+
+details{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin:12px 0;overflow:hidden}
+details>summary{cursor:pointer;padding:12px 18px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:'▸';color:var(--gold);transition:transform .15s;font-size:13px}
+details[open]>summary::before{transform:rotate(90deg)}
+details>.inner{padding:2px 20px 16px;border-top:1px solid var(--border)}
+details>summary:hover{background:var(--surface2)}
+
+.code{background:#0a0d14;border:1px solid var(--border);border-radius:12px;margin:14px 0;overflow:hidden}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:var(--surface2);border-bottom:1px solid var(--border);font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.copy{font:inherit;font-size:12px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:2px 10px;cursor:pointer}
+.copy:hover{border-color:var(--gold);color:var(--gold)} .copy.ok{border-color:var(--teal);color:var(--teal)}
+.code pre{margin:0;padding:14px 16px;overflow:auto;line-height:1.6;color:#d6dbe6;max-height:560px}
+
+.quiz{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin:16px 0}
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:9px 14px;margin:6px 0;cursor:pointer}
+.quiz .opt:hover:not(:disabled){border-color:var(--blue)}
+.quiz .opt.ok{border-color:var(--teal);background:rgba(45,212,170,.14)}
+.quiz .opt.bad{border-color:var(--red);background:rgba(240,107,107,.14)}
+.quiz .opt:disabled{cursor:default;color:var(--text);opacity:1}
+.quiz .why{display:none;margin-top:8px;font-size:14.5px;color:#c4cad8;padding:8px 12px;border-radius:8px;background:var(--bg)}
+.quiz .why.show{display:block}
+#quiz-score{font-family:var(--font-mono);color:var(--gold);margin:8px 0}
+
+.chk{display:flex;gap:12px;align-items:flex-start;padding:8px 12px;border:1px solid var(--border);background:var(--surface);border-radius:10px;margin:8px 0;cursor:pointer}
+.chk input{margin-top:6px;accent-color:var(--teal);width:16px;height:16px}
+.chk:has(input:checked){border-color:var(--teal);background:rgba(45,212,170,.08)}
+
+.timeline{position:relative;margin:20px 0 6px;padding-left:26px;border-left:2px solid var(--border)}
+.phase{position:relative;margin-bottom:22px}
+.phase::before{content:'';position:absolute;left:-35px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--gold)}
+.phase.p2::before{border-color:var(--teal)} .phase.p3::before{border-color:var(--blue)} .phase.p4::before{border-color:var(--purple)}
+.phase h3{margin:0 0 2px}
+.phase .when{font-family:var(--font-mono);font-size:12.5px;color:var(--muted)}
+
+.foot{display:flex;justify-content:space-between;gap:14px;margin-top:56px;padding-top:22px;border-top:1px solid var(--border)}
+.foot a{flex:1;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px}
+.foot a:hover{border-color:var(--gold)} .foot small{display:block;color:var(--muted);font-size:12px}
+.foot a.next{text-align:right}
+.foot span.ghost{flex:1}
+
+/* locator lab */
+.lab{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin:16px 0}
+.lab textarea{width:100%;height:300px;background:#0a0d14;color:#d6dbe6;border:1px solid var(--border);border-radius:10px;padding:10px;font-family:var(--font-mono);font-size:12.5px;line-height:1.55;resize:vertical}
+.lab iframe{width:100%;height:300px;border:1px solid var(--border);border-radius:10px;background:#fff}
+.lab .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.lab select,.lab input[type=text]{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-family:var(--font-mono);font-size:13px}
+.lab input[type=text]{flex:1;min-width:220px}
+.lab button{font:inherit;font-size:13.5px;background:var(--gold);color:#1a1405;border:0;border-radius:8px;padding:7px 16px;font-weight:600;cursor:pointer}
+.lab button.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-weight:400}
+.lab .res{font-size:14px;margin-top:6px}
+.lab .res pre{margin:6px 0 0;background:#0a0d14;border:1px solid var(--border);border-radius:8px;padding:8px 10px;white-space:pre-wrap;font-size:12px;max-height:150px;overflow:auto;font-family:var(--font-mono);color:#d6dbe6}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{font-family:var(--font-mono);font-size:12px;background:var(--surface2);color:var(--teal);border:1px solid var(--border);border-radius:99px;padding:2px 10px;font-weight:400}
+.chips button:hover{border-color:var(--teal)}
+
+@media(max-width:900px){
+  #sidebar{transform:translateX(-100%);transition:transform .2s}
+  #sidebar.open{transform:none}
+  main{margin-left:0;padding:0 18px 60px}
+  #menu-btn{display:block}
+}
+@media print{#sidebar,#topbar,#stepper,#menu-btn{display:none}main{margin:0}}
+.grid2>*,.grid3>*{min-width:0}
+.wrap{min-width:0}
+main{min-width:0}
+.tag{white-space:nowrap}
+/* lab: run mode (stacked) */
+.lab[data-mode="run"] .lab-area{height:240px}
+.lab .frame-wrap{overflow-x:auto;border-radius:10px}
+.lab[data-mode="run"] .lab-frame{height:460px;width:100%;display:block;margin:0 auto;transition:width .2s}
+.lab .vp{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.lab .vp button{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-weight:400;padding:4px 12px}
+.lab .vp button.on{border-color:var(--gold);color:var(--gold)}
+.lab .lab-title{font-family:var(--font-mono);font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.lab .lab-title b{color:var(--gold);font-weight:500}
+
+</style>
+</head>
+<body data-page="lesson04">
+<div id="topbar"><div id="topbar-fill"></div></div>
+<button id="menu-btn" type="button" aria-label="เปิดเมนูสารบัญ">☰ สารบัญ</button>
+
+<aside id="sidebar" aria-label="สารบัญ">
+  <div class="brand">Lesson 4<br>Selectors, Specificity &amp; Cascade</div>
+  <div class="sub">Frontend + QA · HTML / CSS / JS</div>
+  <nav id="toc" aria-label="หัวข้อในหน้านี้"></nav>
+  <div class="side-progress">
+    <div id="side-read">อ่านแล้ว 0/0 ส่วน</div>
+    <div class="bar"><i id="side-read-bar"></i></div>
+  </div>
+</aside>
+
+<main>
+<div class="wrap">
+<header class="hero">
+  <div class="eyebrow">Lesson 4 · CSS</div>
+  <h1>Selectors, Specificity &amp; Cascade</h1>
+  <p class="lead">เขียน CSS selector ให้แม่นทั้งเพื่อจัดสไตล์และเพื่อเป็น locator, คำนวณ specificity และดีบัก "ทำไมสไตล์ไม่ติด" ด้วย DevTools</p>
+  <div class="pills"><span class="pill">เวลาแนะนำ <b>~3 ชม.</b></span><span class="pill">แบบฝึกหัด <b>3 ข้อ + โบนัส</b></span><span class="pill">บทที่ <b>4 / 10</b></span></div>
+</header>
+<nav id="stepper" aria-label="ขั้นตอนบทเรียน"></nav>
+<section class="sec" data-title="แนวคิด: CSS ทำงานอย่างไร" data-short="แนวคิด">
+  <h2>แนวคิด: CSS ทำงานอย่างไร</h2>
+  <p>CSS คือชุด "กฎ" แต่ละกฎมี <b>selector</b> (เลือก element) และ <b>declaration</b> (กำหนดหน้าตา) ประเด็นสำคัญคือ <b>selector ชุดเดียวกันนี้ เราใช้เป็น locator ในเทสต์ได้เลย</b> เรียน CSS selector ดีเท่ากับเขียน locator ดี</p>
+  <div class="code"><div class="code-head"><span>โครงสร้างของกฎ และลำดับการตัดสิน · css</span><button type="button" class="copy">คัดลอก</button></div><pre><code>/*  selector          declaration block                         */
+.product-card .price { color: #0f172a; font-weight: 700; }
+/*  └─ เลือกใคร ─┘      └ property: value; ┘                  */
+
+/* ลำดับการตัดสินเมื่อหลายกฎชนกัน (Cascade) */
+/* 1. importance  : !important ชนะค่าปกติ                     */
+/* 2. specificity : selector ที่เจาะจงกว่าชนะ                  */
+/* 3. source order: เท่ากันทุกอย่าง กฎที่มาทีหลังชนะ           */
+/* (ค่าที่ "สืบทอด" จาก parent แพ้กฎใด ๆ ที่เลือก element ตรง ๆ) */</code></pre></div>
+  <h3>Inheritance (การสืบทอด)</h3>
+  <p>บาง property ส่งต่อจาก parent ไปลูกเอง เช่น <code>color</code>, <code>font-family</code>, <code>font-size</code>, <code>line-height</code> แต่บางตัวไม่ส่งต่อ เช่น <code>border</code>, <code>padding</code>, <code>margin</code>, <code>background</code></p>
+  <div class="note warn"><b>กับดักที่เจอบ่อย</b>ปุ่มและช่องกรอก (<code>button</code>, <code>input</code>, <code>select</code>) <b>ไม่สืบทอดฟอนต์</b> จาก body เพราะเบราว์เซอร์กำหนดฟอนต์ให้เอง จึงต้องเขียน <code>font: inherit</code> (QA-Test-Tracker และตัวอย่างในบทนี้ใส่ไว้แล้ว)</div>
+</section>
+
+<section class="sec" data-title="Selector ทั้งหมดที่ต้องรู้" data-short="Selectors">
+  <h2>Selector ทั้งหมดที่ต้องรู้</h2>
+  <table>
+    <tr><th>ประเภท</th><th>ตัวอย่าง</th><th>เลือกอะไร</th></tr>
+    <tr><td>Type / Class / ID</td><td><code>button</code> · <code>.price</code> · <code>#featured</code></td><td>ตามแท็ก / class / id</td></tr>
+    <tr><td>หลาย class พร้อมกัน</td><td><code>.btn.btn-primary</code></td><td>element เดียวที่มีทั้งสอง class (ไม่มีช่องว่าง)</td></tr>
+    <tr><td>Attribute มี / เท่ากับ</td><td><code>[disabled]</code> · <code>[data-in-stock="false"]</code></td><td>มี attribute / ค่าตรงเป๊ะ</td></tr>
+    <tr><td>Attribute ขึ้นต้น / ลงท้าย / มีคำ</td><td><code>[data-testid^="add"]</code> · <code>[href$=".pdf"]</code> · <code>[class*="error"]</code></td><td>เทียบบางส่วนของค่า</td></tr>
+    <tr><td>ไม่สนตัวพิมพ์</td><td><code>[type="email" i]</code></td><td>เทียบแบบไม่สนตัวพิมพ์เล็ก/ใหญ่</td></tr>
+    <tr><td>ลูกหลาน (เว้นวรรค)</td><td><code>.product-card .price</code></td><td>.price ที่อยู่ข้างในการ์ด ลึกแค่ไหนก็ได้</td></tr>
+    <tr><td>ลูกตรง <code>&gt;</code></td><td><code>.menu &gt; li</code></td><td>li ที่เป็นลูกชั้นแรกของ .menu</td></tr>
+    <tr><td>พี่น้องถัดไป <code>+</code> / พี่น้องหลังจากนั้น <code>~</code></td><td><code>.product-name + .price</code></td><td>element ที่อยู่ติดกันถัดไป / ทุกตัวหลังจากนั้น</td></tr>
+    <tr><td>ลำดับ</td><td><code>:first-child</code> <code>:last-child</code> <code>:nth-child(2)</code> <code>:nth-child(odd)</code> <code>:nth-of-type(2)</code></td><td>ตามตำแหน่งในหมู่พี่น้อง</td></tr>
+    <tr><td>สถานะ</td><td><code>:checked</code> <code>:disabled</code> <code>:required</code> <code>:invalid</code> <code>:focus</code> <code>:hover</code></td><td>ตามสถานะปัจจุบันของ element</td></tr>
+    <tr><td>ตรรกะ</td><td><code>:not(...)</code> <code>:is(...)</code> <code>:where(...)</code></td><td>ยกเว้น / อย่างใดอย่างหนึ่ง</td></tr>
+    <tr><td>Parent selector</td><td><code>.product-card:has(button:disabled)</code></td><td>การ์ดที่ "มี" ปุ่ม disabled อยู่ข้างใน</td></tr>
+    <tr><td>Pseudo-element</td><td><code>::before</code> <code>::after</code> <code>::placeholder</code></td><td>ส่วนที่ CSS สร้างขึ้น <b>ไม่อยู่ใน DOM</b></td></tr>
+  </table>
+  <div class="note qa"><b>สองกับดักของ QA</b>
+    (1) <code>li:nth-child(2)</code> หมายถึง "li ที่เป็นลูกลำดับที่ 2 ของ parent ตัวเอง" ไม่ใช่ "li ตัวที่ 2 ของทั้งหน้า" จึงเจอได้หลายตัว ถ้าต้องการตัวที่ 2 ของทั้งหน้าใช้ <code>.nth(1)</code> ของ Playwright หรือ XPath <code>(//li)[2]</code><br>
+    (2) ข้อความที่สร้างด้วย <code>::before</code> / <code>::after</code> ไม่อยู่ใน DOM ผู้ใช้เห็น แต่ <code>getByText</code> และ <code>textContent</code> มองไม่เห็น</div>
+</section>
+
+<section class="sec" data-title="Specificity" data-short="Specificity">
+  <h2>Specificity: ใครชนะเมื่อกฎชนกัน</h2>
+  <p>คิดเป็นตัวเลข 3 หลัก <b>(ID, Class, Type)</b> เทียบจากซ้ายไปขวา หลักซ้ายมากกว่าชนะเลย ไม่ว่าหลักขวาจะมากแค่ไหน</p>
+  <table>
+    <tr><th>นับเข้าหลัก</th><th>อะไรบ้าง</th></tr>
+    <tr><td>ID</td><td><code>#featured</code></td></tr>
+    <tr><td>Class</td><td><code>.price</code>, <code>[data-x]</code>, <code>:hover</code>, <code>:nth-child()</code> (attribute และ pseudo-class)</td></tr>
+    <tr><td>Type</td><td><code>li</code>, <code>p</code>, <code>::before</code></td></tr>
+    <tr><td>ไม่นับ</td><td><code>*</code>, combinator (<code>&gt; + ~</code> ช่องว่าง), <code>:where()</code></td></tr>
+    <tr><td>นับตามตัวที่เจาะจงที่สุดข้างใน</td><td><code>:is()</code>, <code>:not()</code>, <code>:has()</code></td></tr>
+  </table>
+  <table>
+    <tr><th>Selector</th><th>Specificity</th></tr>
+    <tr><td><code>li .price</code></td><td>(0,1,1)</td></tr>
+    <tr><td><code>.product-card .price</code></td><td>(0,2,0) ชนะข้างบน</td></tr>
+    <tr><td><code>.price.sale</code></td><td>(0,2,0) เท่ากับข้างบน → กฎที่มาทีหลังชนะ</td></tr>
+    <tr><td><code>#featured .price</code></td><td>(1,1,0) ชนะทุกตัวข้างบน</td></tr>
+    <tr><td><code>style="..."</code> (inline)</td><td>ชนะทุก selector</td></tr>
+    <tr><td><code>!important</code></td><td>ชนะค่าปกติทั้งหมด รวมถึง inline (ใช้แล้วดีบักยาก)</td></tr>
+  </table>
+  <h3>ดีบักด้วย DevTools</h3>
+  <ol>
+    <li>Elements → เลือก element → แท็บ <b>Styles</b>: กฎเรียงจากชนะไปแพ้ กฎที่แพ้จะถูก<b>ขีดฆ่า</b></li>
+    <li>แท็บ <b>Computed</b>: ค่าสุดท้ายจริง คลิกลูกศรเพื่อดูว่ามาจากกฎไหน</li>
+    <li>ปุ่ม <code>:hov</code> ใน Styles: บังคับสถานะ <code>:hover</code> <code>:focus</code> <code>:active</code> เพื่อตรวจสไตล์โดยไม่ต้องเอาเมาส์ชี้</li>
+    <li>ค่าที่มีไอคอนเตือน ⚠ = ค่าไม่ถูกต้อง เบราว์เซอร์ทิ้งทั้งบรรทัด</li>
+  </ol>
+</section>
+
+<section class="sec" data-title="ตัวอย่าง + Locator Lab" data-short="ลองเลย">
+  <h2>ตัวอย่าง + Locator Lab: หน้ารายการสินค้า</h2>
+  <p>ไฟล์ <code>examples/lesson-04-product-list.html</code> มีทั้งสไตล์จริงและ "สนามทดลอง specificity" ของสีราคา ลองกดตัวอย่าง selector ทีละอัน แล้วอ่านผลจำนวนที่เจอ</p>
+  <div class="lab" data-mode="locator" data-src="PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9InRoIj4KPGhlYWQ+CiAgPG1ldGEgY2hhcnNldD0iVVRGLTgiPgogIDxtZXRhIG5hbWU9InZpZXdwb3J0IiBjb250ZW50PSJ3aWR0aD1kZXZpY2Utd2lkdGgsIGluaXRpYWwtc2NhbGU9MS4wIj4KICA8dGl0bGU+4Liq4Li04LiZ4LiE4LmJ4Liy4LiX4Lix4LmJ4LiH4Lir4Lih4LiUIHwgTWluaSBTaG9wPC90aXRsZT4KICA8c3R5bGU+CiAgICBib2R5IHsgZm9udC1mYW1pbHk6IHN5c3RlbS11aSwgc2Fucy1zZXJpZjsgbWFyZ2luOiAwOyBjb2xvcjogIzFlMjkzYjsgfQogICAgLnNpdGUtaGVhZGVyIHsgZGlzcGxheTogZmxleDsganVzdGlmeS1jb250ZW50OiBzcGFjZS1iZXR3ZWVuOyBhbGlnbi1pdGVtczogY2VudGVyOyBwYWRkaW5nOiAxMHB4IDE2cHg7IGJhY2tncm91bmQ6ICMwZjE3MmE7IH0KICAgIC5zaXRlLWhlYWRlciBhIHsgY29sb3I6ICNmOGZhZmM7IHRleHQtZGVjb3JhdGlvbjogbm9uZTsgfQogICAgLm1lbnUgeyBkaXNwbGF5OiBmbGV4OyBnYXA6IDE2cHg7IGxpc3Qtc3R5bGU6IG5vbmU7IG1hcmdpbjogMDsgcGFkZGluZzogMDsgfQogICAgLm1lbnUgYVthcmlhLWN1cnJlbnQ9InBhZ2UiXSB7IGJvcmRlci1ib3R0b206IDJweCBzb2xpZCAjZmFjYzE1OyB9CiAgICAuYmFkZ2UgeyBiYWNrZ3JvdW5kOiAjZmFjYzE1OyBjb2xvcjogIzBmMTcyYTsgYm9yZGVyLXJhZGl1czogOTlweDsgcGFkZGluZzogMCA3cHg7IGZvbnQtc2l6ZTogMTJweDsgfQogICAgbWFpbiB7IHBhZGRpbmc6IDE2cHg7IG1heC13aWR0aDogNzYwcHg7IG1hcmdpbjogMCBhdXRvOyB9CiAgICAucHJvZHVjdC1saXN0IHsgbGlzdC1zdHlsZTogbm9uZTsgcGFkZGluZzogMDsgZGlzcGxheTogZ3JpZDsgZ3JpZC10ZW1wbGF0ZS1jb2x1bW5zOiByZXBlYXQoYXV0by1maWxsLCBtaW5tYXgoMTYwcHgsIDFmcikpOyBnYXA6IDEycHg7IH0KICAgIC5wcm9kdWN0LWNhcmQgeyBib3JkZXI6IDFweCBzb2xpZCAjY2JkNWUxOyBib3JkZXItcmFkaXVzOiAxMHB4OyBwYWRkaW5nOiAxMHB4IDEycHg7IH0KICAgIC5wcm9kdWN0LWNhcmRbZGF0YS1pbi1zdG9jaz0iZmFsc2UiXSB7IG9wYWNpdHk6IC42OyB9CiAgICAucHJvZHVjdC1uYW1lIHsgZm9udC1zaXplOiAxNnB4OyBtYXJnaW46IDAgMCA0cHg7IH0KCiAgICAvKiAtLS0tIOC4quC4meC4suC4oeC4l+C4lOC4peC4reC4hyBzcGVjaWZpY2l0eTog4Lij4Liy4LiE4Liy4LiC4Lit4LiH4LiB4Liy4Lij4LmM4LiU4LmB4LiV4LmI4Lil4Liw4LmD4Lia4LiI4Liw4LmA4Lib4LmH4LiZ4Liq4Li14Lit4Liw4LmE4LijPyAtLS0tICovCiAgICBsaSAucHJpY2UgeyBjb2xvcjogZ3JlZW47IH0gICAgICAgICAgICAgICAgIC8qICgwLDEsMSkgKi8KICAgIC5wcm9kdWN0LWNhcmQgLnByaWNlIHsgY29sb3I6ICMwZjE3MmE7IH0gICAgLyogKDAsMiwwKSAqLwogICAgLnByaWNlLnNhbGUgeyBjb2xvcjogI2RjMjYyNjsgfSAgICAgICAgICAgICAvKiAoMCwyLDApIOC4oeC4suC4l+C4teC4q+C4peC4seC4hyDguIjguLbguIfguIrguJnguLDguIHguI7guILguYnguLLguIfguJrguJnguJfguLXguYjguYDguJfguYjguLLguIHguLHguJkgKi8KICAgICNmZWF0dXJlZCAucHJpY2UgeyBjb2xvcjogIzdjM2FlZDsgfSAgICAgICAgLyogKDEsMSwwKSAqLwoKICAgIC5idG4geyBmb250OiBpbmhlcml0OyBwYWRkaW5nOiA2cHggMTBweDsgYm9yZGVyLXJhZGl1czogNnB4OyBib3JkZXI6IDFweCBzb2xpZCAjOTRhM2I4OyBiYWNrZ3JvdW5kOiAjZmZmOyBjdXJzb3I6IHBvaW50ZXI7IH0KICAgIC5idG4tcHJpbWFyeSB7IGJhY2tncm91bmQ6ICMyNTYzZWI7IGJvcmRlci1jb2xvcjogIzI1NjNlYjsgY29sb3I6ICNmZmY7IH0KICAgIC5idG46ZGlzYWJsZWQgeyBiYWNrZ3JvdW5kOiAjZTJlOGYwOyBib3JkZXItY29sb3I6ICNlMmU4ZjA7IGNvbG9yOiAjNjQ3NDhiOyBjdXJzb3I6IG5vdC1hbGxvd2VkOyB9CiAgICAuYnRuLXNlY29uZGFyeSB7IGJhY2tncm91bmQ6ICNmMWY1Zjk7IH0KICAgIGlucHV0OnJlcXVpcmVkIHsgYm9yZGVyOiAxcHggc29saWQgIzk0YTNiODsgfQogIDwvc3R5bGU+CjwvaGVhZD4KPGJvZHk+CiAgPGhlYWRlciBjbGFzcz0ic2l0ZS1oZWFkZXIiPgogICAgPGEgY2xhc3M9ImxvZ28iIGhyZWY9Ii8iPk1pbmkgU2hvcDwvYT4KICAgIDxuYXYgYXJpYS1sYWJlbD0i4LmA4Lih4LiZ4Li54Lir4Lil4Lix4LiBIj4KICAgICAgPHVsIGNsYXNzPSJtZW51Ij4KICAgICAgICA8bGk+PGEgaHJlZj0iLyIgYXJpYS1jdXJyZW50PSJwYWdlIj7guKrguLTguJnguITguYnguLI8L2E+PC9saT4KICAgICAgICA8bGk+PGEgaHJlZj0iL2NhcnQiPuC4leC4sOC4geC4o+C5ieC4siA8c3BhbiBjbGFzcz0iYmFkZ2UiIGRhdGEtdGVzdGlkPSJjYXJ0LWJhZGdlIj4xPC9zcGFuPjwvYT48L2xpPgogICAgICA8L3VsPgogICAgPC9uYXY+CiAgPC9oZWFkZXI+CgogIDxtYWluPgogICAgPGgxPuC4quC4tOC4meC4hOC5ieC4suC4l+C4seC5ieC4h+C4q+C4oeC4lDwvaDE+CiAgICA8bGFiZWwgZm9yPSJzb3J0Ij7guYDguKPguLXguKLguIfguJXguLLguKE8L2xhYmVsPgogICAgPHNlbGVjdCBpZD0ic29ydCIgZGF0YS10ZXN0aWQ9InNvcnQiPgogICAgICA8b3B0aW9uIHZhbHVlPSJuYW1lLWFzYyI+4LiK4Li34LmI4LitIEHigJNaPC9vcHRpb24+CiAgICAgIDxvcHRpb24gdmFsdWU9InByaWNlLWFzYyI+4Lij4Liy4LiE4Liy4LiV4LmI4Liz4oCT4Liq4Li54LiHPC9vcHRpb24+CiAgICA8L3NlbGVjdD4KCiAgICA8dWwgY2xhc3M9InByb2R1Y3QtbGlzdCIgZGF0YS10ZXN0aWQ9InByb2R1Y3QtbGlzdCI+CiAgICAgIDxsaSBjbGFzcz0icHJvZHVjdC1jYXJkIiBkYXRhLXRlc3RpZD0icHJvZHVjdC1jYXJkIiBkYXRhLXByb2R1Y3QtaWQ9IjEwMSIgZGF0YS1pbi1zdG9jaz0idHJ1ZSI+CiAgICAgICAgPGgyIGNsYXNzPSJwcm9kdWN0LW5hbWUiPkFlcm8gUnVuPC9oMj4KICAgICAgICA8cCBjbGFzcz0icHJpY2UiPuC4vzIsNDkwPC9wPgogICAgICAgIDxidXR0b24gY2xhc3M9ImJ0biBidG4tcHJpbWFyeSIgZGF0YS10ZXN0aWQ9ImFkZC10by1jYXJ0Ij7guYDguJ7guLTguYjguKHguKXguIfguJXguLDguIHguKPguYnguLI8L2J1dHRvbj4KICAgICAgPC9saT4KICAgICAgPGxpIGNsYXNzPSJwcm9kdWN0LWNhcmQiIGRhdGEtdGVzdGlkPSJwcm9kdWN0LWNhcmQiIGRhdGEtcHJvZHVjdC1pZD0iMTAyIiBkYXRhLWluLXN0b2NrPSJmYWxzZSI+CiAgICAgICAgPGgyIGNsYXNzPSJwcm9kdWN0LW5hbWUiPkFlcm8gVHJhaWw8L2gyPgogICAgICAgIDxwIGNsYXNzPSJwcmljZSBzYWxlIj7guL8xLDk5MCA8ZGVsPuC4vzIsNTkwPC9kZWw+PC9wPgogICAgICAgIDxidXR0b24gY2xhc3M9ImJ0biBidG4tcHJpbWFyeSIgZGF0YS10ZXN0aWQ9ImFkZC10by1jYXJ0IiBkaXNhYmxlZD7guKrguLTguJnguITguYnguLLguKvguKHguJQ8L2J1dHRvbj4KICAgICAgPC9saT4KICAgICAgPGxpIGNsYXNzPSJwcm9kdWN0LWNhcmQiIGRhdGEtdGVzdGlkPSJwcm9kdWN0LWNhcmQiIGRhdGEtcHJvZHVjdC1pZD0iMTAzIiBkYXRhLWluLXN0b2NrPSJ0cnVlIj4KICAgICAgICA8aDIgY2xhc3M9InByb2R1Y3QtbmFtZSI+Q2l0eSBXYWxrPC9oMj4KICAgICAgICA8cCBjbGFzcz0icHJpY2UiPuC4vzEsMjkwPC9wPgogICAgICAgIDxidXR0b24gY2xhc3M9ImJ0biBidG4tc2Vjb25kYXJ5IiBkYXRhLXRlc3RpZD0icmVtb3ZlLWZyb20tY2FydCI+4LiZ4Liz4Lit4Lit4LiB4LiI4Liy4LiB4LiV4Liw4LiB4Lij4LmJ4LiyPC9idXR0b24+CiAgICAgIDwvbGk+CiAgICAgIDxsaSBjbGFzcz0icHJvZHVjdC1jYXJkIiBpZD0iZmVhdHVyZWQiIGRhdGEtdGVzdGlkPSJwcm9kdWN0LWNhcmQiIGRhdGEtcHJvZHVjdC1pZD0iMTA0IiBkYXRhLWluLXN0b2NrPSJ0cnVlIj4KICAgICAgICA8aDIgY2xhc3M9InByb2R1Y3QtbmFtZSI+S2lkcyBTcHJpbnQ8L2gyPgogICAgICAgIDxwIGNsYXNzPSJwcmljZSBzYWxlIj7guL84OTAgPGRlbD7guL8xLDE5MDwvZGVsPjwvcD4KICAgICAgICA8YnV0dG9uIGNsYXNzPSJidG4gYnRuLXByaW1hcnkiIGRhdGEtdGVzdGlkPSJhZGQtdG8tY2FydCI+4LmA4Lie4Li04LmI4Lih4Lil4LiH4LiV4Liw4LiB4Lij4LmJ4LiyPC9idXR0b24+CiAgICAgIDwvbGk+CiAgICA8L3VsPgoKICAgIDxmb3JtIGNsYXNzPSJuZXdzbGV0dGVyIj4KICAgICAgPGxhYmVsIGZvcj0ibmwtZW1haWwiPuC4o+C4seC4muC4guC5iOC4suC4p+C4quC4suC4o+C4l+C4suC4h+C4reC4teC5gOC4oeC4pTwvbGFiZWw+CiAgICAgIDxpbnB1dCBpZD0ibmwtZW1haWwiIG5hbWU9ImVtYWlsIiB0eXBlPSJlbWFpbCIgcmVxdWlyZWQgcGxhY2Vob2xkZXI9InlvdUBleGFtcGxlLmNvbSI+CiAgICAgIDxidXR0b24gY2xhc3M9ImJ0biIgdHlwZT0ic3VibWl0Ij7guKrguKHguLHguITguKM8L2J1dHRvbj4KICAgIDwvZm9ybT4KICA8L21haW4+CjwvYm9keT4KPC9odG1sPgo=" data-chips="[[&quot;css&quot;, &quot;.product-card&quot;], [&quot;css&quot;, &quot;.product-card .price&quot;], [&quot;css&quot;, &quot;[data-in-stock=\&quot;false\&quot;]&quot;], [&quot;css&quot;, &quot;.product-card:has(button:disabled)&quot;], [&quot;css&quot;, &quot;.btn.btn-primary&quot;], [&quot;css&quot;, &quot;.btn .btn-primary&quot;], [&quot;css&quot;, &quot;.menu &gt; li&quot;], [&quot;css&quot;, &quot;li:nth-child(2)&quot;], [&quot;css&quot;, &quot;.product-list &gt; li:nth-child(2)&quot;], [&quot;css&quot;, &quot;button:not(:disabled)&quot;], [&quot;css&quot;, &quot;[data-product-id=\&quot;103\&quot;] button&quot;], [&quot;css&quot;, &quot;.product-name + .price&quot;], [&quot;css&quot;, &quot;[data-testid^=\&quot;add\&quot;]&quot;], [&quot;css&quot;, &quot;input:required&quot;], [&quot;xpath&quot;, &quot;//li[.//h2[normalize-space()=&#x27;City Walk&#x27;]]//button&quot;]]
+"><div class="lab-title">Lab · <b>lesson-04-product-list.html</b> · ทดสอบ locator (สคริปต์ของหน้าไม่ถูกรัน)</div><div class="grid2"><div><textarea class="lab-area" spellcheck="false" aria-label="โค้ดสำหรับทดลอง"></textarea></div><div><iframe class="lab-frame" title="ตัวอย่างหน้าเว็บ" sandbox="allow-same-origin"></iframe></div></div><div class="row"><button type="button" class="lab-run">แสดงผลโค้ดนี้</button><button type="button" class="lab-reset ghost">คืนค่าตัวอย่างเดิม</button></div><div class="row"><select class="lab-mode" aria-label="ชนิด locator"><option value="css">CSS selector</option><option value="xpath">XPath</option></select><input type="text" class="lab-query" aria-label="selector ที่ต้องการทดสอบ" spellcheck="false"><button type="button" class="lab-test">ทดสอบ locator</button></div><div class="chips"></div><div class="res lab-res" role="status" aria-live="polite">เลือกตัวอย่างหรือพิมพ์ selector แล้วกด "ทดสอบ locator"</div></div>
+  <div class="note ex"><b>สังเกต 3 อย่าง</b>
+    <ol style="margin:4px 0 0">
+      <li><code>.btn.btn-primary</code> กับ <code>.btn .btn-primary</code> ต่างกันแค่ช่องว่าง แต่ผลต่างกันอย่างไร</li>
+      <li><code>li:nth-child(2)</code> เจอกี่ตัว และทำไม</li>
+      <li>ราคาของ Aero Run, Aero Trail และ Kids Sprint เป็นสีอะไร ลองไล่ specificity ในโค้ด CSS แล้วเทียบกับที่เห็น</li>
+    </ol>
+  </div>
+  <div class="code"><div class="code-head"><span>CSS selector ใน Playwright · js</span><button type="button" class="copy">คัดลอก</button></div><pre><code>// Playwright รับ CSS selector ได้ตรง ๆ และเสริมด้วย filter ที่อ่านง่ายกว่า
+
+// การ์ดที่สินค้าหมด (attribute selector)
+page.locator('[data-testid="product-card"][data-in-stock="false"]');
+
+// ปุ่มในการ์ดที่ชื่อ "City Walk" (CSS เลือกด้วยข้อความไม่ได้ → ใช้ filter)
+page.getByTestId('product-card').filter({ hasText: 'City Walk' }).getByRole('button');
+
+// การ์ดที่ "มี" ปุ่ม disabled (เหมือน :has() แต่ใช้ locator ซ้อน)
+page.getByTestId('product-card').filter({ has: page.locator('button:disabled') });
+
+// ❌ เปราะ: ผูกกับโครงสร้างและลำดับ
+page.locator('main &gt; ul &gt; li:nth-child(3) &gt; button');
+// ✅ ทนทาน: ผูกกับความหมาย
+page.locator('[data-product-id="103"]').getByRole('button', { name: 'นำออกจากตะกร้า' });</code></pre></div>
+</section>
+
+<section class="sec" data-title="มุมมอง QA: CSS selector เป็น locator" data-short="มุมมอง QA">
+  <h2>มุมมอง QA: เขียน CSS selector ให้เป็น locator ที่ดี</h2>
+  <table>
+    <tr><th>❌ เปราะ</th><th>เพราะ</th><th>✅ ทนทานกว่า</th></tr>
+    <tr><td><code>div &gt; div:nth-child(3) &gt; span</code></td><td>ผูกกับโครงสร้างและลำดับ</td><td><code>[data-testid="cart-badge"]</code></td></tr>
+    <tr><td><code>.css-1x9k2a</code></td><td>class ที่เครื่องมือ build สุ่มชื่อ</td><td>role + name หรือ testid</td></tr>
+    <tr><td><code>.btn-blue</code></td><td>ชื่อบอกหน้าตา ซึ่งเปลี่ยนตามดีไซน์</td><td><code>[data-testid="add-to-cart"]</code></td></tr>
+    <tr><td><code>.product-card:nth-child(3)</code></td><td>ลำดับสินค้าเปลี่ยนเมื่อเรียงใหม่</td><td><code>[data-product-id="103"]</code></td></tr>
+    <tr><td><code>[class*="error"]</code></td><td>อาจไปเจอ <code>no-error</code></td><td><code>[role="alert"]</code> หรือ testid ของ error</td></tr>
+  </table>
+  <ul>
+    <li><b>"Copy selector" ใน DevTools</b> มักให้ผลแบบ <code>#root &gt; div:nth-child(2) &gt; ...</code> ใช้เป็นจุดเริ่มดูได้ แต่ไม่ควรใช้ในเทสต์ตรง ๆ</li>
+    <li>ใช้ CSS ตรวจ <b>สถานะ</b> ได้ เช่น <code>input:invalid</code>, <code>button:disabled</code>, <code>[aria-expanded="true"]</code></li>
+    <li>เทสต์ที่ assert สี/ขนาด (<code>toHaveCSS</code>) ใช้เมื่อจำเป็นจริงเท่านั้น เพราะดีไซน์เปลี่ยนบ่อย ถ้าอยากตรวจหน้าตาทั้งหน้า ใช้ visual comparison (<code>toHaveScreenshot</code>) แทน</li>
+  </ul>
+</section>
+
+<section class="sec" data-title="เช็กความเข้าใจ (Quiz)" data-short="Quiz">
+  <h2>เช็กความเข้าใจ (Quiz)</h2>
+  <div id="quiz-score">คะแนน 0/6</div>
+
+  <div class="quiz"><p class="q">1) <code>.btn.btn-primary</code> ต่างจาก <code>.btn .btn-primary</code> อย่างไร?</p>
+    <button type="button" class="opt" data-ok="1" data-why="ไม่มีช่องว่าง = element เดียวมีทั้งสอง class; มีช่องว่าง = .btn-primary ที่อยู่ข้างใน .btn">แบบแรก: element เดียวมีทั้งสอง class; แบบหลัง: .btn-primary ที่อยู่ข้างใน .btn</button>
+    <button type="button" class="opt" data-ok="0" data-why="ช่องว่างเป็น combinator (ลูกหลาน) มีความหมาย">เหมือนกัน ช่องว่างไม่มีผล</button>
+    <button type="button" class="opt" data-ok="0" data-why="ไม่มี selector ที่แปลว่า 'หรือ' แบบนี้ (คอมมาต่างหากที่แปลว่า หรือ)">แบบแรก: มี class ใดก็ได้</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">2) กฎไหนชนะ: <code>#nav a</code> หรือ <code>.menu .item .link</code>?</p>
+    <button type="button" class="opt" data-ok="1" data-why="(1,0,1) ชนะ (0,3,0) เพราะหลัก ID มากกว่า ไม่ว่า class จะมีกี่ตัว">#nav a เพราะมี ID</button>
+    <button type="button" class="opt" data-ok="0" data-why="จำนวน class ไม่ทบเป็น ID">.menu .item .link เพราะมี 3 class</button>
+    <button type="button" class="opt" data-ok="0" data-why="specificity ไม่เท่ากัน จึงไม่ต้องดูลำดับ">ตัวที่อยู่ล่างสุดในไฟล์</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">3) parent มี <code>color: brown</code> และมีกฎ <code>* { color: gray }</code> ลูกจะเป็นสีอะไร?</p>
+    <button type="button" class="opt" data-ok="0" data-why="ค่าที่สืบทอดมาแพ้กฎที่เลือก element ตรง ๆ แม้กฎนั้นเป็น *">brown</button>
+    <button type="button" class="opt" data-ok="1" data-why="* เลือกลูกโดยตรง ค่าที่สืบทอดจาก parent จึงแพ้ แม้ * มี specificity (0,0,0)">gray</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">4) <code>li:nth-child(2)</code> ในหน้าที่มีเมนู 2 รายการและสินค้า 4 ชิ้น เจอกี่ element?</p>
+    <button type="button" class="opt" data-ok="0" data-why="nth-child นับภายใน parent ของแต่ละตัว ไม่ใช่ทั้งหน้า">1 ตัว คือ li ตัวที่ 2 ของหน้า</button>
+    <button type="button" class="opt" data-ok="1" data-why="li ที่เป็นลูกลำดับ 2 ของ parent ตัวเอง: เมนู 1 ตัว + สินค้า 1 ตัว = 2">2 ตัว (ตัวที่ 2 ของเมนู และของรายการสินค้า)</button>
+    <button type="button" class="opt" data-ok="0" data-why="ไม่ได้นับทุกตัวที่เป็นคู่">ทุก li ที่เป็นลำดับคู่</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">5) ป้าย "NEW" สร้างด้วย <code>.card::before { content: "NEW" }</code> ใช้ <code>getByText('NEW')</code> ได้ไหม?</p>
+    <button type="button" class="opt" data-ok="0" data-why="pseudo-element ไม่อยู่ใน DOM">ได้ เพราะผู้ใช้เห็นข้อความ</button>
+    <button type="button" class="opt" data-ok="1" data-why="ข้อความจาก ::before ไม่อยู่ใน DOM จึงหาไม่ได้ด้วย text locator ควรขอ Dev ทำเป็น element จริง หรือตรวจผ่าน state/attribute ที่ทำให้ป้ายแสดง">ไม่ได้ เพราะ pseudo-element ไม่อยู่ใน DOM</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">6) ใน Styles ของ DevTools มีบรรทัด <code>color: #14532</code> ถูกขีดและมีไอคอนเตือน หมายความว่า?</p>
+    <button type="button" class="opt" data-ok="0" data-why="ถ้าแพ้ specificity จะถูกขีดแต่ไม่มีไอคอนเตือน">แพ้กฎอื่นที่ specificity สูงกว่า</button>
+    <button type="button" class="opt" data-ok="1" data-why="สี hex ต้องมี 3, 4, 6 หรือ 8 หลัก ค่า 5 หลักไม่ถูกต้อง เบราว์เซอร์ทิ้ง declaration นี้">ค่าไม่ถูกต้อง เบราว์เซอร์ทิ้ง declaration นี้</button>
+    <div class="why"></div></div>
+</section>
+
+<section class="sec" data-title="แบบฝึกหัด (ส่งให้รีวิว)" data-short="แบบฝึกหัด">
+  <h2>แบบฝึกหัด</h2>
+  <div class="note warn"><b>กติกา</b>ยังไม่เฉลยจนกว่าจะส่งงาน เก็บงานที่ <code>Frontend-QA-Course/exercises/lesson-04/</code></div>
+
+  <details open><summary>แบบฝึกหัด 1: Selector Drills — <code>ex1-selector-drills.html</code></summary><div class="inner">
+    <p>เปิดหน้า Test Run Report แล้วเขียน CSS selector (ข้อ 6 ใช้ XPath) ที่เลือกได้ <b>ตรงเป้าพอดี</b> พร้อมจำนวนที่นับได้ใน Console (<code>document.querySelectorAll(...).length</code> หรือ <code>$$('...').length</code>)</p>
+    <ol>
+      <li>ทุกแถวผลทดสอบในตาราง (ไม่รวมหัวตาราง)</li>
+      <li>แถวที่ fail ทั้งหมด</li>
+      <li>badge สถานะ เฉพาะของแถวที่ fail</li>
+      <li>ช่องชื่อ test (คอลัมน์ที่ 2) ของทุกแถว</li>
+      <li>แถวที่โมดูลเป็น checkout <b>และ</b> fail</li>
+      <li>ปุ่ม "ดู" ของแถว TC-005 โดยอ้างอิงจากข้อความ TC-005 (XPath)</li>
+      <li>checkbox สถานะที่ติ๊กอยู่</li>
+      <li>ปุ่มที่ disabled</li>
+      <li>ตัวเลขของกล่องสรุป Pass</li>
+      <li>แถวที่มีการ retry</li>
+      <li>แถวสุดท้ายของตาราง</li>
+      <li>กล่องสรุปทุกกล่อง ยกเว้น Pass</li>
+    </ol>
+    <p>บันทึกลง <code>ex1-selectors.md</code>: <code>ข้อ · selector · จำนวนที่เจอ · ถ้าเป็น locator ในเทสต์จริงจะปรับอย่างไร</code></p>
+  </div></details>
+
+  <details><summary>แบบฝึกหัด 2: Specificity Puzzles — <code>ex2-specificity-puzzles.html</code></summary><div class="inner">
+    <p><b>ห้ามเปิดในเบราว์เซอร์ก่อน</b> อ่านโค้ด CSS แล้วทายสีของ Puzzle 1–5 พร้อมเขียน specificity ของกฎที่ชนะ จากนั้นค่อยเปิดไฟล์ตรวจด้วยแท็บ Computed บันทึกลง <code>ex2-answers.md</code> ทั้งคำตอบที่ทาย, ผลจริง และเหตุผลของข้อที่ทายผิด</p>
+  </div></details>
+
+  <details><summary>แบบฝึกหัด 3: "ทำไมสไตล์ไม่ติด" — <code>ex3-style-bugs.html</code></summary><div class="inner">
+    <p>หน้านี้มีอาการ 6 อย่างที่ Dev ตั้งใจไว้แต่ไม่เป็นตามนั้น ใช้ DevTools หาสาเหตุ และเขียนวิธีแก้ (ลง <code>ex3-findings.md</code> และทำไฟล์ <code>ex3-style-fixed.html</code>)</p>
+    <ol>
+      <li>ปุ่ม "เพิ่มลงตะกร้า" ควรเป็นสีน้ำเงิน แต่เป็นสีขาว</li>
+      <li>ชื่อสินค้าควรมีขนาด 28px แต่ไม่ใช่</li>
+      <li>เงาของการ์ดควรขึ้นเมื่อชี้ที่การ์ด แต่ขึ้นแปลก ๆ ที่ส่วนย่อยข้างใน</li>
+      <li>ราคาควรเป็นสีเขียวเข้ม แต่เป็นสีเดียวกับข้อความทั่วไป</li>
+      <li>ลิงก์ "ติดต่อเรา" ใน footer ควรเป็นสีขาว แต่เป็นสีน้ำเงิน</li>
+      <li>ข้อความบนปุ่มควรเป็นฟอนต์เดียวกับทั้งหน้า แต่ไม่ใช่</li>
+    </ol>
+  </div></details>
+
+  <details><summary>โบนัส: ปรับ locator ที่เปราะ</summary><div class="inner">
+    <p>เปิด <code>Projects/QA-Test-Tracker/index.html</code> ของพี่นิว เลือก 5 element ที่น่าจะถูกเทสต์บ่อย แล้วเขียน locator 2 แบบ: แบบเปราะ (ที่ได้จาก Copy selector ของ DevTools) กับแบบที่ทนทาน พร้อมเหตุผล</p>
+  </div></details>
+</section>
+
+<section class="sec" data-title="เช็กลิสต์จบบทที่ 4" data-short="เช็กลิสต์">
+  <h2>เช็กลิสต์จบบทที่ 4</h2>
+  <div class="card" style="padding:12px 20px">
+    <div style="display:flex;justify-content:space-between"><span>ความคืบหน้า</span><span id="chk-count" style="font-family:var(--font-mono);color:var(--teal)">0/0</span></div>
+    <div class="bar"><i id="chk-bar"></i></div>
+  </div>
+  <label class="chk"><input type="checkbox" data-key="l4-1"><span>เขียน selector ได้ทุกประเภทในตาราง รวม <code>:has()</code> และ attribute แบบบางส่วน</span></label>
+  <label class="chk"><input type="checkbox" data-key="l4-2"><span>คำนวณ specificity และบอกผู้ชนะได้โดยไม่ต้องเปิดเบราว์เซอร์</span></label>
+  <label class="chk"><input type="checkbox" data-key="l4-3"><span>ใช้ Styles / Computed / <code>:hov</code> ดีบักสไตล์ได้</span></label>
+  <label class="chk"><input type="checkbox" data-key="l4-4"><span>แยก locator ที่เปราะกับที่ทนทานได้</span></label>
+  <label class="chk"><input type="checkbox" data-key="l4-5"><span>ส่งแบบฝึกหัด 1–3 ให้รีวิว</span></label>
+</section>
+
+<footer class="foot">
+<a class="prev" href="Lesson-03_HTML-Attributes-A11y-ARIA.html"><small>← ก่อนหน้า</small>Lesson 3 · Attributes, data-* &amp; Accessibility / ARIA</a>
+<a class="next" href="Lesson-05_CSS-BoxModel-Position-Visibility.html"><small>บทถัดไป</small>Lesson 5 · Box Model, Position &amp; Visibility →</a>
+</footer>
+</div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  const PAGE = document.body.dataset.page || 'page';
+  const KEY = 'fqa:' + PAGE;
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* ใช้ได้โดยไม่ต้องจำค่า */ } }
+  const state = Object.assign({ seen: {}, chk: {} }, load());
+
+  // ---------- TOC + stepper ----------
+  const secs = Array.from(document.querySelectorAll('section.sec[data-title]'));
+  const toc = document.getElementById('toc');
+  const stepper = document.getElementById('stepper');
+  secs.forEach(function (s, i) {
+    s.id = s.id || 's' + (i + 1);
+    const h = s.querySelector('h2');
+    if (h && !h.querySelector('.n')) {
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = String(i + 1).padStart(2, '0');
+      h.prepend(n);
+    }
+    const a = document.createElement('a'); a.href = '#' + s.id; a.dataset.for = s.id;
+    a.innerHTML = '<span class="num">' + (i + 1) + '</span><span>' + s.dataset.title + '</span>';
+    toc.appendChild(a);
+    const c = document.createElement('a'); c.href = '#' + s.id; c.dataset.for = s.id;
+    c.textContent = (i + 1) + '. ' + (s.dataset.short || s.dataset.title);
+    stepper.appendChild(c);
+  });
+  document.querySelectorAll('[data-for]').forEach(function (a) {
+    a.addEventListener('click', function () { document.getElementById('sidebar').classList.remove('open'); });
+  });
+
+  function paintNav(activeId) {
+    document.querySelectorAll('[data-for]').forEach(function (a) {
+      const id = a.dataset.for;
+      a.classList.toggle('active', id === activeId);
+      const done = !!state.seen[id] && id !== activeId;
+      a.classList.toggle('done', done);
+      const num = a.querySelector('.num');
+      if (num) num.textContent = done ? '✓' : String(secs.findIndex(function (s) { return s.id === id; }) + 1);
+    });
+    const total = secs.length, n = Object.keys(state.seen).length;
+    document.getElementById('side-read').textContent = 'อ่านแล้ว ' + Math.min(n, total) + '/' + total + ' ส่วน';
+    document.getElementById('side-read-bar').style.width = Math.round(Math.min(n, total) / total * 100) + '%';
+  }
+
+  function onScroll() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    document.getElementById('topbar-fill').style.width = (max > 0 ? window.scrollY / max * 100 : 0) + '%';
+    let active = secs[0] && secs[0].id;
+    const line = window.innerHeight * 0.35;
+    secs.forEach(function (s) {
+      const r = s.getBoundingClientRect();
+      if (r.top <= line) active = s.id;
+      if (r.bottom < window.innerHeight * 0.6 || (r.top <= line && r.bottom > 0 && r.top < 0)) {
+        if (r.bottom < window.innerHeight * 0.6) state.seen[s.id] = 1;
+      }
+    });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4 && secs.length) {
+      state.seen[secs[secs.length - 1].id] = 1;
+    }
+    save(state); paintNav(active);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+
+  document.getElementById('menu-btn').addEventListener('click', function () {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  // ---------- copy buttons ----------
+  document.querySelectorAll('.code').forEach(function (box) {
+    const btn = box.querySelector('.copy'); if (!btn) return;
+    btn.addEventListener('click', function () {
+      const txt = box.querySelector('pre').innerText;
+      function ok() { btn.textContent = 'คัดลอกแล้ว ✓'; btn.classList.add('ok'); setTimeout(function () { btn.textContent = 'คัดลอก'; btn.classList.remove('ok'); }, 1400); }
+      if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(txt).then(ok, fallback); } else { fallback(); }
+      function fallback() {
+        const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); ok(); } catch (e) { btn.textContent = 'คัดลอกไม่ได้'; }
+        t.remove();
+      }
+    });
+  });
+
+  // ---------- quiz ----------
+  let right = 0, answered = 0;
+  const quizzes = document.querySelectorAll('.quiz');
+  quizzes.forEach(function (q) {
+    q.querySelectorAll('.opt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const ok = b.dataset.ok === '1';
+        q.querySelectorAll('.opt').forEach(function (o) {
+          o.disabled = true;
+          if (o.dataset.ok === '1') o.classList.add('ok');
+        });
+        if (!ok) b.classList.add('bad');
+        const why = q.querySelector('.why');
+        why.textContent = (ok ? '✅ ถูกต้อง — ' : '❌ ยังไม่ใช่ — ') + (b.dataset.why || '');
+        const correct = q.querySelector('.opt[data-ok="1"]');
+        if (!ok && correct && correct.dataset.why) why.textContent += '  ➜ คำตอบที่ถูก: ' + correct.dataset.why;
+        why.classList.add('show');
+        answered++; if (ok) right++;
+        const sc = document.getElementById('quiz-score');
+        if (sc) sc.textContent = 'คะแนน ' + right + '/' + quizzes.length + (answered === quizzes.length ? (right === quizzes.length ? ' 🎉 เต็ม!' : ' — ลองอ่านข้อที่พลาดอีกรอบนะคะ') : '');
+      });
+    });
+  });
+
+  // ---------- checklist ----------
+  const boxes = document.querySelectorAll('.chk input[data-key]');
+  function paintChk() {
+    const n = Array.from(boxes).filter(function (b) { return b.checked; }).length;
+    const out = document.getElementById('chk-count');
+    if (out) out.textContent = n + '/' + boxes.length;
+    const bar = document.getElementById('chk-bar'); if (bar) bar.style.width = (boxes.length ? n / boxes.length * 100 : 0) + '%';
+  }
+  boxes.forEach(function (b) {
+    b.checked = !!state.chk[b.dataset.key];
+    b.addEventListener('change', function () { state.chk[b.dataset.key] = b.checked ? 1 : 0; save(state); paintChk(); });
+  });
+  paintChk();
+
+  onScroll();
+})();
+
+/* Lab: playground แก้โค้ด HTML/CSS/JS แล้วดูผลใน iframe
+ * data-mode="locator" : ไม่รันสคริปต์ของหน้า แต่ทดสอบ CSS/XPath ได้ (iframe allow-same-origin)
+ * data-mode="run"     : รันสคริปต์ได้ (iframe allow-scripts, แยก origin) + ปุ่มเปลี่ยนความกว้างจอ */
+(function () {
+  'use strict';
+  function decode(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  document.querySelectorAll('.lab[data-src]').forEach(function (lab) {
+    const original = decode(lab.dataset.src);
+    const area = lab.querySelector('.lab-area');
+    const frame = lab.querySelector('.lab-frame');
+    const res = lab.querySelector('.lab-res');
+    const query = lab.querySelector('.lab-query');
+    const mode = lab.querySelector('.lab-mode');
+    const isLocator = lab.dataset.mode === 'locator';
+
+    function render() {
+      frame.dataset.ready = '0';
+      frame.srcdoc = area.value;
+    }
+    frame.addEventListener('load', function () { frame.dataset.ready = '1'; });
+
+    lab.querySelector('.lab-run').addEventListener('click', render);
+    lab.querySelector('.lab-reset').addEventListener('click', function () { area.value = original; render(); });
+
+    lab.querySelectorAll('[data-vp]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        lab.querySelectorAll('[data-vp]').forEach(function (x) { x.classList.toggle('on', x === b); });
+        frame.style.width = b.dataset.vp === 'full' ? '100%' : b.dataset.vp + 'px';
+      });
+    });
+
+    function show(text, pre) {
+      res.textContent = '';
+      const d = document.createElement('div');
+      d.textContent = text;
+      if (pre) { const p = document.createElement('pre'); p.textContent = pre; d.appendChild(p); }
+      res.appendChild(d);
+    }
+
+    function clearHighlights(doc) {
+      doc.querySelectorAll('[data-lab-hl]').forEach(function (el) {
+        el.style.outline = el.getAttribute('data-lab-old') || '';
+        el.style.outlineOffset = '';
+        el.removeAttribute('data-lab-hl');
+        el.removeAttribute('data-lab-old');
+      });
+    }
+
+    function test() {
+      const doc = frame.contentDocument;
+      if (!doc || frame.dataset.ready !== '1') { show('ตัวอย่างยังโหลดไม่เสร็จ รอสักครู่แล้วกดทดสอบอีกครั้ง'); return; }
+      clearHighlights(doc);
+      const q = query.value.trim();
+      if (!q) { show('ยังไม่ได้พิมพ์ selector'); return; }
+      let nodes = [];
+      try {
+        if (mode.value === 'css') {
+          nodes = Array.from(doc.querySelectorAll(q));
+        } else {
+          const snap = doc.evaluate(q, doc, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
+          for (let i = 0; i < snap.snapshotLength; i++) nodes.push(snap.snapshotItem(i));
+        }
+      } catch (err) { show('❌ selector ไม่ถูกต้อง: ' + err.message); return; }
+
+      const els = nodes.filter(function (n) { return n.nodeType === 1; });
+      const preview = els.slice(0, 3).map(function (el) {
+        const s = el.outerHTML.replace(/\s+/g, ' ');
+        return s.length > 170 ? s.slice(0, 170) + '…' : s;
+      }).join('\n');
+      els.forEach(function (el) {
+        el.setAttribute('data-lab-hl', '1');
+        el.setAttribute('data-lab-old', el.style.outline || '');
+        el.style.outline = '3px solid #e11d48';
+        el.style.outlineOffset = '2px';
+      });
+      let verdict;
+      if (nodes.length === 0) verdict = '❌ ไม่พบ element (0 ตัว): locator นี้จะหาไม่เจอ';
+      else if (nodes.length === 1) {
+        const el = els[0];
+        const hidden = el && (el.hidden || el.getClientRects().length === 0);
+        verdict = '✅ พบ 1 element (unique)' + (hidden ? ' แต่ element นี้ไม่แสดงผล (มีใน DOM แต่ผู้ใช้มองไม่เห็น)' : '');
+      } else verdict = '⚠️ พบ ' + nodes.length + ' elements: ถ้าเป็น Playwright locator จะฟ้อง strict mode violation';
+      show(verdict, preview);
+    }
+
+    if (isLocator) {
+      lab.querySelector('.lab-test').addEventListener('click', test);
+      query.addEventListener('keydown', function (e) { if (e.key === 'Enter') test(); });
+      const chips = lab.querySelector('.chips');
+      let examples = [];
+      try { examples = JSON.parse(lab.dataset.chips || '[]'); } catch (e) { examples = []; }
+      examples.forEach(function (ex) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = (ex[0] === 'xpath' ? 'xp ' : 'css ') + ex[1];
+        b.addEventListener('click', function () { mode.value = ex[0]; query.value = ex[1]; test(); });
+        chips.appendChild(b);
+      });
+    }
+
+    area.value = original;
+    render();
+  });
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 7 · DOM Manipulation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1117; --surface:#161b27; --surface2:#1d2433; --border:#2a3347;
+  --text:#e6e9f0; --muted:#8b95a9;
+  --gold:#e8b84b; --teal:#2dd4aa; --blue:#4b91f7; --red:#f06b6b; --purple:#9b72f7;
+  --font-th:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif;
+  --font-serif:'Fraunces',Georgia,serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-th);font-size:16px;line-height:1.75}
+a{color:var(--blue)}
+code{font-family:var(--font-mono);font-size:.88em;background:var(--surface2);border:1px solid var(--border);padding:1px 6px;border-radius:5px;color:var(--teal)}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:13.5px}
+
+#topbar{position:fixed;top:0;left:0;right:0;height:3px;background:transparent;z-index:50}
+#topbar-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--teal));transition:width .1s}
+
+#sidebar{position:fixed;top:0;left:0;bottom:0;width:272px;background:var(--surface);border-right:1px solid var(--border);padding:22px 16px;overflow:auto;z-index:40}
+#sidebar .brand{font-family:var(--font-serif);font-size:19px;color:var(--gold);line-height:1.3;margin-bottom:4px}
+#sidebar .sub{font-size:12.5px;color:var(--muted);margin-bottom:18px}
+#toc{list-style:none;margin:0;padding:0}
+#toc a{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--muted);padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.45;border:1px solid transparent}
+#toc a:hover{background:var(--surface2);color:var(--text)}
+#toc a.active{background:var(--surface2);color:var(--text);border-color:var(--border)}
+#toc .num{flex:0 0 22px;height:22px;border-radius:50%;border:1.5px solid var(--border);font-size:11.5px;display:grid;place-items:center;font-family:var(--font-mono);margin-top:1px}
+#toc a.active .num{border-color:var(--gold);color:var(--gold)}
+#toc a.done .num{background:var(--teal);border-color:var(--teal);color:#06231b;font-weight:700}
+.side-progress{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted)}
+.bar{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+#menu-btn{display:none;position:fixed;top:12px;right:12px;z-index:60;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+
+main{margin-left:272px;padding:0 40px 80px}
+.wrap{max-width:860px;margin:0 auto}
+.hero{padding:64px 0 24px}
+.eyebrow{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-family:var(--font-serif);font-size:clamp(30px,4.4vw,46px);line-height:1.2;margin:10px 0 14px;font-weight:600}
+.hero p.lead{font-size:18px;color:#c4cad8;max-width:680px;margin:0 0 18px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-size:12.5px;border:1px solid var(--border);background:var(--surface);border-radius:99px;padding:3px 12px;color:var(--muted)}
+.pill b{color:var(--text);font-weight:600}
+
+#stepper{position:sticky;top:0;z-index:30;background:rgba(14,17,23,.92);backdrop-filter:blur(8px);padding:10px 0;margin-bottom:8px;border-bottom:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap}
+#stepper a{font-size:12.5px;text-decoration:none;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:2px 12px;background:var(--surface)}
+#stepper a.active{color:#1a1405;background:var(--gold);border-color:var(--gold);font-weight:600}
+#stepper a.done{color:var(--teal);border-color:var(--teal)}
+
+section.sec{padding:34px 0 8px;border-top:1px solid var(--border);margin-top:26px}
+section.sec:first-of-type{border-top:0;margin-top:0}
+section.sec>h2{font-family:var(--font-serif);font-size:28px;line-height:1.3;margin:0 0 6px;font-weight:600}
+section.sec>h2 .n{font-family:var(--font-mono);font-size:14px;color:var(--gold);margin-right:10px;vertical-align:middle}
+h3{font-size:19px;margin:28px 0 6px;color:#fff}
+p{margin:10px 0}
+ul,ol{padding-left:22px}
+li{margin:4px 0}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin:16px 0}
+.note{border-left:4px solid var(--blue);background:rgba(75,145,247,.08);border-radius:0 12px 12px 0;padding:12px 18px;margin:16px 0}
+.note.qa{border-color:var(--teal);background:rgba(45,212,170,.08)}
+.note.warn{border-color:var(--gold);background:rgba(232,184,75,.08)}
+.note.bad{border-color:var(--red);background:rgba(240,107,107,.08)}
+.note.ex{border-color:var(--purple);background:rgba(155,114,247,.09)}
+.note>b:first-child{display:block;margin-bottom:2px}
+.note.qa>b:first-child{color:var(--teal)} .note.warn>b:first-child{color:var(--gold)} .note.bad>b:first-child{color:var(--red)} .note.ex>b:first-child{color:var(--purple)} .note>b:first-child{color:var(--blue)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface2);color:var(--gold);font-weight:600;white-space:nowrap}
+td{background:var(--surface)}
+td code,th code{white-space:nowrap}
+.tag{display:inline-block;font-size:11.5px;border-radius:99px;padding:0 9px;border:1px solid var(--border);margin-right:4px;font-family:var(--font-mono)}
+.tag.g{color:var(--teal);border-color:var(--teal)} .tag.y{color:var(--gold);border-color:var(--gold)} .tag.r{color:var(--red);border-color:var(--red)} .tag.b{color:var(--blue);border-color:var(--blue)} .tag.p{color:var(--purple);border-color:var(--purple)}
+
+details{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin:12px 0;overflow:hidden}
+details>summary{cursor:pointer;padding:12px 18px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:'▸';color:var(--gold);transition:transform .15s;font-size:13px}
+details[open]>summary::before{transform:rotate(90deg)}
+details>.inner{padding:2px 20px 16px;border-top:1px solid var(--border)}
+details>summary:hover{background:var(--surface2)}
+
+.code{background:#0a0d14;border:1px solid var(--border);border-radius:12px;margin:14px 0;overflow:hidden}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:var(--surface2);border-bottom:1px solid var(--border);font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.copy{font:inherit;font-size:12px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:2px 10px;cursor:pointer}
+.copy:hover{border-color:var(--gold);color:var(--gold)} .copy.ok{border-color:var(--teal);color:var(--teal)}
+.code pre{margin:0;padding:14px 16px;overflow:auto;line-height:1.6;color:#d6dbe6;max-height:560px}
+
+.quiz{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin:16px 0}
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:9px 14px;margin:6px 0;cursor:pointer}
+.quiz .opt:hover:not(:disabled){border-color:var(--blue)}
+.quiz .opt.ok{border-color:var(--teal);background:rgba(45,212,170,.14)}
+.quiz .opt.bad{border-color:var(--red);background:rgba(240,107,107,.14)}
+.quiz .opt:disabled{cursor:default;color:var(--text);opacity:1}
+.quiz .why{display:none;margin-top:8px;font-size:14.5px;color:#c4cad8;padding:8px 12px;border-radius:8px;background:var(--bg)}
+.quiz .why.show{display:block}
+#quiz-score{font-family:var(--font-mono);color:var(--gold);margin:8px 0}
+
+.chk{display:flex;gap:12px;align-items:flex-start;padding:8px 12px;border:1px solid var(--border);background:var(--surface);border-radius:10px;margin:8px 0;cursor:pointer}
+.chk input{margin-top:6px;accent-color:var(--teal);width:16px;height:16px}
+.chk:has(input:checked){border-color:var(--teal);background:rgba(45,212,170,.08)}
+
+.timeline{position:relative;margin:20px 0 6px;padding-left:26px;border-left:2px solid var(--border)}
+.phase{position:relative;margin-bottom:22px}
+.phase::before{content:'';position:absolute;left:-35px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--gold)}
+.phase.p2::before{border-color:var(--teal)} .phase.p3::before{border-color:var(--blue)} .phase.p4::before{border-color:var(--purple)}
+.phase h3{margin:0 0 2px}
+.phase .when{font-family:var(--font-mono);font-size:12.5px;color:var(--muted)}
+
+.foot{display:flex;justify-content:space-between;gap:14px;margin-top:56px;padding-top:22px;border-top:1px solid var(--border)}
+.foot a{flex:1;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px}
+.foot a:hover{border-color:var(--gold)} .foot small{display:block;color:var(--muted);font-size:12px}
+.foot a.next{text-align:right}
+.foot span.ghost{flex:1}
+
+/* locator lab */
+.lab{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin:16px 0}
+.lab textarea{width:100%;height:300px;background:#0a0d14;color:#d6dbe6;border:1px solid var(--border);border-radius:10px;padding:10px;font-family:var(--font-mono);font-size:12.5px;line-height:1.55;resize:vertical}
+.lab iframe{width:100%;height:300px;border:1px solid var(--border);border-radius:10px;background:#fff}
+.lab .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.lab select,.lab input[type=text]{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-family:var(--font-mono);font-size:13px}
+.lab input[type=text]{flex:1;min-width:220px}
+.lab button{font:inherit;font-size:13.5px;background:var(--gold);color:#1a1405;border:0;border-radius:8px;padding:7px 16px;font-weight:600;cursor:pointer}
+.lab button.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-weight:400}
+.lab .res{font-size:14px;margin-top:6px}
+.lab .res pre{margin:6px 0 0;background:#0a0d14;border:1px solid var(--border);border-radius:8px;padding:8px 10px;white-space:pre-wrap;font-size:12px;max-height:150px;overflow:auto;font-family:var(--font-mono);color:#d6dbe6}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{font-family:var(--font-mono);font-size:12px;background:var(--surface2);color:var(--teal);border:1px solid var(--border);border-radius:99px;padding:2px 10px;font-weight:400}
+.chips button:hover{border-color:var(--teal)}
+
+@media(max-width:900px){
+  #sidebar{transform:translateX(-100%);transition:transform .2s}
+  #sidebar.open{transform:none}
+  main{margin-left:0;padding:0 18px 60px}
+  #menu-btn{display:block}
+}
+@media print{#sidebar,#topbar,#stepper,#menu-btn{display:none}main{margin:0}}
+.grid2>*,.grid3>*{min-width:0}
+.wrap{min-width:0}
+main{min-width:0}
+.tag{white-space:nowrap}
+/* lab: run mode (stacked) */
+.lab[data-mode="run"] .lab-area{height:240px}
+.lab .frame-wrap{overflow-x:auto;border-radius:10px}
+.lab[data-mode="run"] .lab-frame{height:460px;width:100%;display:block;margin:0 auto;transition:width .2s}
+.lab .vp{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.lab .vp button{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-weight:400;padding:4px 12px}
+.lab .vp button.on{border-color:var(--gold);color:var(--gold)}
+.lab .lab-title{font-family:var(--font-mono);font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.lab .lab-title b{color:var(--gold);font-weight:500}
+
+</style>
+</head>
+<body data-page="lesson07">
+<div id="topbar"><div id="topbar-fill"></div></div>
+<button id="menu-btn" type="button" aria-label="เปิดเมนูสารบัญ">☰ สารบัญ</button>
+
+<aside id="sidebar" aria-label="สารบัญ">
+  <div class="brand">Lesson 7<br>DOM Manipulation</div>
+  <div class="sub">Frontend + QA · HTML / CSS / JS</div>
+  <nav id="toc" aria-label="หัวข้อในหน้านี้"></nav>
+  <div class="side-progress">
+    <div id="side-read">อ่านแล้ว 0/0 ส่วน</div>
+    <div class="bar"><i id="side-read-bar"></i></div>
+  </div>
+</aside>
+
+<main>
+<div class="wrap">
+<header class="hero">
+  <div class="eyebrow">Lesson 7 · JavaScript</div>
+  <h1>DOM Manipulation</h1>
+  <p class="lead">เลือก อ่าน แก้ สร้าง และลบ element อย่างปลอดภัย, property vs attribute, stale element และเครื่องมือใน DevTools Console ที่ QA ใช้ทุกวัน</p>
+  <div class="pills"><span class="pill">เวลาแนะนำ <b>~3 ชม.</b></span><span class="pill">แบบฝึกหัด <b>3 ข้อ + โบนัส</b></span><span class="pill">บทที่ <b>7 / 10</b></span></div>
+</header>
+<nav id="stepper" aria-label="ขั้นตอนบทเรียน"></nav>
+<section class="sec" data-title="แนวคิด: DOM คือ object ที่ JS แก้ได้" data-short="แนวคิด">
+  <h2>แนวคิด: DOM คือ object ที่ JavaScript แก้ได้</h2>
+  <p>ทุก element ในหน้าคือ object (เช่น <code>HTMLButtonElement</code>) ที่มี property และ method ให้เรียก งาน Frontend ส่วนใหญ่คือวงจรนี้:</p>
+  <ol>
+    <li><b>เลือก</b> element ที่ต้องการ</li>
+    <li><b>อ่าน</b> ค่าหรือสถานะ</li>
+    <li><b>แก้</b> ข้อความ / attribute / class / style หรือ <b>สร้าง-ลบ</b> element</li>
+  </ol>
+  <p>ซึ่งตรงกับสิ่งที่ test tool ทำทุกบรรทัด: locator = เลือก, assertion = อ่าน, action = ทำให้หน้าเปลี่ยน</p>
+  <h3>สคริปต์เริ่มทำงานเมื่อไหร่</h3>
+  <table>
+    <tr><th>วิธีใส่</th><th>ทำงานเมื่อ</th><th>หาของในหน้าเจอไหม</th></tr>
+    <tr><td><code>&lt;script src&gt;</code> ใน <code>&lt;head&gt;</code></td><td>ทันทีที่เจอ (หยุดอ่าน HTML ที่เหลือ)</td><td><b>ไม่เจอ</b> element ด้านล่าง ได้ <code>null</code></td></tr>
+    <tr><td><code>&lt;script src defer&gt;</code></td><td>หลังอ่าน HTML ครบ</td><td>เจอ (<code>Start.js</code> ของพี่นิวใช้วิธีนี้ ถูกต้องแล้ว)</td></tr>
+    <tr><td><code>&lt;script type="module"&gt;</code></td><td>แบบ defer โดยอัตโนมัติ</td><td>เจอ (QA-Test-Tracker ใช้วิธีนี้)</td></tr>
+    <tr><td>ท้าย <code>&lt;body&gt;</code></td><td>หลัง element ข้างบนถูกสร้างแล้ว</td><td>เจอ</td></tr>
+  </table>
+  <div class="note qa"><b>มุมมอง QA</b><code>TypeError: Cannot read properties of null</code> ใน Console ตอนโหลดหน้า มักเกิดจากสคริปต์รันก่อน element ถูกสร้าง หรือ id ใน JS ไม่ตรงกับ HTML (locator drift แบบเดียวกับที่เจอใน <code>Start.js</code>) เป็นบั๊กที่ควรรายงานพร้อมข้อความใน Console เสมอ</div>
+</section>
+
+<section class="sec" data-title="เลือกและเดินใน DOM" data-short="เลือก">
+  <h2>เลือกและเดินใน DOM</h2>
+  <div class="code"><div class="code-head"><span>เลือก element และเดินใน tree · js</span><button type="button" class="copy">คัดลอก</button></div><pre><code>// ---------- เลือก element ----------
+document.querySelector('[data-testid="summary"]');     // ตัวแรกที่ตรง (ไม่เจอ = null)
+document.querySelectorAll('tr[data-status="fail"]');   // NodeList แบบ static (ถ่ายภาพไว้ ณ ตอนเรียก)
+document.getElementById('rows');                       // เร็ว เฉพาะ id
+document.getElementsByClassName('item');               // HTMLCollection แบบ live (เปลี่ยนตาม DOM ทันที)
+
+// ---------- เดินใน tree ----------
+const btn = document.querySelector('button[data-filter="fail"]');
+btn.closest('[role="group"]');   // ไต่ขึ้นหาบรรพบุรุษตัวแรกที่ตรง selector (รวมตัวเอง)
+btn.parentElement;               // parent ตรง
+btn.nextElementSibling;          // พี่น้องถัดไป (ข้าม text node)
+btn.matches('[aria-pressed="true"]');  // ตรง selector ไหม -&gt; true/false
+
+// ---------- NodeList -&gt; Array (ใช้ map/filter/reduce ที่เรียนมาแล้ว) ----------
+const failIds = [...document.querySelectorAll('tr[data-status="fail"]')].map((tr) =&gt; tr.dataset.id);</code></pre></div>
+  <div class="note warn"><b>live vs static</b><code>getElementsByClassName</code> คืน HTMLCollection แบบ <b>live</b> ถ้าลบ class ระหว่างวนลูป สมาชิกจะหายจาก collection ทันทีและลูปข้ามตัว ส่วน <code>querySelectorAll</code> คืนแบบ static ปลอดภัยกว่า</div>
+</section>
+
+<section class="sec" data-title="อ่าน แก้ สร้าง ลบ" data-short="แก้ DOM">
+  <h2>อ่าน แก้ สร้าง ลบ</h2>
+  <div class="code"><div class="code-head"><span>อ่าน/เขียน DOM · js</span><button type="button" class="copy">คัดลอก</button></div><pre><code>const cell = document.querySelector('td.name');
+
+// ---------- ข้อความ ----------
+cell.textContent = userInput;   // ✅ ปลอดภัย: ทุกอย่างเป็นข้อความ
+cell.innerText;                 // อ่านแบบ "ที่ตาเห็น": ไม่รวมข้อความที่ซ่อนด้วย CSS (ต้องคำนวณ layout ช้ากว่า)
+cell.innerHTML = userInput;     // ❌ ข้อความถูกตีความเป็น HTML -&gt; ช่องโหว่ XSS
+
+// ---------- class / data / style ----------
+row.classList.add('is-active'); row.classList.toggle('open', isOpen);
+row.dataset.status = 'fail';                 // = setAttribute('data-status', 'fail')
+el.style.setProperty('--value', 40);         // ตั้ง CSS variable (QA-Test-Tracker ใช้วาดกราฟ)
+getComputedStyle(el).display;                // ค่าสไตล์สุดท้ายจริง (อ่านอย่างเดียว)
+
+// ---------- property vs attribute ----------
+input.value;                    // ค่าปัจจุบันที่ผู้ใช้พิมพ์
+input.getAttribute('value');    // ค่าเริ่มต้นที่เขียนใน HTML (ไม่เปลี่ยนตามการพิมพ์)
+checkbox.checked;               // ติ๊กอยู่ไหมตอนนี้ (property)
+checkbox.hasAttribute('checked'); // ติ๊กไว้ตั้งแต่แรกใน HTML ไหม
+
+// ---------- สร้าง / แทนที่ / ลบ ----------
+const row = template.content.firstElementChild.cloneNode(true);  // clone จาก &lt;template&gt;
+tbody.append(row);              // ต่อท้าย
+tbody.replaceChildren(...rows); // แทนที่ลูกทั้งหมดในครั้งเดียว
+row.remove();                   // ลบตัวเองออกจาก DOM</code></pre></div>
+  <table>
+    <tr><th></th><th><code>textContent</code></th><th><code>innerText</code></th><th><code>innerHTML</code></th></tr>
+    <tr><td>รวมข้อความที่ซ่อนอยู่</td><td>รวม</td><td>ไม่รวม</td><td>รวม (เป็น HTML)</td></tr>
+    <tr><td>ใส่ข้อมูลจากผู้ใช้</td><td>ปลอดภัย</td><td>ปลอดภัย</td><td><b>อันตราย</b></td></tr>
+    <tr><td>ความเร็ว</td><td>เร็ว</td><td>ช้ากว่า (คำนวณ layout)</td><td>ช้าเมื่อใช้บ่อย</td></tr>
+  </table>
+  <h3>Stale element</h3>
+  <p>เมื่อโค้ด render ใหม่ด้วยการสร้าง element ชุดใหม่แทนที่ชุดเดิม (แบบที่ <code>replaceChildren</code> ทำ) ตัวแปรที่เก็บ element เก่าไว้จะชี้ไปที่ของที่ <b>หลุดจากหน้าไปแล้ว</b> (<code>isConnected === false</code>) แก้มันเท่าไรก็ไม่เห็นผลบนจอ</p>
+  <div class="note qa"><b>มุมมอง QA</b>Selenium จะโยน <code>StaleElementReferenceException</code> ในสถานการณ์นี้ ส่วน Playwright ใช้ Locator ที่ "หาใหม่ทุกครั้งที่ใช้" จึงไม่เจอปัญหานี้ แต่ถ้าเก็บผลของ <code>elementHandle()</code> หรือผลจาก <code>evaluate</code> ไว้ใช้ทีหลัง ก็เจอปัญหาเดียวกันได้</div>
+</section>
+
+<section class="sec" data-title="ตัวอย่าง: Test Results Renderer + Lab" data-short="ลองเลย">
+  <h2>ตัวอย่างที่รันได้: Test Results Renderer</h2>
+  <p>ไฟล์ <code>examples/lesson-07-dom-results.html</code> render ตารางจาก array ด้วย <code>&lt;template&gt;</code> + <code>textContent</code>, กรองตามสถานะ, สรุปด้วย <code>reduce</code> และมีส่วนสาธิต stale element กับ property vs attribute</p>
+  <div class="lab" data-mode="run" data-src="PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9InRoIj4KPGhlYWQ+CiAgPG1ldGEgY2hhcnNldD0iVVRGLTgiPgogIDxtZXRhIG5hbWU9InZpZXdwb3J0IiBjb250ZW50PSJ3aWR0aD1kZXZpY2Utd2lkdGgsIGluaXRpYWwtc2NhbGU9MS4wIj4KICA8dGl0bGU+VGVzdCBSZXN1bHRzIFJlbmRlcmVyIHwg4Lia4LiX4LiX4Li14LmIIDc8L3RpdGxlPgogIDxzdHlsZT4KICAgIGJvZHkgeyBmb250LWZhbWlseTogc3lzdGVtLXVpLCBzYW5zLXNlcmlmOyBtYXJnaW46IDE2cHg7IGNvbG9yOiAjMWUyOTNiOyBsaW5lLWhlaWdodDogMS41OyB9CiAgICAudG9vbGJhciB7IGRpc3BsYXk6IGZsZXg7IGZsZXgtd3JhcDogd3JhcDsgZ2FwOiA2cHg7IG1hcmdpbi1ib3R0b206IDhweDsgfQogICAgYnV0dG9uIHsgZm9udDogaW5oZXJpdDsgcGFkZGluZzogNHB4IDEwcHg7IGJvcmRlci1yYWRpdXM6IDZweDsgYm9yZGVyOiAxcHggc29saWQgIzk0YTNiODsgYmFja2dyb3VuZDogI2ZmZjsgY3Vyc29yOiBwb2ludGVyOyB9CiAgICBidXR0b25bYXJpYS1wcmVzc2VkPSJ0cnVlIl0geyBiYWNrZ3JvdW5kOiAjMWUyOTNiOyBjb2xvcjogI2ZmZjsgfQogICAgdGFibGUgeyBib3JkZXItY29sbGFwc2U6IGNvbGxhcHNlOyB3aWR0aDogMTAwJTsgfQogICAgdGgsIHRkIHsgYm9yZGVyOiAxcHggc29saWQgI2UyZThmMDsgcGFkZGluZzogNHB4IDhweDsgdGV4dC1hbGlnbjogbGVmdDsgfQogICAgdHJbZGF0YS1zdGF0dXM9InBhc3MiXSB0ZDpmaXJzdC1jaGlsZCB7IGJvcmRlci1sZWZ0OiA0cHggc29saWQgIzE2YTM0YTsgfQogICAgdHJbZGF0YS1zdGF0dXM9ImZhaWwiXSB0ZDpmaXJzdC1jaGlsZCB7IGJvcmRlci1sZWZ0OiA0cHggc29saWQgI2RjMjYyNjsgfQogICAgdHJbZGF0YS1zdGF0dXM9InNraXBwZWQiXSB0ZDpmaXJzdC1jaGlsZCB7IGJvcmRlci1sZWZ0OiA0cHggc29saWQgIzk0YTNiODsgfQogICAgLnN1bW1hcnkgeyBtYXJnaW46IDhweCAwOyBmb250LXdlaWdodDogNjAwOyB9CiAgICAucGFuZWwgeyBib3JkZXI6IDFweCBkYXNoZWQgIzk0YTNiODsgYm9yZGVyLXJhZGl1czogOHB4OyBwYWRkaW5nOiA4cHggMTJweDsgbWFyZ2luLXRvcDogMTRweDsgfQogICAgI3hzcy1hbGVydCB7IGRpc3BsYXk6IG5vbmU7IGJhY2tncm91bmQ6ICNmZWUyZTI7IGNvbG9yOiAjOTkxYjFiOyBwYWRkaW5nOiA2cHggMTBweDsgYm9yZGVyLXJhZGl1czogNnB4OyB9CiAgICBib2R5W2RhdGEteHNzXSAjeHNzLWFsZXJ0IHsgZGlzcGxheTogYmxvY2s7IH0KICAgIC5sb2cgeyBmb250LWZhbWlseTogdWktbW9ub3NwYWNlLCBtb25vc3BhY2U7IGZvbnQtc2l6ZTogMTNweDsgYmFja2dyb3VuZDogI2YxZjVmOTsgcGFkZGluZzogNnB4OyB3aGl0ZS1zcGFjZTogcHJlLXdyYXA7IH0KICA8L3N0eWxlPgo8L2hlYWQ+Cjxib2R5PgogIDxoMT7guJzguKXguIHguLLguKPguKPguLHguJnguYDguJfguKrguJXguYw8L2gxPgogIDxwIGlkPSJ4c3MtYWxlcnQiIHJvbGU9ImFsZXJ0Ij7imqAg4LmC4LiE4LmJ4LiU4LiX4Li14LmI4Lid4Lix4LiH4Lih4Liy4LiB4Lix4Lia4LiC4LmJ4Lit4Lih4Li54Lil4LiW4Li54LiB4LmA4Lij4Li14Lii4LiB4LmD4LiK4LmJ4LmB4Lil4LmJ4LinICjguJzguKXguILguK3guIcgaW5uZXJIVE1MKTwvcD4KCiAgPGRpdiBjbGFzcz0idG9vbGJhciIgcm9sZT0iZ3JvdXAiIGFyaWEtbGFiZWw9IuC4geC4o+C4reC4h+C4leC4suC4oeC4quC4luC4suC4meC4sCIgZGF0YS10ZXN0aWQ9ImZpbHRlcnMiPgogICAgPGJ1dHRvbiB0eXBlPSJidXR0b24iIGRhdGEtZmlsdGVyPSJhbGwiIGFyaWEtcHJlc3NlZD0idHJ1ZSI+4LiX4Lix4LmJ4LiH4Lir4Lih4LiUPC9idXR0b24+CiAgICA8YnV0dG9uIHR5cGU9ImJ1dHRvbiIgZGF0YS1maWx0ZXI9InBhc3MiIGFyaWEtcHJlc3NlZD0iZmFsc2UiPnBhc3M8L2J1dHRvbj4KICAgIDxidXR0b24gdHlwZT0iYnV0dG9uIiBkYXRhLWZpbHRlcj0iZmFpbCIgYXJpYS1wcmVzc2VkPSJmYWxzZSI+ZmFpbDwvYnV0dG9uPgogICAgPGJ1dHRvbiB0eXBlPSJidXR0b24iIGRhdGEtZmlsdGVyPSJza2lwcGVkIiBhcmlhLXByZXNzZWQ9ImZhbHNlIj5za2lwcGVkPC9idXR0b24+CiAgPC9kaXY+CiAgPGxhYmVsPjxpbnB1dCB0eXBlPSJjaGVja2JveCIgaWQ9InVuc2FmZSI+IOC5geC4quC4lOC4h+C4iuC4t+C5iOC4reC5gOC4l+C4quC4leC5jOC4lOC5ieC4p+C4oiBpbm5lckhUTUwgKOC4reC4seC4meC4leC4o+C4suC4ojog4LmA4Lie4Li34LmI4Lit4Liq4Liy4LiY4Li04LiV4LmA4LiX4LmI4Liy4LiZ4Lix4LmJ4LiZKTwvbGFiZWw+CgogIDxwIGNsYXNzPSJzdW1tYXJ5IiBkYXRhLXRlc3RpZD0ic3VtbWFyeSIgYXJpYS1saXZlPSJwb2xpdGUiPjwvcD4KCiAgPHRhYmxlIGRhdGEtdGVzdGlkPSJyZXN1bHRzIj4KICAgIDx0aGVhZD48dHI+PHRoPklEPC90aD48dGg+4LiK4Li34LmI4Lit4LmA4LiX4Liq4LiV4LmMPC90aD48dGg+4Liq4LiW4Liy4LiZ4LiwPC90aD48dGg+4LmA4Lin4Lil4LiyIChzKTwvdGg+PC90cj48L3RoZWFkPgogICAgPHRib2R5IGlkPSJyb3dzIj48L3Rib2R5PgogIDwvdGFibGU+CgogIDwhLS0gdGVtcGxhdGU6IOC5guC4hOC4o+C4h+C4guC4reC4h+C5geC4luC4pyAxIOC5geC4luC4pyDguJbguLnguIEgY2xvbmUg4LmE4Lib4LmD4LiK4LmJIOC5hOC4oeC5iOC5geC4quC4lOC4h+C4nOC4peC5gOC4reC4hyAtLT4KICA8dGVtcGxhdGUgaWQ9InJvdy10ZW1wbGF0ZSI+CiAgICA8dHIgZGF0YS10ZXN0aWQ9InJlc3VsdC1yb3ciPjx0ZCBjbGFzcz0iaWQiPjwvdGQ+PHRkIGNsYXNzPSJuYW1lIj48L3RkPjx0ZCBjbGFzcz0ic3RhdHVzIj48L3RkPjx0ZCBjbGFzcz0iZHVyYXRpb24iPjwvdGQ+PC90cj4KICA8L3RlbXBsYXRlPgoKICA8c2VjdGlvbiBjbGFzcz0icGFuZWwiPgogICAgPGgyPlN0YWxlIGVsZW1lbnQ8L2gyPgogICAgPGJ1dHRvbiB0eXBlPSJidXR0b24iIGlkPSJrZWVwIj4xKSDguYDguIHguYfguJogcmVmZXJlbmNlIOC5geC4luC4p+C5geC4o+C4gTwvYnV0dG9uPgogICAgPGJ1dHRvbiB0eXBlPSJidXR0b24iIGlkPSJyZXJlbmRlciI+MikgcmVuZGVyIOC4leC4suC4o+C4suC4h+C5g+C4q+C4oeC5iDwvYnV0dG9uPgogICAgPGJ1dHRvbiB0eXBlPSJidXR0b24iIGlkPSJjaGVjayI+Mykg4LiV4Lij4Lin4LiIIHJlZmVyZW5jZTwvYnV0dG9uPgogICAgPHAgY2xhc3M9ImxvZyIgaWQ9InN0YWxlLWxvZyIgZGF0YS10ZXN0aWQ9InN0YWxlLWxvZyI+LTwvcD4KICA8L3NlY3Rpb24+CgogIDxzZWN0aW9uIGNsYXNzPSJwYW5lbCI+CiAgICA8aDI+UHJvcGVydHkgdnMgQXR0cmlidXRlPC9oMj4KICAgIDxsYWJlbCBmb3I9InF0eSI+4LiI4Liz4LiZ4Lin4LiZPC9sYWJlbD4KICAgIDxpbnB1dCBpZD0icXR5IiB2YWx1ZT0iMSIgZGF0YS10ZXN0aWQ9InF0eSI+CiAgICA8YnV0dG9uIHR5cGU9ImJ1dHRvbiIgaWQ9InJlYWQiPuC4reC5iOC4suC4meC4hOC5iOC4sjwvYnV0dG9uPgogICAgPHAgY2xhc3M9ImxvZyIgaWQ9InByb3AtbG9nIiBkYXRhLXRlc3RpZD0icHJvcC1sb2ciPuC4nuC4tOC4oeC4nuC5jOC4hOC5iOC4suC5g+C4q+C4oeC5iOC5g+C4meC4iuC5iOC4reC4hyDguYHguKXguYnguKfguIHguJQgIuC4reC5iOC4suC4meC4hOC5iOC4siI8L3A+CiAgPC9zZWN0aW9uPgoKPHNjcmlwdD4KICAvLyDguILguYnguK3guKHguLnguKXguJXguLHguYnguIfguJXguYnguJkgKOC4guC5ieC4reC4oeC4ueC4peC4iOC4o+C4tOC4h+C4reC4suC4iOC4oeC4suC4iOC4suC4gSBBUEkg4LmD4LiZ4Lia4LiX4LiX4Li14LmIIDkpCiAgY29uc3QgcmVzdWx0cyA9IFsKICAgIHsgaWQ6ICdUQy0wMDEnLCBuYW1lOiAnTG9naW4gd2l0aCB2YWxpZCB1c2VyJywgc3RhdHVzOiAncGFzcycsIGR1cmF0aW9uOiAxLjIgfSwKICAgIHsgaWQ6ICdUQy0wMDInLCBuYW1lOiAnTG9naW4gd2l0aCBsb2NrZWQgdXNlcicsIHN0YXR1czogJ2ZhaWwnLCBkdXJhdGlvbjogMC45IH0sCiAgICB7IGlkOiAnVEMtMDAzJywgbmFtZTogJ0FkZCBpdGVtIHRvIGNhcnQnLCBzdGF0dXM6ICdwYXNzJywgZHVyYXRpb246IDIuMSB9LAogICAgeyBpZDogJ1RDLTAwNCcsIG5hbWU6ICdBcHBseSBjb3Vwb24nLCBzdGF0dXM6ICdza2lwcGVkJywgZHVyYXRpb246IDAgfSwKICAgIHsgaWQ6ICdUQy0wMDUnLCBuYW1lOiAnPGltZyBzcmM9IngiIG9uZXJyb3I9ImRvY3VtZW50LmJvZHkuZGF0YXNldC54c3MgPSAxIj5QYXltZW50IHdpdGggY2FyZCcsIHN0YXR1czogJ2ZhaWwnLCBkdXJhdGlvbjogMy40IH0sCiAgXTsKCiAgY29uc3QgdGJvZHkgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgncm93cycpOwogIGNvbnN0IHRlbXBsYXRlID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3Jvdy10ZW1wbGF0ZScpOwogIGNvbnN0IHN1bW1hcnkgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKCdbZGF0YS10ZXN0aWQ9InN1bW1hcnkiXScpOwogIGxldCBjdXJyZW50RmlsdGVyID0gJ2FsbCc7CgogIGZ1bmN0aW9uIHJlbmRlcigpIHsKICAgIGNvbnN0IHVuc2FmZSA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd1bnNhZmUnKS5jaGVja2VkOwogICAgY29uc3QgdmlzaWJsZSA9IHJlc3VsdHMuZmlsdGVyKChyKSA9PiBjdXJyZW50RmlsdGVyID09PSAnYWxsJyB8fCByLnN0YXR1cyA9PT0gY3VycmVudEZpbHRlcik7CgogICAgLy8g4Liq4Lij4LmJ4Liy4LiH4LmB4LiW4Lin4LmD4Lir4Lih4LmI4LiX4Lix4LmJ4LiH4Lir4Lih4LiUIOC5geC4peC5ieC4p+C5geC4l+C4meC4l+C4teC5iOC4guC4reC4h+C5gOC4lOC4tOC4oeC5g+C4meC4hOC4o+C4seC5ieC4h+C5gOC4lOC4teC4ouC4pwogICAgY29uc3Qgcm93cyA9IHZpc2libGUubWFwKChyKSA9PiB7CiAgICAgIGNvbnN0IHJvdyA9IHRlbXBsYXRlLmNvbnRlbnQuZmlyc3RFbGVtZW50Q2hpbGQuY2xvbmVOb2RlKHRydWUpOwogICAgICByb3cuZGF0YXNldC5zdGF0dXMgPSByLnN0YXR1czsgICAgICAgICAgLy8gLT4gZGF0YS1zdGF0dXM9Ii4uLiIKICAgICAgcm93LmRhdGFzZXQuaWQgPSByLmlkOwogICAgICByb3cucXVlcnlTZWxlY3RvcignLmlkJykudGV4dENvbnRlbnQgPSByLmlkOwogICAgICBpZiAodW5zYWZlKSByb3cucXVlcnlTZWxlY3RvcignLm5hbWUnKS5pbm5lckhUTUwgPSByLm5hbWU7ICAgLy8g4p2MIOC4guC5ieC4reC4oeC4ueC4peC4geC4peC4suC4ouC5gOC4m+C5h+C4mSBIVE1MCiAgICAgIGVsc2Ugcm93LnF1ZXJ5U2VsZWN0b3IoJy5uYW1lJykudGV4dENvbnRlbnQgPSByLm5hbWU7ICAgICAgICAvLyDinIUg4LiC4LmJ4Lit4Lih4Li54Lil4LmA4Lib4LmH4LiZ4LiC4LmJ4Lit4LiE4Lin4Liy4Lih4LmA4Liq4Lih4LitCiAgICAgIHJvdy5xdWVyeVNlbGVjdG9yKCcuc3RhdHVzJykudGV4dENvbnRlbnQgPSByLnN0YXR1czsKICAgICAgcm93LnF1ZXJ5U2VsZWN0b3IoJy5kdXJhdGlvbicpLnRleHRDb250ZW50ID0gci5kdXJhdGlvbi50b0ZpeGVkKDEpOwogICAgICByZXR1cm4gcm93OwogICAgfSk7CiAgICB0Ym9keS5yZXBsYWNlQ2hpbGRyZW4oLi4ucm93cyk7CgogICAgLy8g4LmD4LiK4LmJIHJlZHVjZSDguJnguLHguJrguIjguLPguJnguKfguJnguJXguLLguKHguKrguJbguLLguJnguLAgKOC5gOC4q+C4oeC4t+C4reC4meC5g+C4mSBBcnJheSBSZWR1Y2UuanMpCiAgICBjb25zdCBjb3VudCA9IHJlc3VsdHMucmVkdWNlKChhY2MsIHIpID0+IHsgYWNjW3Iuc3RhdHVzXSA9IChhY2Nbci5zdGF0dXNdIHx8IDApICsgMTsgcmV0dXJuIGFjYzsgfSwge30pOwogICAgc3VtbWFyeS50ZXh0Q29udGVudCA9IGDguYHguKrguJTguIcgJHt2aXNpYmxlLmxlbmd0aH0vJHtyZXN1bHRzLmxlbmd0aH0gwrcgcGFzcyAke2NvdW50LnBhc3MgfHwgMH0gwrcgZmFpbCAke2NvdW50LmZhaWwgfHwgMH0gwrcgc2tpcHBlZCAke2NvdW50LnNraXBwZWQgfHwgMH1gOwogIH0KCiAgLy8gZXZlbnQgZGVsZWdhdGlvbjog4Lic4Li54LiBIGxpc3RlbmVyIOC4l+C4teC5iCB0b29sYmFyIOC4leC4seC4p+C5gOC4lOC4teC4ouC4pyAo4Lij4Liy4Lii4Lil4Liw4LmA4Lit4Li14Lii4LiU4LmD4LiZ4Lia4LiX4LiX4Li14LmIIDgpCiAgZG9jdW1lbnQucXVlcnlTZWxlY3RvcignW2RhdGEtdGVzdGlkPSJmaWx0ZXJzIl0nKS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsIChlKSA9PiB7CiAgICBjb25zdCBidG4gPSBlLnRhcmdldC5jbG9zZXN0KCdidXR0b25bZGF0YS1maWx0ZXJdJyk7CiAgICBpZiAoIWJ0bikgcmV0dXJuOwogICAgY3VycmVudEZpbHRlciA9IGJ0bi5kYXRhc2V0LmZpbHRlcjsKICAgIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJ1tkYXRhLWZpbHRlcl0nKS5mb3JFYWNoKChiKSA9PiBiLnNldEF0dHJpYnV0ZSgnYXJpYS1wcmVzc2VkJywgU3RyaW5nKGIgPT09IGJ0bikpKTsKICAgIHJlbmRlcigpOwogIH0pOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd1bnNhZmUnKS5hZGRFdmVudExpc3RlbmVyKCdjaGFuZ2UnLCByZW5kZXIpOwoKICAvLyBTdGFsZSBlbGVtZW50IGRlbW8KICBsZXQga2VwdCA9IG51bGw7CiAgY29uc3Qgc3RhbGVMb2cgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnc3RhbGUtbG9nJyk7CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2tlZXAnKS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsICgpID0+IHsKICAgIGtlcHQgPSB0Ym9keS5xdWVyeVNlbGVjdG9yKCd0cicpOwogICAgc3RhbGVMb2cudGV4dENvbnRlbnQgPSAn4LmA4LiB4LmH4Lia4LmB4LiW4LinICcgKyAoa2VwdCA/IGtlcHQuZGF0YXNldC5pZCA6ICco4LmE4Lih4LmI4Lih4Li1KScpICsgJyDguYTguKfguYnguYHguKXguYnguKcnOwogIH0pOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdyZXJlbmRlcicpLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4geyByZW5kZXIoKTsgc3RhbGVMb2cudGV4dENvbnRlbnQgKz0gJ1xucmVuZGVyIOC5g+C4q+C4oeC5iOC5geC4peC5ieC4pyc7IH0pOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdjaGVjaycpLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4gewogICAgaWYgKCFrZXB0KSB7IHN0YWxlTG9nLnRleHRDb250ZW50ID0gJ+C4ouC4seC4h+C5hOC4oeC5iOC5hOC4lOC5ieC5gOC4geC5h+C4miByZWZlcmVuY2UnOyByZXR1cm47IH0KICAgIHN0YWxlTG9nLnRleHRDb250ZW50ICs9ICdcbmtlcHQuaXNDb25uZWN0ZWQgPSAnICsga2VwdC5pc0Nvbm5lY3RlZCArCiAgICAgIChrZXB0LmlzQ29ubmVjdGVkID8gJycgOiAnICAtPiBlbGVtZW50IOC5gOC4geC5iOC4suC4q+C4peC4uOC4lOC4iOC4suC4geC4q+C4meC5ieC4suC5geC4peC5ieC4pyDguYHguIHguYnguYTguILguKHguLHguJnguIjguLDguYTguKHguYjguYDguKvguYfguJnguJzguKXguJrguJnguIjguK0nKTsKICB9KTsKCiAgLy8gUHJvcGVydHkgdnMgQXR0cmlidXRlCiAgY29uc3QgcXR5ID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3F0eScpOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdyZWFkJykuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCAoKSA9PiB7CiAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgncHJvcC1sb2cnKS50ZXh0Q29udGVudCA9CiAgICAgICdxdHkudmFsdWUgKHByb3BlcnR5LCDguITguYjguLLguJvguLHguIjguIjguLjguJrguLHguJkpID0gIicgKyBxdHkudmFsdWUgKyAnIlxuJyArCiAgICAgICdxdHkuZ2V0QXR0cmlidXRlKCJ2YWx1ZSIpICjguITguYjguLLguYDguKPguLTguYjguKHguJXguYnguJnguYPguJkgSFRNTCkgPSAiJyArIHF0eS5nZXRBdHRyaWJ1dGUoJ3ZhbHVlJykgKyAnIic7CiAgfSk7CgogIHJlbmRlcigpOwo8L3NjcmlwdD4KPC9ib2R5Pgo8L2h0bWw+Cg==" data-chips="[]"><div class="lab-title">Lab · <b>lesson-07-dom-results.html</b> · รันโค้ดได้จริง แก้แล้วกด "แสดงผลโค้ดนี้"</div><textarea class="lab-area" spellcheck="false" aria-label="โค้ดสำหรับทดลอง"></textarea><div class="row"><button type="button" class="lab-run">แสดงผลโค้ดนี้</button><button type="button" class="lab-reset ghost">คืนค่าตัวอย่างเดิม</button><span class="vp">ความกว้าง: <button type="button" data-vp="360">360</button><button type="button" data-vp="768">768</button><button type="button" data-vp="full" class="on">เต็ม</button></span></div><div class="frame-wrap"><iframe class="lab-frame" title="ผลลัพธ์ของโค้ด" sandbox="allow-scripts allow-forms allow-modals"></iframe></div></div>
+  <div class="note ex"><b>ลองทำ</b>
+    <ol style="margin:4px 0 0">
+      <li>ติ๊ก "แสดงชื่อเทสต์ด้วย innerHTML" แล้วดูว่ามีอะไรเกิดขึ้น (ข้อมูล TC-005 มีโค้ดฝังมา) จากนั้นเอาติ๊กออก</li>
+      <li>ทำส่วน Stale element ตามลำดับ 1 → 2 → 3 และอ่านผล</li>
+      <li>เปลี่ยนจำนวนเป็น 5 แล้วกด "อ่านค่า" เทียบ property กับ attribute</li>
+    </ol>
+  </div>
+  <div class="code"><div class="code-head"><span>Playwright: value, ข้อความที่ปลอดภัย และ locator ที่หาใหม่เอง · js</span><button type="button" class="copy">คัดลอก</button></div><pre><code>// Playwright กับ lesson-07-dom-results.html
+
+// value (property) vs attribute
+await page.getByTestId('qty').fill('5');
+await expect(page.getByTestId('qty')).toHaveValue('5');              // อ่าน property .value
+await expect(page.getByTestId('qty')).toHaveAttribute('value', '1'); // attribute ยังเป็นค่าเดิม
+
+// ข้อความจากข้อมูลต้องแสดงเป็น "ข้อความ" ไม่ถูกตีความเป็น HTML
+const row5 = page.locator('[data-testid="result-row"][data-id="TC-005"]');
+await expect(row5.locator('.name')).toContainText('&lt;img src="x"');
+await expect(row5.locator('img')).toHaveCount(0);
+
+// Locator ของ Playwright หา element ใหม่ทุกครั้งที่ใช้ จึงไม่เจอปัญหา stale element
+const firstRow = page.getByTestId('result-row').first();
+await page.getByRole('button', { name: 'fail', exact: true }).click();   // render ใหม่ทั้งตาราง
+await expect(firstRow).toHaveAttribute('data-status', 'fail');           // ยังใช้ได้: หาใหม่เอง</code></pre></div>
+</section>
+
+<section class="sec" data-title="มุมมอง QA: DevTools Console" data-short="Console">
+  <h2>มุมมอง QA: DevTools Console เป็นเครื่องมือประจำวัน</h2>
+  <div class="code"><div class="code-head"><span>Console utilities ที่ QA ใช้บ่อย · js</span><button type="button" class="copy">คัดลอก</button></div><pre><code>// Chrome DevTools Console Utilities (ใช้ได้เฉพาะใน Console ไม่ใช่ในโค้ดของหน้า)
+
+$0                                   // element ที่เลือกอยู่ใน Elements panel ($1 = ตัวก่อนหน้า)
+$('[data-testid="summary"]')         // = document.querySelector
+$$('tr[data-status="fail"]')         // = querySelectorAll แต่ได้ Array เลย (ใช้ map/filter ได้ทันที)
+$x('//tr[td[normalize-space()="TC-002"]]')   // ประเมิน XPath -&gt; Array
+inspect($('[data-testid="results"]'))         // กระโดดไปที่ element นั้นใน Elements panel
+copy($$('tr').map((tr) =&gt; tr.dataset.id))      // คัดลอกผลลง clipboard (เอาไปวางใน test data ได้)
+monitorEvents($('#qty'), 'input')              // log ทุก event 'input' ของ element (unmonitorEvents เพื่อหยุด)
+
+// เทียบกับ Playwright:  $$('...').length  ≈  await page.locator('...').count()</code></pre></div>
+  <ul>
+    <li>ทดลอง locator ก่อนเขียนเทสต์: <code>$$('...').length</code> ต้องได้ 1</li>
+    <li>ตรวจข้อมูลทั้งหน้าด้วย <code>map</code>/<code>filter</code>: เช่น ตัวเลขบนการ์ดสรุปตรงกับจำนวนแถวจริงไหม</li>
+    <li>ส่งข้อมูลเข้า clipboard ด้วย <code>copy()</code> เพื่อสร้าง test data หรือแนบใน bug report</li>
+    <li>ใช้ <code>$0</code> หลังคลิก element ใน Elements panel แล้วอ่าน property ได้ทันที (<code>$0.value</code>, <code>$0.dataset</code>)</li>
+  </ul>
+</section>
+
+<section class="sec" data-title="เช็กความเข้าใจ (Quiz)" data-short="Quiz">
+  <h2>เช็กความเข้าใจ (Quiz)</h2>
+  <div id="quiz-score">คะแนน 0/6</div>
+
+  <div class="quiz"><p class="q">1) ผู้ใช้พิมพ์ 5 ในช่องที่ HTML เขียนว่า <code>value="1"</code> แล้ว <code>input.getAttribute('value')</code> ได้อะไร?</p>
+    <button type="button" class="opt" data-ok="0" data-why="ค่าปัจจุบันอยู่ใน property .value">"5"</button>
+    <button type="button" class="opt" data-ok="1" data-why="attribute คือค่าเริ่มต้นใน HTML ไม่เปลี่ยนตามการพิมพ์ ค่าปัจจุบันอ่านจาก input.value">"1"</button>
+    <button type="button" class="opt" data-ok="0" data-why="attribute ยังมีอยู่">null</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">2) ข้อความในช่อง hidden ด้วย CSS <code>display:none</code> จะออกมาใน property ใด?</p>
+    <button type="button" class="opt" data-ok="1" data-why="textContent รวมทุกข้อความใน DOM ส่วน innerText เอาเฉพาะที่แสดงผล">textContent (innerText ไม่รวม)</button>
+    <button type="button" class="opt" data-ok="0" data-why="innerText ไม่รวมข้อความที่ไม่แสดงผล">innerText (textContent ไม่รวม)</button>
+    <button type="button" class="opt" data-ok="0" data-why="ทั้งสองไม่ได้ทำงานเหมือนกัน">ทั้งสองแบบเหมือนกัน</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">3) <code>&lt;script src="app.js"&gt;</code> อยู่ใน head (ไม่มี defer) และเรียก <code>getElementById('list')</code> ทันที ได้อะไร?</p>
+    <button type="button" class="opt" data-ok="1" data-why="สคริปต์รันก่อนที่ HTML ส่วนล่างจะถูกสร้าง จึงได้ null และมักตามด้วย TypeError">null</button>
+    <button type="button" class="opt" data-ok="0" data-why="เบราว์เซอร์ไม่รอให้เอง ถ้าไม่ใส่ defer">element ปกติ เพราะเบราว์เซอร์รอให้</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">4) วนลูปลบ class <code>highlight</code> จากผลของ <code>getElementsByClassName('highlight')</code> ด้วย <code>for (i = 0; i &lt; items.length; i++)</code> ผลคือ?</p>
+    <button type="button" class="opt" data-ok="0" data-why="collection เป็น live">ลบครบทุกตัว</button>
+    <button type="button" class="opt" data-ok="1" data-why="เมื่อลบ class ตัวนั้นหลุดจาก collection ทันที index เลื่อน ลูปจึงข้ามทุกตัวที่สอง">ลบไม่ครบ ข้ามไปทีละตัว</button>
+    <button type="button" class="opt" data-ok="0" data-why="ไม่ได้วนไม่จบ เพราะ length ลดลง">วนไม่รู้จบ</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">5) <code>li.dataset.inStock</code> ของ <code>data-in-stock="false"</code> มีค่าอะไร?</p>
+    <button type="button" class="opt" data-ok="0" data-why="dataset ไม่แปลงชนิดให้">false (boolean)</button>
+    <button type="button" class="opt" data-ok="1" data-why="dataset คืน string เสมอ ต้องเทียบกับ 'false' หรือแปลงเอง">"false" (string)</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">6) ทำไม Playwright Locator ไม่เจอ stale element เหมือน Selenium?</p>
+    <button type="button" class="opt" data-ok="1" data-why="Locator เป็น 'วิธีหา' ไม่ใช่ตัว element ทุกครั้งที่ใช้จะหาใน DOM ปัจจุบันใหม่">เพราะ Locator หา element ใหม่ทุกครั้งที่ถูกใช้</button>
+    <button type="button" class="opt" data-ok="0" data-why="Playwright ไม่ได้ป้องกันการ render ของหน้า">เพราะ Playwright ห้ามหน้าเว็บ render ใหม่</button>
+    <button type="button" class="opt" data-ok="0" data-why="ไม่ได้เกี่ยวกับการ cache">เพราะ Playwright cache element ไว้</button>
+    <div class="why"></div></div>
+</section>
+
+<section class="sec" data-title="แบบฝึกหัด (ส่งให้รีวิว)" data-short="แบบฝึกหัด">
+  <h2>แบบฝึกหัด</h2>
+  <div class="note warn"><b>กติกา</b>ยังไม่เฉลยจนกว่าจะส่งงาน เก็บงานที่ <code>Frontend-QA-Course/exercises/lesson-07/</code></div>
+
+  <details open><summary>แบบฝึกหัด 1: Test Case Board — <code>ex1-starter.html</code></summary><div class="inner">
+    <p>คัดลอก starter เป็น <code>ex1-board.html</code> แล้วเขียน JS ต่อจาก TODO:</p>
+    <ul>
+      <li>render การ์ดจาก <code>testCases</code> ด้วย <code>&lt;template&gt;</code>: ชื่อ, "ID · module", tags เป็นรายการ; ใส่ <code>data-id</code> และ <code>data-priority</code> ที่การ์ด</li>
+      <li>ค้นหาจากชื่อ (ไม่สนตัวพิมพ์, ตัดช่องว่างหน้า-หลัง) ร่วมกับตัวกรองความสำคัญ</li>
+      <li>ตัวนับ "แสดง x จาก 6" และ empty state เมื่อไม่พบ</li>
+      <li>ข้อมูล TC-105 ต้องแสดงเป็นข้อความตามตัวอักษร <b>ไม่มี alert เด้ง</b> และไม่มีตัวหนา</li>
+      <li>render ผ่านฟังก์ชันเดียว และไม่ใช้ <code>innerHTML</code> กับข้อมูล</li>
+    </ul>
+  </div></details>
+
+  <details><summary>แบบฝึกหัด 2: ล่าบั๊ก DOM — <code>ex2-dom-bugs.html</code></summary><div class="inner">
+    <p>หน้าหลังบ้านมีปุ่ม A–G ที่ทำงานไม่ถูกต้องทุกปุ่ม (G ต้องกด G1 ก่อน G2) ลองกดแต่ละปุ่ม ดูผลบนจอและ Console บันทึกลง <code>ex2-findings.md</code>: <code>ปุ่ม · อาการ · สาเหตุในโค้ด · วิธีแก้ · เทสต์ที่จะจับบั๊กนี้ได้</code> แล้วทำ <code>ex2-fixed.html</code></p>
+  </div></details>
+
+  <details><summary>แบบฝึกหัด 3: สืบสวน QA-Test-Tracker ด้วย Console — <code>ex3-console.md</code></summary><div class="inner">
+    <p>เปิด <code>Projects/QA-Test-Tracker</code> ผ่าน local server (ดู README ของโปรเจกต์) กด "โหลดข้อมูลตัวอย่าง" แล้วตอบด้วยคำสั่งใน Console (แนบคำสั่ง + ผลลัพธ์):</p>
+    <ol>
+      <li>มีแถว test case กี่แถว</li>
+      <li>นับจำนวนแถวแยกตามสถานะ เป็น object เดียว (ใช้ <code>reduce</code> กับ <code>dataset.status</code>)</li>
+      <li>ชื่อเคสของทุกแถวที่ไม่ใช่ pass (หา selector ของช่องชื่อเองจาก Elements)</li>
+      <li>ใช้ <code>$x</code> หาแถวที่ชื่อมีคำว่า <code>locked_out_user</code> แล้วอ่านค่าใน dropdown สถานะของแถวนั้น</li>
+      <li>ตัวเลขบนการ์ดสถิติ Pass ตรงกับจำนวนแถว pass จริงไหม (ตรวจด้วยโค้ด ไม่ใช่ด้วยตา)</li>
+      <li>หา element ที่กดหรือกรอกได้ (<code>button, input, select, textarea, a</code>) ที่ <b>ไม่มี</b> <code>data-testid</code></li>
+    </ol>
+  </div></details>
+
+  <details><summary>โบนัส: MutationObserver</summary><div class="inner">
+    <p>ใน Console ของ QA-Test-Tracker เขียน <code>MutationObserver</code> ที่ log ทุกครั้งที่มีแถวถูกเพิ่ม/ลบใน tbody แล้วลองเพิ่ม-ลบเคสหลายแบบ สรุปว่าแอป render แบบ "แก้เฉพาะแถว" หรือ "สร้างใหม่ทั้งตาราง" และมีผลกับการเขียนเทสต์อย่างไร</p>
+  </div></details>
+</section>
+
+<section class="sec" data-title="เช็กลิสต์จบบทที่ 7" data-short="เช็กลิสต์">
+  <h2>เช็กลิสต์จบบทที่ 7</h2>
+  <div class="card" style="padding:12px 20px">
+    <div style="display:flex;justify-content:space-between"><span>ความคืบหน้า</span><span id="chk-count" style="font-family:var(--font-mono);color:var(--teal)">0/0</span></div>
+    <div class="bar"><i id="chk-bar"></i></div>
+  </div>
+  <label class="chk"><input type="checkbox" data-key="l7-1"><span>เลือก, เดินใน tree และแปลง NodeList เป็น Array ได้</span></label>
+  <label class="chk"><input type="checkbox" data-key="l7-2"><span>แยก textContent / innerText / innerHTML และ property / attribute ได้</span></label>
+  <label class="chk"><input type="checkbox" data-key="l7-3"><span>render รายการจากข้อมูลด้วย template อย่างปลอดภัยได้</span></label>
+  <label class="chk"><input type="checkbox" data-key="l7-4"><span>อธิบาย stale element และ live collection ได้</span></label>
+  <label class="chk"><input type="checkbox" data-key="l7-5"><span>ใช้ $0, $$, $x, copy() ใน Console ได้คล่อง</span></label>
+  <label class="chk"><input type="checkbox" data-key="l7-6"><span>ส่งแบบฝึกหัด 1–3 ให้รีวิว</span></label>
+</section>
+
+<footer class="foot">
+<a class="prev" href="Lesson-06_CSS-Flex-Grid-Responsive-States.html"><small>← ก่อนหน้า</small>Lesson 6 · Flexbox, Grid, Responsive &amp; States</a>
+<a class="next" href="Lesson-08_JS-Events-Validation.html"><small>บทถัดไป</small>Lesson 8 · Events, Delegation &amp; Form Validation →</a>
+</footer>
+</div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  const PAGE = document.body.dataset.page || 'page';
+  const KEY = 'fqa:' + PAGE;
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* ใช้ได้โดยไม่ต้องจำค่า */ } }
+  const state = Object.assign({ seen: {}, chk: {} }, load());
+
+  // ---------- TOC + stepper ----------
+  const secs = Array.from(document.querySelectorAll('section.sec[data-title]'));
+  const toc = document.getElementById('toc');
+  const stepper = document.getElementById('stepper');
+  secs.forEach(function (s, i) {
+    s.id = s.id || 's' + (i + 1);
+    const h = s.querySelector('h2');
+    if (h && !h.querySelector('.n')) {
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = String(i + 1).padStart(2, '0');
+      h.prepend(n);
+    }
+    const a = document.createElement('a'); a.href = '#' + s.id; a.dataset.for = s.id;
+    a.innerHTML = '<span class="num">' + (i + 1) + '</span><span>' + s.dataset.title + '</span>';
+    toc.appendChild(a);
+    const c = document.createElement('a'); c.href = '#' + s.id; c.dataset.for = s.id;
+    c.textContent = (i + 1) + '. ' + (s.dataset.short || s.dataset.title);
+    stepper.appendChild(c);
+  });
+  document.querySelectorAll('[data-for]').forEach(function (a) {
+    a.addEventListener('click', function () { document.getElementById('sidebar').classList.remove('open'); });
+  });
+
+  function paintNav(activeId) {
+    document.querySelectorAll('[data-for]').forEach(function (a) {
+      const id = a.dataset.for;
+      a.classList.toggle('active', id === activeId);
+      const done = !!state.seen[id] && id !== activeId;
+      a.classList.toggle('done', done);
+      const num = a.querySelector('.num');
+      if (num) num.textContent = done ? '✓' : String(secs.findIndex(function (s) { return s.id === id; }) + 1);
+    });
+    const total = secs.length, n = Object.keys(state.seen).length;
+    document.getElementById('side-read').textContent = 'อ่านแล้ว ' + Math.min(n, total) + '/' + total + ' ส่วน';
+    document.getElementById('side-read-bar').style.width = Math.round(Math.min(n, total) / total * 100) + '%';
+  }
+
+  function onScroll() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    document.getElementById('topbar-fill').style.width = (max > 0 ? window.scrollY / max * 100 : 0) + '%';
+    let active = secs[0] && secs[0].id;
+    const line = window.innerHeight * 0.35;
+    secs.forEach(function (s) {
+      const r = s.getBoundingClientRect();
+      if (r.top <= line) active = s.id;
+      if (r.bottom < window.innerHeight * 0.6 || (r.top <= line && r.bottom > 0 && r.top < 0)) {
+        if (r.bottom < window.innerHeight * 0.6) state.seen[s.id] = 1;
+      }
+    });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4 && secs.length) {
+      state.seen[secs[secs.length - 1].id] = 1;
+    }
+    save(state); paintNav(active);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+
+  document.getElementById('menu-btn').addEventListener('click', function () {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  // ---------- copy buttons ----------
+  document.querySelectorAll('.code').forEach(function (box) {
+    const btn = box.querySelector('.copy'); if (!btn) return;
+    btn.addEventListener('click', function () {
+      const txt = box.querySelector('pre').innerText;
+      function ok() { btn.textContent = 'คัดลอกแล้ว ✓'; btn.classList.add('ok'); setTimeout(function () { btn.textContent = 'คัดลอก'; btn.classList.remove('ok'); }, 1400); }
+      if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(txt).then(ok, fallback); } else { fallback(); }
+      function fallback() {
+        const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); ok(); } catch (e) { btn.textContent = 'คัดลอกไม่ได้'; }
+        t.remove();
+      }
+    });
+  });
+
+  // ---------- quiz ----------
+  let right = 0, answered = 0;
+  const quizzes = document.querySelectorAll('.quiz');
+  quizzes.forEach(function (q) {
+    q.querySelectorAll('.opt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const ok = b.dataset.ok === '1';
+        q.querySelectorAll('.opt').forEach(function (o) {
+          o.disabled = true;
+          if (o.dataset.ok === '1') o.classList.add('ok');
+        });
+        if (!ok) b.classList.add('bad');
+        const why = q.querySelector('.why');
+        why.textContent = (ok ? '✅ ถูกต้อง — ' : '❌ ยังไม่ใช่ — ') + (b.dataset.why || '');
+        const correct = q.querySelector('.opt[data-ok="1"]');
+        if (!ok && correct && correct.dataset.why) why.textContent += '  ➜ คำตอบที่ถูก: ' + correct.dataset.why;
+        why.classList.add('show');
+        answered++; if (ok) right++;
+        const sc = document.getElementById('quiz-score');
+        if (sc) sc.textContent = 'คะแนน ' + right + '/' + quizzes.length + (answered === quizzes.length ? (right === quizzes.length ? ' 🎉 เต็ม!' : ' — ลองอ่านข้อที่พลาดอีกรอบนะคะ') : '');
+      });
+    });
+  });
+
+  // ---------- checklist ----------
+  const boxes = document.querySelectorAll('.chk input[data-key]');
+  function paintChk() {
+    const n = Array.from(boxes).filter(function (b) { return b.checked; }).length;
+    const out = document.getElementById('chk-count');
+    if (out) out.textContent = n + '/' + boxes.length;
+    const bar = document.getElementById('chk-bar'); if (bar) bar.style.width = (boxes.length ? n / boxes.length * 100 : 0) + '%';
+  }
+  boxes.forEach(function (b) {
+    b.checked = !!state.chk[b.dataset.key];
+    b.addEventListener('change', function () { state.chk[b.dataset.key] = b.checked ? 1 : 0; save(state); paintChk(); });
+  });
+  paintChk();
+
+  onScroll();
+})();
+
+/* Lab: playground แก้โค้ด HTML/CSS/JS แล้วดูผลใน iframe
+ * data-mode="locator" : ไม่รันสคริปต์ของหน้า แต่ทดสอบ CSS/XPath ได้ (iframe allow-same-origin)
+ * data-mode="run"     : รันสคริปต์ได้ (iframe allow-scripts, แยก origin) + ปุ่มเปลี่ยนความกว้างจอ */
+(function () {
+  'use strict';
+  function decode(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  document.querySelectorAll('.lab[data-src]').forEach(function (lab) {
+    const original = decode(lab.dataset.src);
+    const area = lab.querySelector('.lab-area');
+    const frame = lab.querySelector('.lab-frame');
+    const res = lab.querySelector('.lab-res');
+    const query = lab.querySelector('.lab-query');
+    const mode = lab.querySelector('.lab-mode');
+    const isLocator = lab.dataset.mode === 'locator';
+
+    function render() {
+      frame.dataset.ready = '0';
+      frame.srcdoc = area.value;
+    }
+    frame.addEventListener('load', function () { frame.dataset.ready = '1'; });
+
+    lab.querySelector('.lab-run').addEventListener('click', render);
+    lab.querySelector('.lab-reset').addEventListener('click', function () { area.value = original; render(); });
+
+    lab.querySelectorAll('[data-vp]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        lab.querySelectorAll('[data-vp]').forEach(function (x) { x.classList.toggle('on', x === b); });
+        frame.style.width = b.dataset.vp === 'full' ? '100%' : b.dataset.vp + 'px';
+      });
+    });
+
+    function show(text, pre) {
+      res.textContent = '';
+      const d = document.createElement('div');
+      d.textContent = text;
+      if (pre) { const p = document.createElement('pre'); p.textContent = pre; d.appendChild(p); }
+      res.appendChild(d);
+    }
+
+    function clearHighlights(doc) {
+      doc.querySelectorAll('[data-lab-hl]').forEach(function (el) {
+        el.style.outline = el.getAttribute('data-lab-old') || '';
+        el.style.outlineOffset = '';
+        el.removeAttribute('data-lab-hl');
+        el.removeAttribute('data-lab-old');
+      });
+    }
+
+    function test() {
+      const doc = frame.contentDocument;
+      if (!doc || frame.dataset.ready !== '1') { show('ตัวอย่างยังโหลดไม่เสร็จ รอสักครู่แล้วกดทดสอบอีกครั้ง'); return; }
+      clearHighlights(doc);
+      const q = query.value.trim();
+      if (!q) { show('ยังไม่ได้พิมพ์ selector'); return; }
+      let nodes = [];
+      try {
+        if (mode.value === 'css') {
+          nodes = Array.from(doc.querySelectorAll(q));
+        } else {
+          const snap = doc.evaluate(q, doc, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
+          for (let i = 0; i < snap.snapshotLength; i++) nodes.push(snap.snapshotItem(i));
+        }
+      } catch (err) { show('❌ selector ไม่ถูกต้อง: ' + err.message); return; }
+
+      const els = nodes.filter(function (n) { return n.nodeType === 1; });
+      const preview = els.slice(0, 3).map(function (el) {
+        const s = el.outerHTML.replace(/\s+/g, ' ');
+        return s.length > 170 ? s.slice(0, 170) + '…' : s;
+      }).join('\n');
+      els.forEach(function (el) {
+        el.setAttribute('data-lab-hl', '1');
+        el.setAttribute('data-lab-old', el.style.outline || '');
+        el.style.outline = '3px solid #e11d48';
+        el.style.outlineOffset = '2px';
+      });
+      let verdict;
+      if (nodes.length === 0) verdict = '❌ ไม่พบ element (0 ตัว): locator นี้จะหาไม่เจอ';
+      else if (nodes.length === 1) {
+        const el = els[0];
+        const hidden = el && (el.hidden || el.getClientRects().length === 0);
+        verdict = '✅ พบ 1 element (unique)' + (hidden ? ' แต่ element นี้ไม่แสดงผล (มีใน DOM แต่ผู้ใช้มองไม่เห็น)' : '');
+      } else verdict = '⚠️ พบ ' + nodes.length + ' elements: ถ้าเป็น Playwright locator จะฟ้อง strict mode violation';
+      show(verdict, preview);
+    }
+
+    if (isLocator) {
+      lab.querySelector('.lab-test').addEventListener('click', test);
+      query.addEventListener('keydown', function (e) { if (e.key === 'Enter') test(); });
+      const chips = lab.querySelector('.chips');
+      let examples = [];
+      try { examples = JSON.parse(lab.dataset.chips || '[]'); } catch (e) { examples = []; }
+      examples.forEach(function (ex) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = (ex[0] === 'xpath' ? 'xp ' : 'css ') + ex[1];
+        b.addEventListener('click', function () { mode.value = ex[0]; query.value = ex[1]; test(); });
+        chips.appendChild(b);
+      });
+    }
+
+    area.value = original;
+    render();
+  });
+})();
+
+</script>
+</body>
+</html>

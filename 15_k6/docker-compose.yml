@@ -1,0 +1,22 @@
+services:
+  mock-api:
+    image: node:22-alpine
+    working_dir: /app
+    volumes: [".:/app:ro"]
+    command: ["node", "tests/mock-server.js"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/posts/1"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  k6:
+    image: grafana/k6:latest
+    depends_on:
+      mock-api:
+        condition: service_healthy
+    working_dir: /work
+    volumes: [".:/work"]
+    environment:
+      BASE_URL: http://mock-api:8080
+    command: ["run", "tests/01-smoke.js"]

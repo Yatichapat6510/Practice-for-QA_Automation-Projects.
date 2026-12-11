@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visibility: ทำนายแล้วตรวจ</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 16px; }
+    .row { position: relative; border: 1px dashed #cbd5e1; padding: 10px; margin-bottom: 8px; min-height: 30px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .collapsed { height: 0; min-height: 0; padding: 0; border: 0; overflow: hidden; }
+    .faded { opacity: 0; }
+    .ghost { visibility: hidden; }
+    .away { position: absolute; top: -500px; }
+    .shield { position: absolute; inset: 0; background: transparent; }
+  </style>
+</head>
+<body>
+  <h1>ทำนายผลของ E1–E8</h1>
+
+  <div class="row"><button id="e1" style="display:none">E1 ลบ</button></div>
+  <div class="row"><button id="e2" class="ghost">E2 แก้ไข</button></div>
+  <div class="row"><button id="e3" class="faded">E3 แชร์</button></div>
+  <div class="row"><span id="e4" class="sr-only">E4 มีสินค้า 3 ชิ้นในตะกร้า</span></div>
+  <div class="row collapsed"><button id="e5">E5 ดูเพิ่มเติม</button></div>
+  <div class="row"><button id="e6" class="away">E6 ขึ้นด้านบน</button></div>
+  <div class="row"><button id="e7">E7 ชำระเงิน</button><div class="shield"></div></div>
+  <div class="row"><button id="e8" aria-hidden="true">E8 ปิด</button></div>
+</body>
+</html>

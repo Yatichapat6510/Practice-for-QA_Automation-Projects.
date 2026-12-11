@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event Loop: ทายลำดับ | ex2</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 16px; color: #1e293b; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 8px; overflow: auto; }
+    .out { font-family: ui-monospace, monospace; background: #f1f5f9; padding: 6px 8px; min-height: 1.5em; }
+    button { font: inherit; padding: 4px 12px; }
+  </style>
+</head>
+<body>
+  <h1>ทายลำดับผลลัพธ์ก่อนกดปุ่ม</h1>
+
+  <h2>ข้อ 1</h2>
+<pre id="code1">log(1);
+setTimeout(() => log(2), 0);
+Promise.resolve().then(() => log(3)).then(() => log(4));
+setTimeout(() => log(5), 0);
+log(6);</pre>
+  <button type="button" data-run="1">รันข้อ 1</button>
+  <p class="out" data-testid="out1"></p>
+
+  <h2>ข้อ 2</h2>
+<pre id="code2">async function task() {
+  log('a');
+  await null;
+  log('b');
+}
+log('c');
+task();
+log('d');</pre>
+  <button type="button" data-run="2">รันข้อ 2</button>
+  <p class="out" data-testid="out2"></p>
+
+  <h2>ข้อ 3</h2>
+<pre id="code3">const slow = () => new Promise((r) => setTimeout(() => { log('slow'); r('S'); }, 300));
+const fast = () => new Promise((r) => setTimeout(() => { log('fast'); r('F'); }, 100));
+
+async function sequential() { const a = await slow(); const b = await fast(); log(a + b); }
+async function parallel()   { const [a, b] = await Promise.all([slow(), fast()]); log(a + b); }
+
+sequential().then(() => parallel());</pre>
+  <button type="button" data-run="3">รันข้อ 3</button>
+  <p class="out" data-testid="out3"></p>
+
+  <h2>ข้อ 4</h2>
+<pre id="code4">const ok = Promise.resolve('ok');
+const bad = Promise.reject(new Error('boom'));
+
+Promise.all([ok, bad])
+  .then((r) => log('all: ' + r))
+  .catch((e) => log('all error: ' + e.message));
+
+Promise.allSettled([ok, bad])
+  .then((r) => log('settled: ' + r.map((x) => x.status).join(',')));</pre>
+  <button type="button" data-run="4">รันข้อ 4</button>
+  <p class="out" data-testid="out4"></p>
+
+<script>
+  document.querySelectorAll('[data-run]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const n = btn.dataset.run;
+      const out = document.querySelector('[data-testid="out' + n + '"]');
+      out.textContent = '';
+      const log = (m) => { out.textContent += m + ' | '; };
+      // รันโค้ดในกล่องด้านบน (ใช้ Function เพื่อให้โค้ดที่แสดงกับโค้ดที่รันเป็นชุดเดียวกัน)
+      new Function('log', document.getElementById('code' + n).textContent)(log);
+    });
+  });
+</script>
+</body>
+</html>

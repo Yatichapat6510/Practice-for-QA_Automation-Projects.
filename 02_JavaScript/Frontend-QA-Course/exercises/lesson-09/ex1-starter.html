@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Posts Viewer | ex1</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 16px auto; padding: 0 14px; color: #1e293b; }
+    .panel { border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+    .post { border-bottom: 1px solid #e2e8f0; padding: 6px 0; }
+    .comments { margin: 6px 0 0 16px; font-size: 14px; color: #475569; }
+  </style>
+</head>
+<body>
+  <h1>Posts Viewer</h1>
+  <p>ข้อมูลจาก <code>https://jsonplaceholder.typicode.com</code></p>
+
+  <label for="user">ผู้ใช้</label>
+  <select id="user" data-testid="user-select">
+    <option value="">-- เลือกผู้ใช้ --</option>
+    <option value="1">User 1</option><option value="2">User 2</option><option value="3">User 3</option>
+    <option value="4">User 4</option><option value="5">User 5</option><option value="11">User 11 (ไม่มีโพสต์)</option>
+  </select>
+
+  <section class="panel" data-testid="posts-panel" data-state="idle">
+    <p data-testid="status" role="status">เลือกผู้ใช้เพื่อดูโพสต์</p>
+    <ul data-testid="post-list"></ul>
+    <button type="button" data-testid="retry" hidden>ลองอีกครั้ง</button>
+  </section>
+
+  <template id="post-template">
+    <li class="post" data-testid="post">
+      <strong class="title"></strong>
+      <button type="button" class="toggle-comments" aria-expanded="false" data-testid="toggle-comments">ดูความคิดเห็น</button>
+      <ul class="comments" hidden></ul>
+    </li>
+  </template>
+
+<script>
+  const API = 'https://jsonplaceholder.typicode.com';
+  // TODO: เขียนโค้ดของพี่นิวที่นี่
+</script>
+</body>
+</html>

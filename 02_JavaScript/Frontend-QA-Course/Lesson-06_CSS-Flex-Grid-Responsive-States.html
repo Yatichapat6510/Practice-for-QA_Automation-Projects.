@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 6 · Flexbox, Grid, Responsive & States</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1117; --surface:#161b27; --surface2:#1d2433; --border:#2a3347;
+  --text:#e6e9f0; --muted:#8b95a9;
+  --gold:#e8b84b; --teal:#2dd4aa; --blue:#4b91f7; --red:#f06b6b; --purple:#9b72f7;
+  --font-th:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif;
+  --font-serif:'Fraunces',Georgia,serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-th);font-size:16px;line-height:1.75}
+a{color:var(--blue)}
+code{font-family:var(--font-mono);font-size:.88em;background:var(--surface2);border:1px solid var(--border);padding:1px 6px;border-radius:5px;color:var(--teal)}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:13.5px}
+
+#topbar{position:fixed;top:0;left:0;right:0;height:3px;background:transparent;z-index:50}
+#topbar-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--teal));transition:width .1s}
+
+#sidebar{position:fixed;top:0;left:0;bottom:0;width:272px;background:var(--surface);border-right:1px solid var(--border);padding:22px 16px;overflow:auto;z-index:40}
+#sidebar .brand{font-family:var(--font-serif);font-size:19px;color:var(--gold);line-height:1.3;margin-bottom:4px}
+#sidebar .sub{font-size:12.5px;color:var(--muted);margin-bottom:18px}
+#toc{list-style:none;margin:0;padding:0}
+#toc a{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--muted);padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.45;border:1px solid transparent}
+#toc a:hover{background:var(--surface2);color:var(--text)}
+#toc a.active{background:var(--surface2);color:var(--text);border-color:var(--border)}
+#toc .num{flex:0 0 22px;height:22px;border-radius:50%;border:1.5px solid var(--border);font-size:11.5px;display:grid;place-items:center;font-family:var(--font-mono);margin-top:1px}
+#toc a.active .num{border-color:var(--gold);color:var(--gold)}
+#toc a.done .num{background:var(--teal);border-color:var(--teal);color:#06231b;font-weight:700}
+.side-progress{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted)}
+.bar{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+#menu-btn{display:none;position:fixed;top:12px;right:12px;z-index:60;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+
+main{margin-left:272px;padding:0 40px 80px}
+.wrap{max-width:860px;margin:0 auto}
+.hero{padding:64px 0 24px}
+.eyebrow{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-family:var(--font-serif);font-size:clamp(30px,4.4vw,46px);line-height:1.2;margin:10px 0 14px;font-weight:600}
+.hero p.lead{font-size:18px;color:#c4cad8;max-width:680px;margin:0 0 18px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-size:12.5px;border:1px solid var(--border);background:var(--surface);border-radius:99px;padding:3px 12px;color:var(--muted)}
+.pill b{color:var(--text);font-weight:600}
+
+#stepper{position:sticky;top:0;z-index:30;background:rgba(14,17,23,.92);backdrop-filter:blur(8px);padding:10px 0;margin-bottom:8px;border-bottom:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap}
+#stepper a{font-size:12.5px;text-decoration:none;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:2px 12px;background:var(--surface)}
+#stepper a.active{color:#1a1405;background:var(--gold);border-color:var(--gold);font-weight:600}
+#stepper a.done{color:var(--teal);border-color:var(--teal)}
+
+section.sec{padding:34px 0 8px;border-top:1px solid var(--border);margin-top:26px}
+section.sec:first-of-type{border-top:0;margin-top:0}
+section.sec>h2{font-family:var(--font-serif);font-size:28px;line-height:1.3;margin:0 0 6px;font-weight:600}
+section.sec>h2 .n{font-family:var(--font-mono);font-size:14px;color:var(--gold);margin-right:10px;vertical-align:middle}
+h3{font-size:19px;margin:28px 0 6px;color:#fff}
+p{margin:10px 0}
+ul,ol{padding-left:22px}
+li{margin:4px 0}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin:16px 0}
+.note{border-left:4px solid var(--blue);background:rgba(75,145,247,.08);border-radius:0 12px 12px 0;padding:12px 18px;margin:16px 0}
+.note.qa{border-color:var(--teal);background:rgba(45,212,170,.08)}
+.note.warn{border-color:var(--gold);background:rgba(232,184,75,.08)}
+.note.bad{border-color:var(--red);background:rgba(240,107,107,.08)}
+.note.ex{border-color:var(--purple);background:rgba(155,114,247,.09)}
+.note>b:first-child{display:block;margin-bottom:2px}
+.note.qa>b:first-child{color:var(--teal)} .note.warn>b:first-child{color:var(--gold)} .note.bad>b:first-child{color:var(--red)} .note.ex>b:first-child{color:var(--purple)} .note>b:first-child{color:var(--blue)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface2);color:var(--gold);font-weight:600;white-space:nowrap}
+td{background:var(--surface)}
+td code,th code{white-space:nowrap}
+.tag{display:inline-block;font-size:11.5px;border-radius:99px;padding:0 9px;border:1px solid var(--border);margin-right:4px;font-family:var(--font-mono)}
+.tag.g{color:var(--teal);border-color:var(--teal)} .tag.y{color:var(--gold);border-color:var(--gold)} .tag.r{color:var(--red);border-color:var(--red)} .tag.b{color:var(--blue);border-color:var(--blue)} .tag.p{color:var(--purple);border-color:var(--purple)}
+
+details{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin:12px 0;overflow:hidden}
+details>summary{cursor:pointer;padding:12px 18px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:'▸';color:var(--gold);transition:transform .15s;font-size:13px}
+details[open]>summary::before{transform:rotate(90deg)}
+details>.inner{padding:2px 20px 16px;border-top:1px solid var(--border)}
+details>summary:hover{background:var(--surface2)}
+
+.code{background:#0a0d14;border:1px solid var(--border);border-radius:12px;margin:14px 0;overflow:hidden}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:var(--surface2);border-bottom:1px solid var(--border);font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.copy{font:inherit;font-size:12px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:2px 10px;cursor:pointer}
+.copy:hover{border-color:var(--gold);color:var(--gold)} .copy.ok{border-color:var(--teal);color:var(--teal)}
+.code pre{margin:0;padding:14px 16px;overflow:auto;line-height:1.6;color:#d6dbe6;max-height:560px}
+
+.quiz{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin:16px 0}
+.quiz .q{font-weight:600;margin:0 0 10px}
+.quiz .opt{display:block;width:100%;text-align:left;font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:9px 14px;margin:6px 0;cursor:pointer}
+.quiz .opt:hover:not(:disabled){border-color:var(--blue)}
+.quiz .opt.ok{border-color:var(--teal);background:rgba(45,212,170,.14)}
+.quiz .opt.bad{border-color:var(--red);background:rgba(240,107,107,.14)}
+.quiz .opt:disabled{cursor:default;color:var(--text);opacity:1}
+.quiz .why{display:none;margin-top:8px;font-size:14.5px;color:#c4cad8;padding:8px 12px;border-radius:8px;background:var(--bg)}
+.quiz .why.show{display:block}
+#quiz-score{font-family:var(--font-mono);color:var(--gold);margin:8px 0}
+
+.chk{display:flex;gap:12px;align-items:flex-start;padding:8px 12px;border:1px solid var(--border);background:var(--surface);border-radius:10px;margin:8px 0;cursor:pointer}
+.chk input{margin-top:6px;accent-color:var(--teal);width:16px;height:16px}
+.chk:has(input:checked){border-color:var(--teal);background:rgba(45,212,170,.08)}
+
+.timeline{position:relative;margin:20px 0 6px;padding-left:26px;border-left:2px solid var(--border)}
+.phase{position:relative;margin-bottom:22px}
+.phase::before{content:'';position:absolute;left:-35px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--gold)}
+.phase.p2::before{border-color:var(--teal)} .phase.p3::before{border-color:var(--blue)} .phase.p4::before{border-color:var(--purple)}
+.phase h3{margin:0 0 2px}
+.phase .when{font-family:var(--font-mono);font-size:12.5px;color:var(--muted)}
+
+.foot{display:flex;justify-content:space-between;gap:14px;margin-top:56px;padding-top:22px;border-top:1px solid var(--border)}
+.foot a{flex:1;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px}
+.foot a:hover{border-color:var(--gold)} .foot small{display:block;color:var(--muted);font-size:12px}
+.foot a.next{text-align:right}
+.foot span.ghost{flex:1}
+
+/* locator lab */
+.lab{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin:16px 0}
+.lab textarea{width:100%;height:300px;background:#0a0d14;color:#d6dbe6;border:1px solid var(--border);border-radius:10px;padding:10px;font-family:var(--font-mono);font-size:12.5px;line-height:1.55;resize:vertical}
+.lab iframe{width:100%;height:300px;border:1px solid var(--border);border-radius:10px;background:#fff}
+.lab .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.lab select,.lab input[type=text]{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-family:var(--font-mono);font-size:13px}
+.lab input[type=text]{flex:1;min-width:220px}
+.lab button{font:inherit;font-size:13.5px;background:var(--gold);color:#1a1405;border:0;border-radius:8px;padding:7px 16px;font-weight:600;cursor:pointer}
+.lab button.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-weight:400}
+.lab .res{font-size:14px;margin-top:6px}
+.lab .res pre{margin:6px 0 0;background:#0a0d14;border:1px solid var(--border);border-radius:8px;padding:8px 10px;white-space:pre-wrap;font-size:12px;max-height:150px;overflow:auto;font-family:var(--font-mono);color:#d6dbe6}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{font-family:var(--font-mono);font-size:12px;background:var(--surface2);color:var(--teal);border:1px solid var(--border);border-radius:99px;padding:2px 10px;font-weight:400}
+.chips button:hover{border-color:var(--teal)}
+
+@media(max-width:900px){
+  #sidebar{transform:translateX(-100%);transition:transform .2s}
+  #sidebar.open{transform:none}
+  main{margin-left:0;padding:0 18px 60px}
+  #menu-btn{display:block}
+}
+@media print{#sidebar,#topbar,#stepper,#menu-btn{display:none}main{margin:0}}
+.grid2>*,.grid3>*{min-width:0}
+.wrap{min-width:0}
+main{min-width:0}
+.tag{white-space:nowrap}
+/* lab: run mode (stacked) */
+.lab[data-mode="run"] .lab-area{height:240px}
+.lab .frame-wrap{overflow-x:auto;border-radius:10px}
+.lab[data-mode="run"] .lab-frame{height:460px;width:100%;display:block;margin:0 auto;transition:width .2s}
+.lab .vp{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.lab .vp button{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-weight:400;padding:4px 12px}
+.lab .vp button.on{border-color:var(--gold);color:var(--gold)}
+.lab .lab-title{font-family:var(--font-mono);font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.lab .lab-title b{color:var(--gold);font-weight:500}
+
+</style>
+</head>
+<body data-page="lesson06">
+<div id="topbar"><div id="topbar-fill"></div></div>
+<button id="menu-btn" type="button" aria-label="เปิดเมนูสารบัญ">☰ สารบัญ</button>
+
+<aside id="sidebar" aria-label="สารบัญ">
+  <div class="brand">Lesson 6<br>Flexbox, Grid, Responsive &amp; States</div>
+  <div class="sub">Frontend + QA · HTML / CSS / JS</div>
+  <nav id="toc" aria-label="หัวข้อในหน้านี้"></nav>
+  <div class="side-progress">
+    <div id="side-read">อ่านแล้ว 0/0 ส่วน</div>
+    <div class="bar"><i id="side-read-bar"></i></div>
+  </div>
+</aside>
+
+<main>
+<div class="wrap">
+<header class="hero">
+  <div class="eyebrow">Lesson 6 · CSS</div>
+  <h1>Flexbox, Grid, Responsive &amp; States</h1>
+  <p class="lead">จัด layout ด้วย Flexbox/Grid, ทำหน้า responsive แบบ mobile-first และออกแบบ state ของ UI (hover, focus, disabled, loading, error) ที่ทดสอบได้</p>
+  <div class="pills"><span class="pill">เวลาแนะนำ <b>~3.5 ชม.</b></span><span class="pill">แบบฝึกหัด <b>3 ข้อ + โบนัส</b></span><span class="pill">บทที่ <b>6 / 10</b></span></div>
+</header>
+<nav id="stepper" aria-label="ขั้นตอนบทเรียน"></nav>
+<section class="sec" data-title="Flexbox" data-short="Flexbox">
+  <h2>Flexbox: จัดของในแถวเดียว</h2>
+  <p>ใส่ <code>display: flex</code> ที่ <b>container</b> แล้วลูกทุกตัวจะเรียงตาม <b>แกนหลัก</b> (main axis) ใช้กับ header, แถวปุ่ม, การ์ดที่อยากให้ปุ่มชิดล่าง</p>
+  <div class="code"><div class="code-head"><span>Flexbox และ Grid ที่ใช้บ่อย · css</span><button type="button" class="copy">คัดลอก</button></div><pre><code>/* ---------- Flexbox: จัด "แถวเดียว" (หรือคอลัมน์เดียว) ---------- */
+.header {
+  display: flex;
+  flex-direction: row;            /* แกนหลัก (main axis) แนวนอน; column = แนวตั้ง */
+  justify-content: space-between; /* จัดตามแกนหลัก: flex-start | center | space-between | space-around */
+  align-items: center;            /* จัดตามแกนรอง (cross axis): stretch | center | flex-start */
+  gap: 12px;                      /* ระยะห่างระหว่างลูก */
+  flex-wrap: wrap;                /* ล้นแล้วขึ้นบรรทัดใหม่ (ค่าเริ่มต้น nowrap = บีบจนล้น) */
+}
+.search { flex: 1; }              /* ยืดกินพื้นที่ที่เหลือ (flex-grow: 1) */
+.text   { min-width: 0; }         /* ให้ลูกใน flex หดได้ ข้อความยาวจะไม่ดันกล่องล้น */
+
+/* ---------- Grid: จัด "สองมิติ" (แถว + คอลัมน์) ---------- */
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /* ใส่ได้กี่คอลัมน์ก็ใส่ กว้างอย่างน้อย 200px */
+  gap: 16px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;   /* sidebar คงที่ + เนื้อหายืด */
+  grid-template-areas: "side main";
+}</code></pre></div>
+  <div class="note warn"><b>กับดัก: <code>order</code> และ <code>flex-direction: row-reverse</code></b>เปลี่ยนแค่ "ลำดับที่เห็น" แต่ลำดับใน DOM (ซึ่งเป็นลำดับของ Tab และ screen reader) ยังเหมือนเดิม ผู้ใช้คีย์บอร์ดจะเห็นโฟกัสกระโดดข้ามไปมา</div>
+  <div class="note qa"><b>มุมมอง QA</b>ลูกใน flex และ grid มีค่าเริ่มต้น <code>min-width: auto</code> ทำให้ข้อความยาวที่ไม่ตัดบรรทัด <b>ดันกล่องให้ล้น</b> (แก้ด้วย <code>min-width: 0</code> ที่ลูก อย่างที่ <code>.card</code> ในตัวอย่างของบทนี้ทำไว้) เป็นต้นเหตุของหน้ามือถือที่เลื่อนซ้าย-ขวาได้ ลองใส่ชื่อสินค้ายาว ๆ ภาษาไทยทุกครั้ง</div>
+</section>
+
+<section class="sec" data-title="Grid" data-short="Grid">
+  <h2>Grid: จัดแถวและคอลัมน์พร้อมกัน</h2>
+  <ul>
+    <li><code>grid-template-columns: repeat(3, 1fr)</code>: 3 คอลัมน์กว้างเท่ากัน (<code>fr</code> = ส่วนแบ่งของพื้นที่ที่เหลือ)</li>
+    <li><code>repeat(auto-fill, minmax(200px, 1fr))</code>: จำนวนคอลัมน์ปรับตามความกว้างจอเอง โดยไม่ต้องเขียน media query</li>
+    <li><code>gap</code>: ระยะห่างระหว่างช่อง</li>
+    <li><code>grid-template-areas</code>: ตั้งชื่อพื้นที่ เช่น <code>"side main"</code> อ่านง่ายเหมือนวาดแผนผัง</li>
+  </ul>
+  <p><b>เลือกใช้อะไร:</b> ของเรียงแถวเดียวหรือคอลัมน์เดียว (เมนู, แถวปุ่ม) ใช้ Flexbox; ของที่เป็นตาราง/การ์ดหลายแถว หรือโครงหน้าทั้งหน้า ใช้ Grid</p>
+  <p><b>DevTools:</b> ใน Elements จะมีป้าย <code>flex</code> / <code>grid</code> ข้าง element คลิกเพื่อเปิดเส้นตาราง และดูแท็บ <b>Layout</b> สำหรับ overlay ของทุก grid ในหน้า</p>
+</section>
+
+<section class="sec" data-title="Responsive Design" data-short="Responsive">
+  <h2>Responsive Design แบบ mobile-first</h2>
+  <div class="code"><div class="code-head"><span>Mobile-first ด้วย min-width · css</span><button type="button" class="copy">คัดลอก</button></div><pre><code>/* Mobile-first: เขียนสำหรับจอเล็กก่อน แล้ว "เพิ่ม" เมื่อจอกว้างขึ้นด้วย min-width */
+.grid { grid-template-columns: 1fr; }                      /* มือถือ: 1 คอลัมน์ */
+
+@media (min-width: 600px) {                                 /* แท็บเล็ตแนวตั้ง */
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 768px) {                                 /* แท็บเล็ต/เดสก์ท็อป */
+  .desktop-nav { display: flex; }
+  .menu-btn, .mobile-nav { display: none; }
+}
+
+/* หน่วยที่ยืดหยุ่น */
+h1   { font-size: clamp(1.5rem, 4vw, 2.5rem); }  /* ไม่เล็ก/ใหญ่เกินขอบเขต */
+img  { max-width: 100%; }                         /* รูปไม่ล้นกล่อง */
+main { max-width: 1100px; }                       /* ใช้ max-width แทน width ตายตัว */
+
+/* เคารพการตั้งค่าของผู้ใช้ */
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }</code></pre></div>
+  <ul>
+    <li><b>ต้องมี</b> <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</code> ไม่งั้น media query บนมือถือไม่ทำงานตามคาด</li>
+    <li>หน่วย: <code>rem</code> (อิงขนาดฟอนต์ของ html), <code>%</code>, <code>vw</code>/<code>vh</code> (ร้อยละของหน้าจอ), <code>clamp(min, ค่ากลาง, max)</code></li>
+    <li>DevTools: กด <code>Ctrl+Shift+M</code> เปิด Device Toolbar เลือกขนาดจอ ลากความกว้าง และจำลองการแตะ (touch)</li>
+  </ul>
+  <div class="note qa"><b>บั๊ก responsive ที่ QA ควรล่า</b>
+    <ul style="margin:4px 0 0">
+      <li>มี horizontal scroll ที่ 360px (ใช้ <code>width</code> ตายตัว, รูปไม่มี <code>max-width</code>, ข้อความไม่ตัดบรรทัด)</li>
+      <li>เมนูที่เปิดได้แค่ <code>:hover</code> ใช้ไม่ได้บนจอสัมผัสและคีย์บอร์ด</li>
+      <li>ปุ่มเล็กเกินไปบนมือถือ (เป้าหมายการแตะควรใหญ่พอ เช่นราว ๆ 44×44px)</li>
+      <li>element ซ้ำสองชุด (desktop/mobile) ทำให้ locator เจอ 2 ตัว</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" data-title="UI States" data-short="States">
+  <h2>UI States: ทุก element มีหลายสถานะ</h2>
+  <table>
+    <tr><th>สถานะ</th><th>CSS</th><th>ทำให้ทดสอบได้ด้วย</th></tr>
+    <tr><td>hover</td><td><code>:hover</code></td><td>Playwright <code>hover()</code>; จอสัมผัสไม่มี hover</td></tr>
+    <tr><td>focus (คีย์บอร์ด)</td><td><code>:focus-visible</code></td><td><code>press('Tab')</code> + <code>toBeFocused()</code></td></tr>
+    <tr><td>active (กดค้าง)</td><td><code>:active</code></td><td>ตรวจด้วยสายตา/screenshot</td></tr>
+    <tr><td>disabled</td><td><code>:disabled</code></td><td><code>toBeDisabled()</code> + ต้องดูต่างจากปกติ</td></tr>
+    <tr><td>loading</td><td><code>[aria-busy="true"]</code></td><td><code>toHaveAttribute('aria-busy', 'true')</code>, กดซ้ำต้องไม่ทำงาน</td></tr>
+    <tr><td>invalid</td><td><code>:invalid</code> / <code>:user-invalid</code> (แสดงหลังผู้ใช้แตะช่องแล้วเท่านั้น)</td><td>validity / <code>aria-invalid</code></td></tr>
+    <tr><td>selected / expanded</td><td><code>[aria-selected="true"]</code> <code>[aria-expanded="true"]</code></td><td>assert attribute</td></tr>
+  </table>
+  <div class="note"><b>หลักออกแบบที่ทำให้ QA ชีวิตง่าย</b>ให้ state อยู่ใน <b>attribute ที่มีความหมาย</b> (<code>disabled</code>, <code>aria-busy</code>, <code>aria-expanded</code>, <code>data-status</code>) แล้วให้ CSS อ่าน attribute นั้นไปจัดสไตล์ เทสต์จะตรวจ attribute ได้ตรง ๆ ไม่ต้องไปเดาจากสีหรือ class</div>
+  <h3>Contrast</h3>
+  <p>WCAG ระดับ AA: ข้อความปกติต้องมีอัตราส่วน contrast อย่างน้อย <b>4.5:1</b>, ข้อความใหญ่และส่วนประกอบ UI (ขอบช่องกรอก, ไอคอน) อย่างน้อย <b>3:1</b> ตรวจได้จาก DevTools: คลิกช่องสีใน Styles จะเห็นค่า Contrast ratio</p>
+</section>
+
+<section class="sec" data-title="ตัวอย่าง: Responsive Shop + Lab" data-short="ลองเลย">
+  <h2>ตัวอย่างที่รันได้: Responsive Shop</h2>
+  <p>ไฟล์ <code>examples/lesson-06-responsive-shop.html</code> ใช้ Flexbox ใน header, Grid ในรายการสินค้า, เมนูมือถือ และปุ่มที่มี state ครบ กดปุ่มความกว้าง 360 / 768 / เต็ม เพื่อดู layout เปลี่ยน</p>
+  <div class="lab" data-mode="run" data-src="PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9InRoIj4KPGhlYWQ+CiAgPG1ldGEgY2hhcnNldD0iVVRGLTgiPgogIDxtZXRhIG5hbWU9InZpZXdwb3J0IiBjb250ZW50PSJ3aWR0aD1kZXZpY2Utd2lkdGgsIGluaXRpYWwtc2NhbGU9MS4wIj4KICA8dGl0bGU+UmVzcG9uc2l2ZSBTaG9wIHwg4Lia4LiX4LiX4Li14LmIIDY8L3RpdGxlPgogIDxzdHlsZT4KICAgICogeyBib3gtc2l6aW5nOiBib3JkZXItYm94OyB9CiAgICBib2R5IHsgbWFyZ2luOiAwOyBmb250LWZhbWlseTogc3lzdGVtLXVpLCBzYW5zLXNlcmlmOyBjb2xvcjogIzFlMjkzYjsgbGluZS1oZWlnaHQ6IDEuNTsgfQogICAgaW1nIHsgbWF4LXdpZHRoOiAxMDAlOyBkaXNwbGF5OiBibG9jazsgfQoKICAgIC8qIC0tLS0tLS0tLS0gSGVhZGVyOiBGbGV4Ym94IC0tLS0tLS0tLS0gKi8KICAgIC5zaXRlLWhlYWRlciB7IGRpc3BsYXk6IGZsZXg7IGFsaWduLWl0ZW1zOiBjZW50ZXI7IGp1c3RpZnktY29udGVudDogc3BhY2UtYmV0d2VlbjsgZ2FwOiAxMnB4OyBwYWRkaW5nOiAxMHB4IDE2cHg7IGJhY2tncm91bmQ6ICMwZjE3MmE7IGNvbG9yOiAjZmZmOyB9CiAgICAuc2l0ZS1oZWFkZXIgYSB7IGNvbG9yOiAjZmZmOyB0ZXh0LWRlY29yYXRpb246IG5vbmU7IH0KICAgIC5kZXNrdG9wLW5hdiB7IGRpc3BsYXk6IG5vbmU7IGdhcDogMTZweDsgfSAgICAgICAgICAvKiBtb2JpbGUtZmlyc3Q6IOC4i+C5iOC4reC4meC4geC5iOC4reC4mSAqLwogICAgLm1lbnUtYnRuIHsgZm9udDogaW5oZXJpdDsgYmFja2dyb3VuZDogdHJhbnNwYXJlbnQ7IGNvbG9yOiAjZmZmOyBib3JkZXI6IDFweCBzb2xpZCAjNDc1NTY5OyBib3JkZXItcmFkaXVzOiA2cHg7IHBhZGRpbmc6IDRweCAxMHB4OyB9CiAgICAubW9iaWxlLW5hdiB7IGJhY2tncm91bmQ6ICMxZTI5M2I7IHBhZGRpbmc6IDhweCAxNnB4OyB9CiAgICAubW9iaWxlLW5hdiBhIHsgZGlzcGxheTogYmxvY2s7IGNvbG9yOiAjZmZmOyBwYWRkaW5nOiA2cHggMDsgfQoKICAgIC8qIC0tLS0tLS0tLS0gUHJvZHVjdCBncmlkOiBHcmlkIC0tLS0tLS0tLS0gKi8KICAgIG1haW4geyBwYWRkaW5nOiAxNnB4OyBtYXgtd2lkdGg6IDExMDBweDsgbWFyZ2luOiAwIGF1dG87IH0KICAgIC5ncmlkIHsgZGlzcGxheTogZ3JpZDsgZ3JpZC10ZW1wbGF0ZS1jb2x1bW5zOiAxZnI7IGdhcDogMTJweDsgbGlzdC1zdHlsZTogbm9uZTsgcGFkZGluZzogMDsgfQogICAgLmNhcmQgeyBtaW4td2lkdGg6IDA7IGRpc3BsYXk6IGZsZXg7IGZsZXgtZGlyZWN0aW9uOiBjb2x1bW47IGdhcDogNnB4OyBib3JkZXI6IDFweCBzb2xpZCAjY2JkNWUxOyBib3JkZXItcmFkaXVzOiAxMHB4OyBwYWRkaW5nOiAxMnB4OyB9CiAgICAuY2FyZCBoMiB7IGZvbnQtc2l6ZTogMXJlbTsgbWFyZ2luOiAwOyBvdmVyZmxvdzogaGlkZGVuOyB0ZXh0LW92ZXJmbG93OiBlbGxpcHNpczsgd2hpdGUtc3BhY2U6IG5vd3JhcDsgfQogICAgLmNhcmQgLnByaWNlIHsgZm9udC13ZWlnaHQ6IDcwMDsgfQogICAgLmNhcmQgLnRodW1iIHsgYXNwZWN0LXJhdGlvOiA0IC8gMzsgYmFja2dyb3VuZDogbGluZWFyLWdyYWRpZW50KDEzNWRlZywgI2RiZWFmZSwgI2UwZTdmZik7IGJvcmRlci1yYWRpdXM6IDhweDsgfQogICAgLmNhcmQgLmFjdGlvbnMgeyBtYXJnaW4tdG9wOiBhdXRvOyB9CgogICAgLyogLS0tLS0tLS0tLSBCcmVha3BvaW50cyAobW9iaWxlLWZpcnN0OiBtaW4td2lkdGgpIC0tLS0tLS0tLS0gKi8KICAgIEBtZWRpYSAobWluLXdpZHRoOiA2MDBweCkgeyAuZ3JpZCB7IGdyaWQtdGVtcGxhdGUtY29sdW1uczogcmVwZWF0KDIsIDFmcik7IH0gfQogICAgQG1lZGlhIChtaW4td2lkdGg6IDc2OHB4KSB7CiAgICAgIC5kZXNrdG9wLW5hdiB7IGRpc3BsYXk6IGZsZXg7IH0KICAgICAgLm1lbnUtYnRuLCAubW9iaWxlLW5hdiB7IGRpc3BsYXk6IG5vbmU7IH0KICAgICAgLmdyaWQgeyBncmlkLXRlbXBsYXRlLWNvbHVtbnM6IHJlcGVhdChhdXRvLWZpbGwsIG1pbm1heCgyMDBweCwgMWZyKSk7IH0KICAgIH0KCiAgICAvKiAtLS0tLS0tLS0tIEJ1dHRvbiBzdGF0ZXMgLS0tLS0tLS0tLSAqLwogICAgLmJ0biB7IGZvbnQ6IGluaGVyaXQ7IHdpZHRoOiAxMDAlOyBwYWRkaW5nOiA4cHggMTJweDsgYm9yZGVyLXJhZGl1czogNnB4OyBib3JkZXI6IDFweCBzb2xpZCAjMWQ0ZWQ4OyBiYWNrZ3JvdW5kOiAjMjU2M2ViOyBjb2xvcjogI2ZmZjsgY3Vyc29yOiBwb2ludGVyOyB9CiAgICAuYnRuOmhvdmVyIHsgYmFja2dyb3VuZDogIzFkNGVkODsgfQogICAgLmJ0bjpmb2N1cy12aXNpYmxlIHsgb3V0bGluZTogM3B4IHNvbGlkICNmNTllMGI7IG91dGxpbmUtb2Zmc2V0OiAycHg7IH0KICAgIC5idG46YWN0aXZlIHsgdHJhbnNmb3JtOiB0cmFuc2xhdGVZKDFweCk7IH0KICAgIC5idG46ZGlzYWJsZWQgeyBiYWNrZ3JvdW5kOiAjZTJlOGYwOyBib3JkZXItY29sb3I6ICNjYmQ1ZTE7IGNvbG9yOiAjNDc1NTY5OyBjdXJzb3I6IG5vdC1hbGxvd2VkOyB9CiAgICAuYnRuW2FyaWEtYnVzeT0idHJ1ZSJdIHsgY3Vyc29yOiBwcm9ncmVzczsgfQogICAgLmJ0blthcmlhLWJ1c3k9InRydWUiXTo6YmVmb3JlIHsgY29udGVudDogIiI7IGRpc3BsYXk6IGlubGluZS1ibG9jazsgd2lkdGg6IDEycHg7IGhlaWdodDogMTJweDsgbWFyZ2luLXJpZ2h0OiA2cHg7IGJvcmRlcjogMnB4IHNvbGlkICNmZmY7IGJvcmRlci1yaWdodC1jb2xvcjogdHJhbnNwYXJlbnQ7IGJvcmRlci1yYWRpdXM6IDUwJTsgYW5pbWF0aW9uOiBzcGluIC44cyBsaW5lYXIgaW5maW5pdGU7IHZlcnRpY2FsLWFsaWduOiAtMXB4OyB9CiAgICAuYnRuLmlzLXN1Y2Nlc3MgeyBiYWNrZ3JvdW5kOiAjMTU4MDNkOyBib3JkZXItY29sb3I6ICMxNTgwM2Q7IH0KICAgIEBrZXlmcmFtZXMgc3BpbiB7IHRvIHsgdHJhbnNmb3JtOiByb3RhdGUoMzYwZGVnKTsgfSB9CiAgICBAbWVkaWEgKHByZWZlcnMtcmVkdWNlZC1tb3Rpb246IHJlZHVjZSkgeyAuYnRuW2FyaWEtYnVzeT0idHJ1ZSJdOjpiZWZvcmUgeyBhbmltYXRpb246IG5vbmU7IH0gfQoKICAgIC8qIC0tLS0tLS0tLS0gSW5wdXQgc3RhdGVzIC0tLS0tLS0tLS0gKi8KICAgIC5zZWFyY2ggeyBkaXNwbGF5OiBmbGV4OyBnYXA6IDhweDsgbWFyZ2luLWJvdHRvbTogMTJweDsgfQogICAgLnNlYXJjaCBpbnB1dCB7IGZsZXg6IDE7IGZvbnQ6IGluaGVyaXQ7IHBhZGRpbmc6IDhweDsgYm9yZGVyOiAxcHggc29saWQgIzk0YTNiODsgYm9yZGVyLXJhZGl1czogNnB4OyB9CiAgICAuc3ItbGFiZWwgeyBwb3NpdGlvbjogYWJzb2x1dGU7IHdpZHRoOiAxcHg7IGhlaWdodDogMXB4OyBvdmVyZmxvdzogaGlkZGVuOyBjbGlwLXBhdGg6IGluc2V0KDUwJSk7IHdoaXRlLXNwYWNlOiBub3dyYXA7IH0KICAgIC5zZWFyY2ggaW5wdXQ6dXNlci1pbnZhbGlkIHsgYm9yZGVyLWNvbG9yOiAjZGMyNjI2OyBiYWNrZ3JvdW5kOiAjZmVmMmYyOyB9CiAgPC9zdHlsZT4KPC9oZWFkPgo8Ym9keT4KICA8aGVhZGVyIGNsYXNzPSJzaXRlLWhlYWRlciI+CiAgICA8YSBocmVmPSIvIiBjbGFzcz0ibG9nbyI+TWluaSBTaG9wPC9hPgogICAgPG5hdiBjbGFzcz0iZGVza3RvcC1uYXYiIGFyaWEtbGFiZWw9IuC5gOC4oeC4meC4ueC4q+C4peC4seC4gSI+CiAgICAgIDxhIGhyZWY9Ii8iPuC4quC4tOC4meC4hOC5ieC4sjwvYT48YSBocmVmPSIvY2FydCIgZGF0YS10ZXN0aWQ9ImNhcnQtbGluayI+4LiV4Liw4LiB4Lij4LmJ4LiyPC9hPgogICAgPC9uYXY+CiAgICA8YnV0dG9uIGNsYXNzPSJtZW51LWJ0biIgdHlwZT0iYnV0dG9uIiBhcmlhLWV4cGFuZGVkPSJmYWxzZSIgYXJpYS1jb250cm9scz0ibW9iaWxlLW5hdiIgZGF0YS10ZXN0aWQ9Im1lbnUtdG9nZ2xlIj7guYDguKHguJnguLk8L2J1dHRvbj4KICA8L2hlYWRlcj4KICA8bmF2IGNsYXNzPSJtb2JpbGUtbmF2IiBpZD0ibW9iaWxlLW5hdiIgYXJpYS1sYWJlbD0i4LmA4Lih4LiZ4Li54Lih4Li34Lit4LiW4Li34LitIiBoaWRkZW4+CiAgICA8YSBocmVmPSIvIj7guKrguLTguJnguITguYnguLI8L2E+PGEgaHJlZj0iL2NhcnQiIGRhdGEtdGVzdGlkPSJjYXJ0LWxpbmsiPuC4leC4sOC4geC4o+C5ieC4sjwvYT4KICA8L25hdj4KCiAgPG1haW4+CiAgICA8aDE+4Liq4Li04LiZ4LiE4LmJ4Liy4LmB4LiZ4Liw4LiZ4LizPC9oMT4KICAgIDxmb3JtIGNsYXNzPSJzZWFyY2giIHJvbGU9InNlYXJjaCI+CiAgICAgIDxsYWJlbCBmb3I9InEiIGNsYXNzPSJzci1sYWJlbCI+4LiE4LmJ4LiZ4Lir4LiyPC9sYWJlbD4KICAgICAgPGlucHV0IGlkPSJxIiB0eXBlPSJzZWFyY2giIG1pbmxlbmd0aD0iMiIgcGxhY2Vob2xkZXI9IuC4reC4ouC5iOC4suC4h+C4meC5ieC4reC4oiAyIOC4leC4seC4p+C4reC4seC4geC4qeC4oyIgZGF0YS10ZXN0aWQ9InNlYXJjaCI+CiAgICA8L2Zvcm0+CgogICAgPHVsIGNsYXNzPSJncmlkIiBkYXRhLXRlc3RpZD0icHJvZHVjdC1saXN0Ij4KICAgICAgPGxpIGNsYXNzPSJjYXJkIiBkYXRhLXRlc3RpZD0icHJvZHVjdC1jYXJkIiBkYXRhLXByb2R1Y3QtaWQ9IjEwMSI+CiAgICAgICAgPGRpdiBjbGFzcz0idGh1bWIiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0i4Lij4Li54Lib4Lij4Lit4LiH4LmA4LiX4LmJ4LiyIEFlcm8gUnVuIj48L2Rpdj4KICAgICAgICA8aDI+QWVybyBSdW48L2gyPjxwIGNsYXNzPSJwcmljZSI+4Li/Miw0OTA8L3A+CiAgICAgICAgPGRpdiBjbGFzcz0iYWN0aW9ucyI+PGJ1dHRvbiBjbGFzcz0iYnRuIiB0eXBlPSJidXR0b24iIGRhdGEtdGVzdGlkPSJhZGQtdG8tY2FydCI+4LmA4Lie4Li04LmI4Lih4Lil4LiH4LiV4Liw4LiB4Lij4LmJ4LiyPC9idXR0b24+PC9kaXY+CiAgICAgIDwvbGk+CiAgICAgIDxsaSBjbGFzcz0iY2FyZCIgZGF0YS10ZXN0aWQ9InByb2R1Y3QtY2FyZCIgZGF0YS1wcm9kdWN0LWlkPSIxMDIiPgogICAgICAgIDxkaXYgY2xhc3M9InRodW1iIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IuC4o+C4ueC4m+C4o+C4reC4h+C5gOC4l+C5ieC4siBBZXJvIFRyYWlsIj48L2Rpdj4KICAgICAgICA8aDI+QWVybyBUcmFpbCDguKPguLjguYjguJnguJ7guLTguYDguKjguKnguKrguLPguKvguKPguLHguJrguKfguLTguYjguIfguYDguJfguKPguKXguKPguLDguKLguLDguYTguIHguKXguJrguJnguKDguLnguYDguILguLLguKrguLnguIfguIrguLHguJk8L2gyPjxwIGNsYXNzPSJwcmljZSI+4Li/MSw5OTA8L3A+CiAgICAgICAgPGRpdiBjbGFzcz0iYWN0aW9ucyI+PGJ1dHRvbiBjbGFzcz0iYnRuIiB0eXBlPSJidXR0b24iIGRhdGEtdGVzdGlkPSJhZGQtdG8tY2FydCIgZGlzYWJsZWQ+4Liq4Li04LiZ4LiE4LmJ4Liy4Lir4Lih4LiUPC9idXR0b24+PC9kaXY+CiAgICAgIDwvbGk+CiAgICAgIDxsaSBjbGFzcz0iY2FyZCIgZGF0YS10ZXN0aWQ9InByb2R1Y3QtY2FyZCIgZGF0YS1wcm9kdWN0LWlkPSIxMDMiPgogICAgICAgIDxkaXYgY2xhc3M9InRodW1iIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IuC4o+C4ueC4m+C4o+C4reC4h+C5gOC4l+C5ieC4siBDaXR5IFdhbGsiPjwvZGl2PgogICAgICAgIDxoMj5DaXR5IFdhbGs8L2gyPjxwIGNsYXNzPSJwcmljZSI+4Li/MSwyOTA8L3A+CiAgICAgICAgPGRpdiBjbGFzcz0iYWN0aW9ucyI+PGJ1dHRvbiBjbGFzcz0iYnRuIiB0eXBlPSJidXR0b24iIGRhdGEtdGVzdGlkPSJhZGQtdG8tY2FydCI+4LmA4Lie4Li04LmI4Lih4Lil4LiH4LiV4Liw4LiB4Lij4LmJ4LiyPC9idXR0b24+PC9kaXY+CiAgICAgIDwvbGk+CiAgICAgIDxsaSBjbGFzcz0iY2FyZCIgZGF0YS10ZXN0aWQ9InByb2R1Y3QtY2FyZCIgZGF0YS1wcm9kdWN0LWlkPSIxMDQiPgogICAgICAgIDxkaXYgY2xhc3M9InRodW1iIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IuC4o+C4ueC4m+C4o+C4reC4h+C5gOC4l+C5ieC4siBLaWRzIFNwcmludCI+PC9kaXY+CiAgICAgICAgPGgyPktpZHMgU3ByaW50PC9oMj48cCBjbGFzcz0icHJpY2UiPuC4vzg5MDwvcD4KICAgICAgICA8ZGl2IGNsYXNzPSJhY3Rpb25zIj48YnV0dG9uIGNsYXNzPSJidG4iIHR5cGU9ImJ1dHRvbiIgZGF0YS10ZXN0aWQ9ImFkZC10by1jYXJ0Ij7guYDguJ7guLTguYjguKHguKXguIfguJXguLDguIHguKPguYnguLI8L2J1dHRvbj48L2Rpdj4KICAgICAgPC9saT4KICAgIDwvdWw+CiAgPC9tYWluPgoKPHNjcmlwdD4KICAvLyDguYDguKHguJnguLnguKHguLfguK3guJbguLfguK06IGFyaWEtZXhwYW5kZWQg4LiB4Lix4LiaIGhpZGRlbiDguJXguYnguK3guIfguYDguJvguKXguLXguYjguKLguJnguITguLnguYjguIHguLHguJkKICBjb25zdCB0b2dnbGUgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKCdbZGF0YS10ZXN0aWQ9Im1lbnUtdG9nZ2xlIl0nKTsKICBjb25zdCBtb2JpbGVOYXYgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnbW9iaWxlLW5hdicpOwogIHRvZ2dsZS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsICgpID0+IHsKICAgIGNvbnN0IG9wZW4gPSB0b2dnbGUuZ2V0QXR0cmlidXRlKCdhcmlhLWV4cGFuZGVkJykgPT09ICd0cnVlJzsKICAgIHRvZ2dsZS5zZXRBdHRyaWJ1dGUoJ2FyaWEtZXhwYW5kZWQnLCBTdHJpbmcoIW9wZW4pKTsKICAgIG1vYmlsZU5hdi5oaWRkZW4gPSBvcGVuOwogIH0pOwoKICAvLyDguJvguLjguYjguKHguYDguJ7guLTguYjguKHguKXguIfguJXguLDguIHguKPguYnguLI6IGlkbGUgLT4gbG9hZGluZyAtPiBzdWNjZXNzIC0+IGlkbGUKICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKCcuZ3JpZCcpLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKGV2ZW50KSA9PiB7CiAgICBjb25zdCBidG4gPSBldmVudC50YXJnZXQuY2xvc2VzdCgnW2RhdGEtdGVzdGlkPSJhZGQtdG8tY2FydCJdJyk7CiAgICBpZiAoIWJ0biB8fCBidG4uZGlzYWJsZWQgfHwgYnRuLmdldEF0dHJpYnV0ZSgnYXJpYS1idXN5JykgPT09ICd0cnVlJykgcmV0dXJuOwogICAgYnRuLnNldEF0dHJpYnV0ZSgnYXJpYS1idXN5JywgJ3RydWUnKTsKICAgIGJ0bi50ZXh0Q29udGVudCA9ICfguIHguLPguKXguLHguIfguYDguJ7guLTguYjguKEuLi4nOwogICAgc2V0VGltZW91dCgoKSA9PiB7CiAgICAgIGJ0bi5yZW1vdmVBdHRyaWJ1dGUoJ2FyaWEtYnVzeScpOwogICAgICBidG4uY2xhc3NMaXN0LmFkZCgnaXMtc3VjY2VzcycpOwogICAgICBidG4udGV4dENvbnRlbnQgPSAn4LmA4Lie4Li04LmI4Lih4LmB4Lil4LmJ4LinIOKckyc7CiAgICAgIHNldFRpbWVvdXQoKCkgPT4geyBidG4uY2xhc3NMaXN0LnJlbW92ZSgnaXMtc3VjY2VzcycpOyBidG4udGV4dENvbnRlbnQgPSAn4LmA4Lie4Li04LmI4Lih4Lil4LiH4LiV4Liw4LiB4Lij4LmJ4LiyJzsgfSwgMTUwMCk7CiAgICB9LCAxMjAwKTsKICB9KTsKPC9zY3JpcHQ+CjwvYm9keT4KPC9odG1sPgo=" data-chips="[]"><div class="lab-title">Lab · <b>lesson-06-responsive-shop.html</b> · รันโค้ดได้จริง แก้แล้วกด "แสดงผลโค้ดนี้"</div><textarea class="lab-area" spellcheck="false" aria-label="โค้ดสำหรับทดลอง"></textarea><div class="row"><button type="button" class="lab-run">แสดงผลโค้ดนี้</button><button type="button" class="lab-reset ghost">คืนค่าตัวอย่างเดิม</button><span class="vp">ความกว้าง: <button type="button" data-vp="360">360</button><button type="button" data-vp="768">768</button><button type="button" data-vp="full" class="on">เต็ม</button></span></div><div class="frame-wrap"><iframe class="lab-frame" title="ผลลัพธ์ของโค้ด" sandbox="allow-scripts allow-forms allow-modals"></iframe></div></div>
+  <div class="note ex"><b>ลองทำ</b>
+    <ol style="margin:4px 0 0">
+      <li>ที่ 360px: เปิดเมนูมือถือ แล้วนับว่ามีลิงก์ "ตะกร้า" กี่ตัวในหน้า (ทั้งที่เห็นและไม่เห็น)</li>
+      <li>กด Tab ไปที่ปุ่ม "เพิ่มลงตะกร้า" สังเกตกรอบ focus แล้วกด Enter ดูลำดับ loading → success</li>
+      <li>พิมพ์ 1 ตัวอักษรในช่องค้นหาแล้วกด Tab ออก สังเกต <code>:user-invalid</code></li>
+      <li>ชื่อสินค้ายาวของ Aero Trail ถูกจัดการอย่างไร และข้อความเต็มยังอยู่ใน DOM ไหม</li>
+    </ol>
+  </div>
+  <div class="code"><div class="code-head"><span>Playwright: viewport และ state · js</span><button type="button" class="copy">คัดลอก</button></div><pre><code>// ทดสอบหลายขนาดจอ: ใน playwright.config.js
+// projects: [
+//   { name: 'mobile',  use: { viewport: { width: 360, height: 740 } } },
+//   { name: 'desktop', use: { viewport: { width: 1280, height: 800 } } },
+// ]
+
+// เมนูซ้ำ 2 ชุด: เจาะจงเฉพาะตัวที่มองเห็น
+await page.setViewportSize({ width: 360, height: 740 });
+await page.getByTestId('menu-toggle').click();
+await expect(page.getByTestId('menu-toggle')).toHaveAttribute('aria-expanded', 'true');
+await page.getByTestId('cart-link').filter({ visible: true }).click();   // มี 2 ตัวในหน้า แต่เห็นแค่ 1
+
+// state ของปุ่ม: loading -&gt; success -&gt; idle
+const add = page.locator('[data-product-id="101"]').getByTestId('add-to-cart');
+await add.click();
+await expect(add).toHaveAttribute('aria-busy', 'true');    // ตรวจ state จาก attribute ไม่ใช่จากสี
+await expect(add).toHaveText('เพิ่มแล้ว ✓');               // web-first assertion รอให้ถึงเอง
+await expect(add).not.toHaveAttribute('aria-busy');
+
+// สินค้าหมด
+await expect(page.locator('[data-product-id="102"]').getByTestId('add-to-cart')).toBeDisabled();</code></pre></div>
+</section>
+
+<section class="sec" data-title="เช็กความเข้าใจ (Quiz)" data-short="Quiz">
+  <h2>เช็กความเข้าใจ (Quiz)</h2>
+  <div id="quiz-score">คะแนน 0/6</div>
+
+  <div class="quiz"><p class="q">1) ปุ่ม 3 ปุ่มใน flex ใช้ <code>order</code> สลับให้ "ย้อนกลับ" มาก่อน "ชำระเงิน" กด Tab แล้วจะเป็นอย่างไร?</p>
+    <button type="button" class="opt" data-ok="0" data-why="order ไม่เปลี่ยนลำดับใน DOM">Tab ตามลำดับที่เห็น</button>
+    <button type="button" class="opt" data-ok="1" data-why="Tab และ screen reader ใช้ลำดับใน DOM จึงไม่ตรงกับที่เห็น (บั๊ก accessibility)">Tab ตามลำดับใน DOM ซึ่งไม่ตรงกับที่เห็น</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">2) <code>repeat(auto-fill, minmax(200px, 1fr))</code> หมายความว่า?</p>
+    <button type="button" class="opt" data-ok="1" data-why="ใส่คอลัมน์ให้มากที่สุดที่แต่ละคอลัมน์ยังกว้าง ≥ 200px แล้วยืดให้เต็มพื้นที่">ใส่คอลัมน์ได้มากที่สุดที่แต่ละช่องกว้างอย่างน้อย 200px</button>
+    <button type="button" class="opt" data-ok="0" data-why="ไม่ได้ล็อกที่ 200px">ทุกคอลัมน์กว้าง 200px พอดี</button>
+    <button type="button" class="opt" data-ok="0" data-why="จำนวนคอลัมน์เปลี่ยนตามความกว้าง">มี 200 คอลัมน์</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">3) mobile-first ใช้ media query แบบใด?</p>
+    <button type="button" class="opt" data-ok="1" data-why="เขียนสไตล์มือถือเป็นค่าเริ่มต้น แล้วเพิ่มด้วย min-width เมื่อจอกว้างขึ้น">min-width</button>
+    <button type="button" class="opt" data-ok="0" data-why="max-width คือแนว desktop-first">max-width</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">4) เมนูที่เปิดด้วย <code>.menu:hover .dropdown</code> อย่างเดียว มีปัญหากับใคร?</p>
+    <button type="button" class="opt" data-ok="0" data-why="มีปัญหากับผู้ใช้บางกลุ่มจริง">ไม่มีปัญหา</button>
+    <button type="button" class="opt" data-ok="1" data-why="จอสัมผัสไม่มี hover และคีย์บอร์ดเปิดเมนูไม่ได้ ควรใช้ปุ่มที่ toggle aria-expanded (และ :focus-within ช่วยได้)">ผู้ใช้จอสัมผัสและผู้ใช้คีย์บอร์ด</button>
+    <button type="button" class="opt" data-ok="0" data-why="ไม่ได้เกี่ยวกับความเร็วเน็ต">ผู้ใช้เน็ตช้า</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">5) ปุ่มกำลังโหลด ควรตรวจในเทสต์อย่างไรดีที่สุด?</p>
+    <button type="button" class="opt" data-ok="0" data-why="สีเปลี่ยนตามดีไซน์ เปราะ">ตรวจสีพื้นหลังด้วย toHaveCSS</button>
+    <button type="button" class="opt" data-ok="1" data-why="state อยู่ใน attribute ที่มีความหมาย ตรวจตรงและไม่เปราะ และควรลองกดซ้ำว่าไม่ทำงาน">ตรวจ <code>aria-busy="true"</code> และกดซ้ำต้องไม่เกิดผลซ้ำ</button>
+    <button type="button" class="opt" data-ok="0" data-why="การรอเวลาตายตัวทำให้ flaky">waitForTimeout(1000) แล้วดูข้อความ</button>
+    <div class="why"></div></div>
+
+  <div class="quiz"><p class="q">6) ข้อความสี <code>#aaaaaa</code> บนพื้นขาว ขนาดปกติ ผ่าน WCAG AA ไหม?</p>
+    <button type="button" class="opt" data-ok="0" data-why="#aaa บนขาวได้ประมาณ 2.3:1 ต่ำกว่า 4.5:1">ผ่าน</button>
+    <button type="button" class="opt" data-ok="1" data-why="ประมาณ 2.3:1 ต่ำกว่าเกณฑ์ 4.5:1 สำหรับข้อความปกติ">ไม่ผ่าน (ประมาณ 2.3:1 ต้องการ 4.5:1)</button>
+    <div class="why"></div></div>
+</section>
+
+<section class="sec" data-title="แบบฝึกหัด (ส่งให้รีวิว)" data-short="แบบฝึกหัด">
+  <h2>แบบฝึกหัด</h2>
+  <div class="note warn"><b>กติกา</b>ยังไม่เฉลยจนกว่าจะส่งงาน เก็บงานที่ <code>Frontend-QA-Course/exercises/lesson-06/</code></div>
+
+  <details open><summary>แบบฝึกหัด 1: จัด layout หน้า QA Dashboard — <code>ex1-starter.html</code> + <code>ex1-style.css</code></summary><div class="inner">
+    <p>HTML ให้ไว้แล้ว เขียน CSS ทั้งหมดใน <code>ex1-style.css</code> ตามสเปก (mobile-first):</p>
+    <table>
+      <tr><th>ความกว้าง</th><th>layout</th></tr>
+      <tr><td>&lt; 600px</td><td>topbar ซ้อนเป็นแนวตั้งหรือขึ้นบรรทัดใหม่ได้, ตัวกรองอยู่บนเนื้อหา, stats 2×2, รายการ run 1 คอลัมน์</td></tr>
+      <tr><td>600–1023px</td><td>topbar แถวเดียว (brand ซ้าย, nav กลาง, ปุ่มขวา), stats 4 คอลัมน์, run 2 คอลัมน์</td></tr>
+      <tr><td>≥ 1024px</td><td>sidebar ตัวกรองกว้าง 240px อยู่ซ้าย เนื้อหาอยู่ขวา (Grid), run 3 คอลัมน์</td></tr>
+    </table>
+    <ul>
+      <li>ปุ่มต้องมี hover, focus-visible, disabled ที่มองแยกออกชัด; ชื่อ run ยาวต้องไม่ทำให้ล้น</li>
+      <li>ไม่มี horizontal scroll ที่ 360px และ contrast ผ่าน AA</li>
+      <li>แนบ screenshot 3 ขนาด (360, 768, 1280)</li>
+    </ul>
+  </div></details>
+
+  <details><summary>แบบฝึกหัด 2: ล่าบั๊ก layout — <code>ex2-layout-bugs.html</code></summary><div class="inner">
+    <p>ทดสอบที่ 360px, 768px, 1280px ด้วยเมาส์ คีย์บอร์ด และโหมดสัมผัสใน Device Toolbar หาบั๊กด้าน layout / responsive / state / contrast ให้ได้ <b>อย่างน้อย 7 จุด</b> เขียน bug report ลง <code>ex2-findings.md</code> (<code>ข้อที่ · ขนาดจอ · ขั้นตอน · ผลที่เกิด · ผลที่ควรเป็น · สาเหตุใน CSS</code>) และทำ <code>ex2-fixed.html</code></p>
+  </div></details>
+
+  <details><summary>แบบฝึกหัด 3: State Matrix ของปุ่ม "เพิ่มลงตะกร้า" — <code>ex3-state-matrix.md</code></summary><div class="inner">
+    <p>จากปุ่มในไฟล์ตัวอย่างของบทนี้ เขียนตาราง state ทุกสถานะที่เป็นไปได้ (อย่างน้อย 8 แถว) คอลัมน์: <code>state · วิธีทำให้เกิด · สิ่งที่ผู้ใช้ควรเห็น · attribute ที่ควรเป็น · Playwright assertion</code> แล้วเลือก 4 แถวเขียนเป็นเทสต์จริงที่รันผ่าน</p>
+  </div></details>
+
+  <details><summary>โบนัส: Contrast audit</summary><div class="inner">
+    <p>ใช้ DevTools ตรวจ contrast ของข้อความ 5 จุดใน <code>QA-Test-Tracker</code> ทั้งธีมสว่างและธีมมืด บันทึกค่าและบอกว่าจุดไหนไม่ผ่าน AA</p>
+  </div></details>
+</section>
+
+<section class="sec" data-title="เช็กลิสต์จบบทที่ 6" data-short="เช็กลิสต์">
+  <h2>เช็กลิสต์จบบทที่ 6</h2>
+  <div class="card" style="padding:12px 20px">
+    <div style="display:flex;justify-content:space-between"><span>ความคืบหน้า</span><span id="chk-count" style="font-family:var(--font-mono);color:var(--teal)">0/0</span></div>
+    <div class="bar"><i id="chk-bar"></i></div>
+  </div>
+  <label class="chk"><input type="checkbox" data-key="l6-1"><span>จัด layout ด้วย Flexbox และ Grid ได้ และรู้ว่าเมื่อไหร่ใช้อะไร</span></label>
+  <label class="chk"><input type="checkbox" data-key="l6-2"><span>ทำหน้า responsive แบบ mobile-first และทดสอบด้วย Device Toolbar ได้</span></label>
+  <label class="chk"><input type="checkbox" data-key="l6-3"><span>ออกแบบ state ให้อยู่ใน attribute และเขียน assertion ตรวจ state ได้</span></label>
+  <label class="chk"><input type="checkbox" data-key="l6-4"><span>ตรวจ contrast ได้</span></label>
+  <label class="chk"><input type="checkbox" data-key="l6-5"><span>ส่งแบบฝึกหัด 1–3 ให้รีวิว</span></label>
+</section>
+
+<footer class="foot">
+<a class="prev" href="Lesson-05_CSS-BoxModel-Position-Visibility.html"><small>← ก่อนหน้า</small>Lesson 5 · Box Model, Position &amp; Visibility</a>
+<a class="next" href="Lesson-07_JS-DOM-Manipulation.html"><small>บทถัดไป</small>Lesson 7 · DOM Manipulation →</a>
+</footer>
+</div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  const PAGE = document.body.dataset.page || 'page';
+  const KEY = 'fqa:' + PAGE;
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* ใช้ได้โดยไม่ต้องจำค่า */ } }
+  const state = Object.assign({ seen: {}, chk: {} }, load());
+
+  // ---------- TOC + stepper ----------
+  const secs = Array.from(document.querySelectorAll('section.sec[data-title]'));
+  const toc = document.getElementById('toc');
+  const stepper = document.getElementById('stepper');
+  secs.forEach(function (s, i) {
+    s.id = s.id || 's' + (i + 1);
+    const h = s.querySelector('h2');
+    if (h && !h.querySelector('.n')) {
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = String(i + 1).padStart(2, '0');
+      h.prepend(n);
+    }
+    const a = document.createElement('a'); a.href = '#' + s.id; a.dataset.for = s.id;
+    a.innerHTML = '<span class="num">' + (i + 1) + '</span><span>' + s.dataset.title + '</span>';
+    toc.appendChild(a);
+    const c = document.createElement('a'); c.href = '#' + s.id; c.dataset.for = s.id;
+    c.textContent = (i + 1) + '. ' + (s.dataset.short || s.dataset.title);
+    stepper.appendChild(c);
+  });
+  document.querySelectorAll('[data-for]').forEach(function (a) {
+    a.addEventListener('click', function () { document.getElementById('sidebar').classList.remove('open'); });
+  });
+
+  function paintNav(activeId) {
+    document.querySelectorAll('[data-for]').forEach(function (a) {
+      const id = a.dataset.for;
+      a.classList.toggle('active', id === activeId);
+      const done = !!state.seen[id] && id !== activeId;
+      a.classList.toggle('done', done);
+      const num = a.querySelector('.num');
+      if (num) num.textContent = done ? '✓' : String(secs.findIndex(function (s) { return s.id === id; }) + 1);
+    });
+    const total = secs.length, n = Object.keys(state.seen).length;
+    document.getElementById('side-read').textContent = 'อ่านแล้ว ' + Math.min(n, total) + '/' + total + ' ส่วน';
+    document.getElementById('side-read-bar').style.width = Math.round(Math.min(n, total) / total * 100) + '%';
+  }
+
+  function onScroll() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    document.getElementById('topbar-fill').style.width = (max > 0 ? window.scrollY / max * 100 : 0) + '%';
+    let active = secs[0] && secs[0].id;
+    const line = window.innerHeight * 0.35;
+    secs.forEach(function (s) {
+      const r = s.getBoundingClientRect();
+      if (r.top <= line) active = s.id;
+      if (r.bottom < window.innerHeight * 0.6 || (r.top <= line && r.bottom > 0 && r.top < 0)) {
+        if (r.bottom < window.innerHeight * 0.6) state.seen[s.id] = 1;
+      }
+    });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4 && secs.length) {
+      state.seen[secs[secs.length - 1].id] = 1;
+    }
+    save(state); paintNav(active);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+
+  document.getElementById('menu-btn').addEventListener('click', function () {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  // ---------- copy buttons ----------
+  document.querySelectorAll('.code').forEach(function (box) {
+    const btn = box.querySelector('.copy'); if (!btn) return;
+    btn.addEventListener('click', function () {
+      const txt = box.querySelector('pre').innerText;
+      function ok() { btn.textContent = 'คัดลอกแล้ว ✓'; btn.classList.add('ok'); setTimeout(function () { btn.textContent = 'คัดลอก'; btn.classList.remove('ok'); }, 1400); }
+      if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(txt).then(ok, fallback); } else { fallback(); }
+      function fallback() {
+        const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); ok(); } catch (e) { btn.textContent = 'คัดลอกไม่ได้'; }
+        t.remove();
+      }
+    });
+  });
+
+  // ---------- quiz ----------
+  let right = 0, answered = 0;
+  const quizzes = document.querySelectorAll('.quiz');
+  quizzes.forEach(function (q) {
+    q.querySelectorAll('.opt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const ok = b.dataset.ok === '1';
+        q.querySelectorAll('.opt').forEach(function (o) {
+          o.disabled = true;
+          if (o.dataset.ok === '1') o.classList.add('ok');
+        });
+        if (!ok) b.classList.add('bad');
+        const why = q.querySelector('.why');
+        why.textContent = (ok ? '✅ ถูกต้อง — ' : '❌ ยังไม่ใช่ — ') + (b.dataset.why || '');
+        const correct = q.querySelector('.opt[data-ok="1"]');
+        if (!ok && correct && correct.dataset.why) why.textContent += '  ➜ คำตอบที่ถูก: ' + correct.dataset.why;
+        why.classList.add('show');
+        answered++; if (ok) right++;
+        const sc = document.getElementById('quiz-score');
+        if (sc) sc.textContent = 'คะแนน ' + right + '/' + quizzes.length + (answered === quizzes.length ? (right === quizzes.length ? ' 🎉 เต็ม!' : ' — ลองอ่านข้อที่พลาดอีกรอบนะคะ') : '');
+      });
+    });
+  });
+
+  // ---------- checklist ----------
+  const boxes = document.querySelectorAll('.chk input[data-key]');
+  function paintChk() {
+    const n = Array.from(boxes).filter(function (b) { return b.checked; }).length;
+    const out = document.getElementById('chk-count');
+    if (out) out.textContent = n + '/' + boxes.length;
+    const bar = document.getElementById('chk-bar'); if (bar) bar.style.width = (boxes.length ? n / boxes.length * 100 : 0) + '%';
+  }
+  boxes.forEach(function (b) {
+    b.checked = !!state.chk[b.dataset.key];
+    b.addEventListener('change', function () { state.chk[b.dataset.key] = b.checked ? 1 : 0; save(state); paintChk(); });
+  });
+  paintChk();
+
+  onScroll();
+})();
+
+/* Lab: playground แก้โค้ด HTML/CSS/JS แล้วดูผลใน iframe
+ * data-mode="locator" : ไม่รันสคริปต์ของหน้า แต่ทดสอบ CSS/XPath ได้ (iframe allow-same-origin)
+ * data-mode="run"     : รันสคริปต์ได้ (iframe allow-scripts, แยก origin) + ปุ่มเปลี่ยนความกว้างจอ */
+(function () {
+  'use strict';
+  function decode(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  document.querySelectorAll('.lab[data-src]').forEach(function (lab) {
+    const original = decode(lab.dataset.src);
+    const area = lab.querySelector('.lab-area');
+    const frame = lab.querySelector('.lab-frame');
+    const res = lab.querySelector('.lab-res');
+    const query = lab.querySelector('.lab-query');
+    const mode = lab.querySelector('.lab-mode');
+    const isLocator = lab.dataset.mode === 'locator';
+
+    function render() {
+      frame.dataset.ready = '0';
+      frame.srcdoc = area.value;
+    }
+    frame.addEventListener('load', function () { frame.dataset.ready = '1'; });
+
+    lab.querySelector('.lab-run').addEventListener('click', render);
+    lab.querySelector('.lab-reset').addEventListener('click', function () { area.value = original; render(); });
+
+    lab.querySelectorAll('[data-vp]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        lab.querySelectorAll('[data-vp]').forEach(function (x) { x.classList.toggle('on', x === b); });
+        frame.style.width = b.dataset.vp === 'full' ? '100%' : b.dataset.vp + 'px';
+      });
+    });
+
+    function show(text, pre) {
+      res.textContent = '';
+      const d = document.createElement('div');
+      d.textContent = text;
+      if (pre) { const p = document.createElement('pre'); p.textContent = pre; d.appendChild(p); }
+      res.appendChild(d);
+    }
+
+    function clearHighlights(doc) {
+      doc.querySelectorAll('[data-lab-hl]').forEach(function (el) {
+        el.style.outline = el.getAttribute('data-lab-old') || '';
+        el.style.outlineOffset = '';
+        el.removeAttribute('data-lab-hl');
+        el.removeAttribute('data-lab-old');
+      });
+    }
+
+    function test() {
+      const doc = frame.contentDocument;
+      if (!doc || frame.dataset.ready !== '1') { show('ตัวอย่างยังโหลดไม่เสร็จ รอสักครู่แล้วกดทดสอบอีกครั้ง'); return; }
+      clearHighlights(doc);
+      const q = query.value.trim();
+      if (!q) { show('ยังไม่ได้พิมพ์ selector'); return; }
+      let nodes = [];
+      try {
+        if (mode.value === 'css') {
+          nodes = Array.from(doc.querySelectorAll(q));
+        } else {
+          const snap = doc.evaluate(q, doc, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
+          for (let i = 0; i < snap.snapshotLength; i++) nodes.push(snap.snapshotItem(i));
+        }
+      } catch (err) { show('❌ selector ไม่ถูกต้อง: ' + err.message); return; }
+
+      const els = nodes.filter(function (n) { return n.nodeType === 1; });
+      const preview = els.slice(0, 3).map(function (el) {
+        const s = el.outerHTML.replace(/\s+/g, ' ');
+        return s.length > 170 ? s.slice(0, 170) + '…' : s;
+      }).join('\n');
+      els.forEach(function (el) {
+        el.setAttribute('data-lab-hl', '1');
+        el.setAttribute('data-lab-old', el.style.outline || '');
+        el.style.outline = '3px solid #e11d48';
+        el.style.outlineOffset = '2px';
+      });
+      let verdict;
+      if (nodes.length === 0) verdict = '❌ ไม่พบ element (0 ตัว): locator นี้จะหาไม่เจอ';
+      else if (nodes.length === 1) {
+        const el = els[0];
+        const hidden = el && (el.hidden || el.getClientRects().length === 0);
+        verdict = '✅ พบ 1 element (unique)' + (hidden ? ' แต่ element นี้ไม่แสดงผล (มีใน DOM แต่ผู้ใช้มองไม่เห็น)' : '');
+      } else verdict = '⚠️ พบ ' + nodes.length + ' elements: ถ้าเป็น Playwright locator จะฟ้อง strict mode violation';
+      show(verdict, preview);
+    }
+
+    if (isLocator) {
+      lab.querySelector('.lab-test').addEventListener('click', test);
+      query.addEventListener('keydown', function (e) { if (e.key === 'Enter') test(); });
+      const chips = lab.querySelector('.chips');
+      let examples = [];
+      try { examples = JSON.parse(lab.dataset.chips || '[]'); } catch (e) { examples = []; }
+      examples.forEach(function (ex) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = (ex[0] === 'xpath' ? 'xp ' : 'css ') + ex[1];
+        b.addEventListener('click', function () { mode.value = ex[0]; query.value = ex[1]; test(); });
+        chips.appendChild(b);
+      });
+    }
+
+    area.value = original;
+    render();
+  });
+})();
+
+</script>
+</body>
+</html>

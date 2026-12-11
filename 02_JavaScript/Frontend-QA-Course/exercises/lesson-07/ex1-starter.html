@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Case Board | ex1</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 16px; color: #1e293b; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; list-style: none; padding: 0; }
+    .case { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px; }
+    .case[data-priority="high"] { border-left: 5px solid #dc2626; }
+    .case[data-priority="medium"] { border-left: 5px solid #f59e0b; }
+    .case[data-priority="low"] { border-left: 5px solid #16a34a; }
+    .empty { color: #64748b; }
+  </style>
+</head>
+<body>
+  <h1>Test Case Board</h1>
+
+  <div class="toolbar">
+    <label for="search">ค้นหา</label>
+    <input id="search" type="search" data-testid="search">
+    <label for="priority">ความสำคัญ</label>
+    <select id="priority" data-testid="priority-filter">
+      <option value="all">ทั้งหมด</option>
+      <option value="high">high</option>
+      <option value="medium">medium</option>
+      <option value="low">low</option>
+    </select>
+  </div>
+
+  <p data-testid="counter"></p>
+  <ul class="board" data-testid="board"></ul>
+  <p class="empty" data-testid="empty-state" hidden>ไม่พบ test case ที่ตรงเงื่อนไข</p>
+
+  <template id="case-template">
+    <li class="case" data-testid="case-card">
+      <h2 class="title"></h2>
+      <p class="meta"></p>
+      <ul class="tags"></ul>
+    </li>
+  </template>
+
+<script>
+  // ข้อมูลตั้งต้น: ห้ามแก้ (ใช้ทดสอบว่าโค้ดปลอดภัยจากข้อมูลแปลก ๆ ด้วย)
+  const testCases = [
+    { id: 'TC-101', title: 'Login สำเร็จด้วย standard_user', module: 'auth', priority: 'high', tags: ['smoke', 'login'] },
+    { id: 'TC-102', title: 'Login ไม่สำเร็จด้วย locked_out_user', module: 'auth', priority: 'high', tags: ['negative'] },
+    { id: 'TC-103', title: 'เพิ่มสินค้าลงตะกร้า 1 ชิ้น', module: 'cart', priority: 'medium', tags: ['smoke'] },
+    { id: 'TC-104', title: 'เรียงสินค้าตามราคา', module: 'inventory', priority: 'low', tags: [] },
+    { id: 'TC-105', title: '<b>Checkout</b> ด้วยรหัสไปรษณีย์ว่าง <img src=x onerror=alert(1)>', module: 'checkout', priority: 'medium', tags: ['negative', 'validation'] },
+    { id: 'TC-106', title: 'Logout จากเมนู', module: 'auth', priority: 'low', tags: ['smoke'] },
+  ];
+
+  // TODO: เขียนโค้ดของพี่นิวต่อจากตรงนี้
+</script>
+</body>
+</html>

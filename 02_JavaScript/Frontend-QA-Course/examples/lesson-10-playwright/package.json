@@ -1,0 +1,14 @@
+{
+  "name": "frontend-qa-lesson-10-tests",
+  "private": true,
+  "description": "ตัวอย่างโปรเจกต์ Playwright ของบทที่ 10 (ทดสอบ QA-Test-Tracker และ Flaky Demo)",
+  "scripts": {
+    "test": "playwright test",
+    "test:tracker": "playwright test tests/tracker.spec.js",
+    "test:flaky": "playwright test tests/flaky.spec.js --project=desktop --repeat-each=20",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0"
+  }
+}
