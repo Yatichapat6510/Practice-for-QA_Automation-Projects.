@@ -2,24 +2,68 @@ name: k6 smoke
 
 on:
   pull_request:
+    paths:
+      - '15_k6/**'
+      - '.github/workflows/k6-smoke.yml'
   push:
     branches: [main]
+    paths:
+      - '15_k6/**'
+      - '.github/workflows/k6-smoke.yml'
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: k6-smoke-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: 15_k6
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - name: Start mock API
-        run: node tests/mock-server.js &
-      - name: Wait for API
-        run: until curl -fsS http://localhost:8080/posts/1; do sleep 1; done
-      - uses: grafana/setup-k6-action@v1
+      - name: Check out source
+        uses: actions/checkout@v5
+      - name: Set up k6
+        uses: grafana/setup-k6-action@v1
       - name: Run smoke test
-        run: k6 run -e BASE_URL=http://localhost:8080 --summary-export=summary.json tests/01-smoke.js
-      - uses: actions/upload-artifact@v4
+        shell: bash
+        run: |
+          node tests/mock-server.js > mock-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+
+          ready=false
+          for attempt in {1..30}; do
+            if curl --fail --silent --show-error http://localhost:8080/posts/1 >/dev/null; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$ready" != true ]; then
+            cat mock-server.log
+            echo "::error::Mock API did not become ready within 30 seconds"
+            exit 1
+          fi
+
+          k6 run \
+            -e BASE_URL=http://localhost:8080 \
+            -e VUS=1 \
+            -e DURATION=5s \
+            --summary-export=summary.json \
+            tests/01-smoke.js
+      - name: Upload k6 summary
         if: always()
-        with: { name: k6-summary, path: summary.json }
+        uses: actions/upload-artifact@v4
+        with:
+          name: k6-summary
+          path: 15_k6/summary.json
+          if-no-files-found: ignore
+          retention-days: 14
